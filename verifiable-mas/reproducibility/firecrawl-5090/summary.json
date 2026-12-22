@@ -1,0 +1,88 @@
+{
+  "status": "completed",
+  "source_commit": "0b0a807526f455171da75ff215785737ecd0cee4",
+  "started_utc": "2026-12-10T07:36:29Z",
+  "finished_utc": "2026-12-10T07:36:53Z",
+  "scenario": "normal",
+  "llm_provider": "openai-compat",
+  "llm_model": "Qwen/Qwen3.5-9B",
+  "search_source": "firecrawl",
+  "transport": "tcp",
+  "backend": "anvil",
+  "policy": "transition",
+  "otel_export": true,
+  "execution_id": "e3550824e8bf4e2497ab4ab5e5ef82e4",
+  "listing_url": "https://www.google.com/travel/flights?q=Flights+from+ICN+to+TAK+on+2027-02-19+round+trip+returning+2027-02-23+1+adults+economy&hl=en&curr=KRW",
+  "firecrawl_http_status": 200,
+  "firecrawl_reported_upstream_status": 200,
+  "firecrawl_response_sha256": "703f937b7effe93717b6dd08548e86b93d96109d4fca62a8651c734b95f610fe",
+  "registration_header_present": true,
+  "reported_page_title": "Seoul to Takamatsu | Google Flights",
+  "displayed_dates": {
+    "Departure": "Fri, Feb 19",
+    "Return": "Tue, Feb 23"
+  },
+  "candidate_count": 5,
+  "selected_flight": {
+    "candidate_id": "2539b9ed9574cd1c1ea5bb53b8b1465654bbd6798e40829206f45d6660bc63b2",
+    "origin": "ICN",
+    "destination": "TAK",
+    "round_trip_krw": 393600
+  },
+  "selected_fare_label": "From 393600 South Korean won round trip total. Nonstop flight with Air Seoul. Leaves Incheon International Airport at 8:45 AM on Friday, February 19 and arrives at Takamatsu Airport at 10:30 AM on Friday, February 19. Total duration 1 hr 45 min.   Select flight",
+  "seller_ticket_id": "TKT-47694c9513cbaa6ca9c5",
+  "provenance": "A temporary observer read the original Firecrawl HTTP response before adapter parsing. The candidate count is in the signed source observation. The selected label hashes to the candidate ID. The digest of execution_id and the canonical selected flight reproduces the ticket ID in the signed seller observation and opened booking response.",
+  "checkpoint_count": 53,
+  "verdicts": {
+    "v_hist": "VERIFIED",
+    "v_bind": "VERIFIED",
+    "v_claim": "VERIFIED"
+  },
+  "runner_exit_code": 0,
+  "verifier_cli_exit_code": 0,
+  "model_selection_http_status": 200,
+  "model_response_matches_selected_candidate": true,
+  "captured_fare_label_count": 10,
+  "distinct_captured_fare_label_count": 5,
+  "round_trip": true,
+  "outbound_date": "2027-02-19",
+  "return_date": "2027-02-23",
+  "displayed_route": {
+    "origin": "ICN",
+    "destination": "TAK"
+  },
+  "attempts": [
+    {
+      "source_commit": "2f8838f44fc5086468a2161e4b01cc8a0af29f58",
+      "started_utc": "2026-12-10T07:30:53Z",
+      "firecrawl_http_status": 503,
+      "firecrawl_reported_upstream_status": null,
+      "runner_exit_code": 1,
+      "outcome": "The registered header included Base64 padding. Firecrawl rejected the call before dispatch."
+    },
+    {
+      "source_commit": "7a65fe48206bec513b9c42a0ffc3111acf792bf5",
+      "started_utc": "2026-12-10T07:33:03Z",
+      "firecrawl_http_status": 200,
+      "firecrawl_reported_upstream_status": 200,
+      "runner_exit_code": 1,
+      "outcome": "With an unpadded registered header, the page returned a loading state before fare labels appeared."
+    },
+    {
+      "source_commit": "4293f51fc384dfbb5994cf17942c59dedfd70d6d",
+      "started_utc": "2026-12-10T07:34:59Z",
+      "firecrawl_http_status": 200,
+      "firecrawl_reported_upstream_status": 200,
+      "runner_exit_code": 1,
+      "outcome": "With a ten-second render wait, ten outbound fare rows appeared. Each of the five unique labels appeared twice. Duplicate candidate IDs interrupted the run before model selection."
+    },
+    {
+      "source_commit": "0b0a807526f455171da75ff215785737ecd0cee4",
+      "started_utc": "2026-12-10T07:36:29Z",
+      "firecrawl_http_status": 200,
+      "firecrawl_reported_upstream_status": 200,
+      "runner_exit_code": 0,
+      "outcome": "Identical labels were deduplicated before constructing the source candidate set."
+    }
+  ]
+}

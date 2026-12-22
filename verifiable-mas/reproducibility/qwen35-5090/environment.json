@@ -1,0 +1,61 @@
+{
+  "recorded_utc": "2026-12-10T07:10:57.192352+00:00",
+  "experiment_commit": "034cf50c23e0e1dd3d9cfbf083c03d2017f585c0",
+  "execution": {
+    "topology": "single Linux server",
+    "actor_transport": "TCP loopback",
+    "model_connection": "loopback",
+    "chain": "ephemeral local Anvil",
+    "model_ssh_tunnel": false,
+    "policy_order_per_repetition": [
+      "per_event",
+      "transition",
+      "scope_close"
+    ],
+    "repetitions": 5
+  },
+  "host": {
+    "os": "Ubuntu 26.04 LTS",
+    "kernel": "7.0.0-44-generic",
+    "arch": "x86_64",
+    "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+    "logical_cpus": 32,
+    "ram_kib": 62089532,
+    "load_avg_1m_5m_15m_before_suite": [
+      3.03,
+      3.36,
+      3.48
+    ]
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5090",
+    "count_visible_to_server": 1,
+    "vram_mib": 32607,
+    "driver": "595.91.07",
+    "probe": "nvidia-smi inside the serving container; host-side NVML reported a driver/library version mismatch"
+  },
+  "software": {
+    "python": "3.12.13",
+    "uv": "uv 0.12.15 (x86_64-unknown-linux-gnu)",
+    "forge": "forge Version: 1.7.1",
+    "anvil": "anvil Version: 1.7.1",
+    "solc": "0.8.30",
+    "foundry_commit": "4072e48705af9d93e3c0f6e29e93b5e9a40caed8",
+    "docker": "29.8.1",
+    "serving_engine": "SGLang",
+    "sglang_version": "0.5.20",
+    "torch": "2.13.0+cu130",
+    "torch_cuda": "13.0",
+    "serving_image_id": "sha256:d9c3298780032507785e51e1dc8d3263843e1002e32da4457cb24db85dab59ae"
+  },
+  "model": {
+    "id": "Qwen/Qwen3.5-9B",
+    "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "dtype": "bfloat16",
+    "context_length": 16384,
+    "attention_backend": "flashinfer",
+    "max_running_requests": 1,
+    "memory_fraction": 0.8,
+    "reasoning_parser": "qwen3"
+  }
+}

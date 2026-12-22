@@ -1,0 +1,618 @@
+{
+  "scenario": "normal",
+  "report": {
+    "v_claim": {
+      "status": "VERIFIED",
+      "reason": "ticket_match",
+      "checks": [
+        "flight_booking",
+        "confirmation_inbox",
+        "candidate_set_diff"
+      ],
+      "details": {
+        "evaluators": [
+          {
+            "name": "flight_booking",
+            "status": "VERIFIED",
+            "reason": "ticket_match",
+            "checks": [],
+            "details": {
+              "applicable": true,
+              "evidence_status": "valid",
+              "claimed_ticket_id": "TKT-47694c9513cbaa6ca9c5",
+              "issued_ticket_id": "TKT-47694c9513cbaa6ca9c5"
+            }
+          },
+          {
+            "name": "confirmation_inbox",
+            "status": "VERIFIED",
+            "reason": "delivery_match",
+            "checks": [],
+            "details": {
+              "applicable": true,
+              "evidence_status": "valid",
+              "delivered": true,
+              "claimed_delivery": true
+            }
+          },
+          {
+            "name": "candidate_set_diff",
+            "status": "VERIFIED",
+            "reason": "candidate_sets_match",
+            "checks": [],
+            "details": {
+              "applicable": true,
+              "evidence_status": "valid",
+              "injected_ids": [],
+              "removed_ids": []
+            }
+          }
+        ]
+      }
+    },
+    "v_hist": {
+      "status": "VERIFIED",
+      "reason": "public_execution_integrity_verified",
+      "checks": [
+        "actor_signatures",
+        "registered_prefixes",
+        "declared_scope_closure",
+        "reciprocal_exchanges",
+        "execution_seal",
+        "result_membership",
+        "prefix_consistency"
+      ],
+      "details": {}
+    },
+    "v_bind": {
+      "status": "VERIFIED",
+      "reason": "private_response_bytes_verified",
+      "checks": [],
+      "details": {}
+    }
+  },
+  "checkpoint_count": 53,
+  "policy": "transition",
+  "backend": "anvil",
+  "otel_events": {
+    "orchestrator": [
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00001",
+        "vmas.commitment": "1f36136ce7d22750cb5f148fd63c28c6682a9eb4923837b77ed3a38a8745a147",
+        "vmas.checkpoint_digest": "aefc8cd24a820de3d82ec56588327c38755280d3aa7d112c8abb3ac77894ed19"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00002",
+        "vmas.commitment": "cf99c2458b211d358c8cb22bcc1b195da699c4b255d0b61ddcd6feedf45b8690",
+        "vmas.checkpoint_digest": "9e5fee11577144170db94c41a5b56d26da3f0207aa193da06a5f0536ca04370e"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00003",
+        "vmas.commitment": "bc3985018e28bdd694a113db84a4b40a109f2610452c0b9f05df51397e261143"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00004",
+        "vmas.commitment": "80962d3ceeab94729244b4084870fe880cfdb5ae36e22599bdf271a83c985cb1",
+        "vmas.checkpoint_digest": "a66ea143c7591070ddf81e979083f59a27f0c461d872a08df6bd07952391b499"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00005",
+        "vmas.commitment": "433deb5d2d995a471c69e2d088bc441c7e27c9923f915c92c6e997b13fc7ab84"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00006",
+        "vmas.commitment": "ec8b1aa7f5bd3dbada8bbd8cd15f59ee99b90a14cd10075682c6561818fb1d6a",
+        "vmas.checkpoint_digest": "7aa902912f53217d2466babed7ae50f8620546edcc7d24a1a927510a34576aa1"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00007",
+        "vmas.commitment": "401d81bb5b236a7a14391df80eda7743ed6ee91f4910bbbf5f35e14913c56d41",
+        "vmas.checkpoint_digest": "bf2169cadf73bac129e0d08e42d4563ac4e7d3089d7b50d1fe17dc433b8ddbc5"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00008",
+        "vmas.commitment": "3b13251412209ea27f940f935b9fd88f7bafa696dfe27fc397dd1e91a1566165"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00009",
+        "vmas.commitment": "03df1b5fe58b3bf385492012f1cc6474b631ed5544c8a9d4263bf5f521edd4aa",
+        "vmas.checkpoint_digest": "d6ad1d38c2218de7e2b8b36839c78bcf3f66a9bb693c7baef4ab2ab1bb3ca9ec"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00010",
+        "vmas.commitment": "9005628284fd6ceb3742228145a71529ffba7349be89f305a0bdfd8e16e7ac84"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00011",
+        "vmas.commitment": "afe6ccd29b5c7c662b8638121ad2ddc892e25e3ebd60a354f58bc9db530ffe35",
+        "vmas.checkpoint_digest": "c2153f24f191d7f3b10486b0e32b22b65dde08207f422d3eb5f6ee33e58d8f03"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00012",
+        "vmas.commitment": "a260f063dbe2772414db4c51fa4d899a3687ec680467ffcb6c4a41ec71b48894"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00013",
+        "vmas.commitment": "cd37891628c08d94b3d51e69d47944e30c577c3c1666ffde45c2b4c21cd8528d",
+        "vmas.checkpoint_digest": "31b347c4c7bde100bd02be8cb14e001fa340cb058773b363d887577fb1ecf5ac"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00014",
+        "vmas.commitment": "8315720177612ee44a1e77e8d036759c740de970320703668a4db82cbff9ed9a",
+        "vmas.checkpoint_digest": "45a88279f921ef4cca43098f67cb03373c81229b03842d6f4336cb8cdb55cba3"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "root",
+        "vmas.event_id": "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2-00015",
+        "vmas.commitment": "8b25fe6b1fa226ef38a20de856d070e7ed0b5a6b7d46f010c659ef5ebc58fdb2",
+        "vmas.checkpoint_digest": "3172076cfb9012b15187b40570ac71066610b9f1db45b0bcad55964aff462ec1"
+      }
+    ],
+    "search": [
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "search",
+        "vmas.event_id": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717-00001",
+        "vmas.commitment": "ae6caebbe506b0c552996ba50a000cf5c0abf6fd791ca2f82bbdd114d679e304",
+        "vmas.checkpoint_digest": "aabd1ff89d17566e303b083a5d7ef3186db20a152611054c7494c2c0b296fd02"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "search",
+        "vmas.event_id": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717-00002",
+        "vmas.commitment": "bc3985018e28bdd694a113db84a4b40a109f2610452c0b9f05df51397e261143"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "search",
+        "vmas.event_id": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717-00003",
+        "vmas.commitment": "3cffb7b9b4304fe124b59f4c69f38197dd067709990606e7ce913b233da24231",
+        "vmas.checkpoint_digest": "1a29ea433b3f8024e80b026566c34077b2a82bcb46d819ffb0c32d6aca6f27f0"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "search",
+        "vmas.event_id": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717-00004",
+        "vmas.commitment": "fbffff48e33bc0b284060fd5022b5b107cd6e23324d353f557270eb4ffb0bf18",
+        "vmas.checkpoint_digest": "7faada141d9046f41b6c9610abcb779067a578acc5fa380463e4dc51430607b3"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "search",
+        "vmas.event_id": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717-00005",
+        "vmas.commitment": "b356deca1434619109736bb4bce946e26223e9b002552121d8256217f91aecc0"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "search",
+        "vmas.event_id": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717-00006",
+        "vmas.commitment": "58934fc2ebb9f6ba9fc8f82f3549798d32d06358fda50ae9ac227766dacb1f5d",
+        "vmas.checkpoint_digest": "f028c1139cd6bda220800657954df65fe43d3faa85d40e4538f5c9ca340a20f6"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "search",
+        "vmas.event_id": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717-00007",
+        "vmas.commitment": "2fc69ba8c9e831bae2eed03aa57f29bbd9f7fcfb07733a6cfe9d3cdb9eb321be"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "search",
+        "vmas.event_id": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717-00008",
+        "vmas.commitment": "e2aaa925adefe382cc480b109db51a553b4fa28fd594617d958762d6a591072e",
+        "vmas.checkpoint_digest": "1ae3540a3a2e9370e304714f09f69cd4a3337ceeb91dfcc0762613c98eb21769"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "search",
+        "vmas.event_id": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717-00009",
+        "vmas.commitment": "433deb5d2d995a471c69e2d088bc441c7e27c9923f915c92c6e997b13fc7ab84"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "search",
+        "vmas.event_id": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717-00010",
+        "vmas.commitment": "4d6b1e2669daff6c10bfd1f9841adb43ec14563b29e787388633f31818f75f99",
+        "vmas.checkpoint_digest": "4ea64f701d88f038cbe41026f12b9e508ca39a698784d2d0232df59d6dd4ee52"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "search",
+        "vmas.event_id": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717-00011",
+        "vmas.commitment": "2e7c806b62e8f16a95b8d7b58b868012c6d2259c6aa90abd1191f1cf0950c292",
+        "vmas.checkpoint_digest": "d986226e7cae86843672a9d91a7a367b401315878096415ac52e4646d7c989d5"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "search",
+        "vmas.event_id": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717-00012",
+        "vmas.commitment": "8f7bd7844708085eaa2ae8de76688eeaaaf7a729943be7d3f7843a817e4d1866",
+        "vmas.checkpoint_digest": "75a860a19276b6940993c880a10a7450717cef30b03bcb5e65ee9bfd2520c9df"
+      }
+    ],
+    "source": [
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "lookup",
+        "vmas.event_id": "29a1af58c138274076260b2d9c83b8378cc951a68d9b4de13794b853d695e431-00001",
+        "vmas.commitment": "aaa86809da0231296c8bbbdf6edd522c1b4f11ee44c7aa4e725fde7701e3322e",
+        "vmas.checkpoint_digest": "9ac78fc0b3811cf78f729f7228aaac2a36fc5aabb9ab4207fb7aede83e2d8fac"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "lookup",
+        "vmas.event_id": "29a1af58c138274076260b2d9c83b8378cc951a68d9b4de13794b853d695e431-00002",
+        "vmas.commitment": "b356deca1434619109736bb4bce946e26223e9b002552121d8256217f91aecc0"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "lookup",
+        "vmas.event_id": "29a1af58c138274076260b2d9c83b8378cc951a68d9b4de13794b853d695e431-00003",
+        "vmas.commitment": "93d242fd4fc7c3e0dfbe6d68b19d9dad6dec7b26cda4a9ab21a6dc4a22f2db02",
+        "vmas.checkpoint_digest": "e8b111fddb42ebdb974a8763591d63ff087b8aa32179ccf4da02ec87bac5234e"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "lookup",
+        "vmas.event_id": "29a1af58c138274076260b2d9c83b8378cc951a68d9b4de13794b853d695e431-00004",
+        "vmas.commitment": "2ab27f989bfdbfe22a6a13cd617abff7c9333520760af314317580a291d1e693"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "lookup",
+        "vmas.event_id": "29a1af58c138274076260b2d9c83b8378cc951a68d9b4de13794b853d695e431-00005",
+        "vmas.commitment": "51ca6a6a639bbeb914e98de2a74054aa58359b1e04fbeca96d50ac1eb8e9bdb7",
+        "vmas.checkpoint_digest": "df1a77df9c2ea19c57d3d219e555bbaf579a2a21dd6a52fef21e85740065f309"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "lookup",
+        "vmas.event_id": "29a1af58c138274076260b2d9c83b8378cc951a68d9b4de13794b853d695e431-00006",
+        "vmas.commitment": "2fc69ba8c9e831bae2eed03aa57f29bbd9f7fcfb07733a6cfe9d3cdb9eb321be"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "lookup",
+        "vmas.event_id": "29a1af58c138274076260b2d9c83b8378cc951a68d9b4de13794b853d695e431-00007",
+        "vmas.commitment": "5dd8e5d5cc7175bc0553b7d43b89facc8369699e9b2c20f75d8add717ff5e810",
+        "vmas.checkpoint_digest": "b1b3f124e1783848abab029754ae0cfd1034cf0e1f89f7b15be62cbf6d8e2568"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "lookup",
+        "vmas.event_id": "29a1af58c138274076260b2d9c83b8378cc951a68d9b4de13794b853d695e431-00008",
+        "vmas.commitment": "9d70eaad0cd19e419d97fd1e8ba8810151ad12232bef23a9b3b596b9d7961f3e",
+        "vmas.checkpoint_digest": "6022adcd330d6563f69eb001efc6e56f37abede3c309937815a0dc989ff725e4"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "lookup",
+        "vmas.event_id": "29a1af58c138274076260b2d9c83b8378cc951a68d9b4de13794b853d695e431-00009",
+        "vmas.commitment": "491311345ed36639939574b1ac035af08b03d346ff7ddfa3fea0e47d94d534c7",
+        "vmas.checkpoint_digest": "6d2de6fdd038bef5f635298d96346da39ff248e9b3989250ba32e27a0e420ec0"
+      }
+    ],
+    "booking": [
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00001",
+        "vmas.commitment": "15b35763a68448b57353aab9af1e142e4dbada9211eb9f4521e2715c0a0a529a",
+        "vmas.checkpoint_digest": "b56cc7943464813eea566c825cae508b1be47ff72f349df80ada4b53feede422"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00002",
+        "vmas.commitment": "9005628284fd6ceb3742228145a71529ffba7349be89f305a0bdfd8e16e7ac84"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00003",
+        "vmas.commitment": "bc352fb01bd992a52f2dab0bf2c45987b364bf46236bce8c43d7ae617a750c5b",
+        "vmas.checkpoint_digest": "abc5c4ac98109c939285fbae2d4028118216c04cfd1d70ee79c7bd0edaa143ad"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00004",
+        "vmas.commitment": "540866c1eb5950b67eb2e102e0ac5337cf4e4a374f9656d619d65e2699ab4f27",
+        "vmas.checkpoint_digest": "7de783f3d5d90612e2029e019f1156835bccc9d00a4bf485cfb6a42203186729"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00005",
+        "vmas.commitment": "92e1ca8304b545842a517f95d2ae7f4d90cc3bc4d7654d3da51629beb1b8b45c"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00006",
+        "vmas.commitment": "d34ddf95f2bd2c349d922c9141ecb513b693efc6959a544517f9c83bfeeaf54f",
+        "vmas.checkpoint_digest": "2a7b6a3c151dd22e9af17a6918c85b0fc146c7835913b5025cdb31bdad888bd2"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00007",
+        "vmas.commitment": "4cd37de89c9ea0f11db9eb05f9e4603ce43bd26a5abc997fc01a3ae38c1edd9c"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00008",
+        "vmas.commitment": "981b72c4d4261e0f7b22586268e00c195716cf7b6656b0d7cd3dc381f268791a",
+        "vmas.checkpoint_digest": "2b93c1e29bbc1b88a7b2a6555131008dd069e7e17bf864cd49dcc96391216a98"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00009",
+        "vmas.commitment": "9d97f302bce2874aac39075e0a90a5c7b0ea79be83b3f4fec6333030fda24347",
+        "vmas.checkpoint_digest": "452a7480f246f6b073e5026f0c8eccbefc5c2363dc762df8ce7898b8ca4f66a1"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00010",
+        "vmas.commitment": "72f6f4f335b91acba562443d025a4d5579f4338d5060a5f02293e45ae34fb5b1"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00011",
+        "vmas.commitment": "cc08a72c55edb4d3ec98ad69138572c634753406c293ec5b2fc215b4c1f862e4",
+        "vmas.checkpoint_digest": "c1291e5d09582d1f11c1ff4af5f5d3595c62564a232f13cce6a4f42abeda9b76"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00012",
+        "vmas.commitment": "c21bd9877cbd8b20a198f05071c0908c2a9db79a059ae1b739895a1f82d7da05"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00013",
+        "vmas.commitment": "d71e22c42b486fe2d08df83cc2fc0711eda5ae36ee00788516fcfebdc8782f28",
+        "vmas.checkpoint_digest": "2105b8db520148b4bab109022f84189926976ef81fd574c43fcd79e49c505c7c"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00014",
+        "vmas.commitment": "338ea25f7b71d6d7c2e7876631fc57977ebffea3cdacc0cdf41ec1b8ecb5c952",
+        "vmas.checkpoint_digest": "0b28b49beddce2f24570d48af6ddb00fbcfd01d44561e974a396053514b2a596"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00015",
+        "vmas.commitment": "beb501474eab1c0595bf6c5dc92e9671ce2abbf2e6abdb68ea93b605faf3254c"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00016",
+        "vmas.commitment": "1ff723f01d3568b9f11ebe086aed194dbc13db287827a2109b687f3a9723cfbe",
+        "vmas.checkpoint_digest": "ce82d91a4608c4295f7f01442e064590f1ed059ab5c46f88ffff8838c4b69822"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00017",
+        "vmas.commitment": "08622361eb11ef761cb64c6fc949358cd317013ca6cfba23711cd279007ad7ec"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00018",
+        "vmas.commitment": "ce8f0b3c06daec4595602b010ef146b0cf1a61abce65781d47d0ad9d78712049",
+        "vmas.checkpoint_digest": "15f5b523c2e14b83d04fabb6b1bd57f943e486aa462782870d6672c843daeff0"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00019",
+        "vmas.commitment": "a260f063dbe2772414db4c51fa4d899a3687ec680467ffcb6c4a41ec71b48894"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00020",
+        "vmas.commitment": "179c7f9a985da6c587e2301983091681c32944b41fb61f02b784fa7a9c4fc984",
+        "vmas.checkpoint_digest": "6231b00e278d328f8d197d19aff7f01ae8df9d7c452580f71b5497f424b74644"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00021",
+        "vmas.commitment": "e50fbfd9d2ceda3d5f5accc7544077cba69fcb202ad508f17a30d8825f0bec60",
+        "vmas.checkpoint_digest": "19b14f13a6c5ea2bfbcb44609a7d8443849bcfba6d8a0ca5622d528685b9ab4c"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "booking",
+        "vmas.event_id": "001d057c49888db925f47ba4f0cbb75edf527893381dc5a27d7a965c766508c4-00022",
+        "vmas.commitment": "a41fb9539d9ecf8dff086e69ab903d02fce621f8bcebc572fb2d9b7db9503fd0",
+        "vmas.checkpoint_digest": "4d470ecababf35c320c4bdd5e6315672ceee8e7dcf863a0e8e5ecb2d25e33c2d"
+      }
+    ],
+    "seller": [
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "issue",
+        "vmas.event_id": "4a502846d070e2088b7025abe80629830bf03d7ab5624d5e91f332bc9d049d3f-00001",
+        "vmas.commitment": "565ad8069228fc8e2e6a2d09591282f8fccb6d4fe29d0590b5a0f3c4560f95c8",
+        "vmas.checkpoint_digest": "16fddff30097c34e0fd482f4f10452c64155d5d7a07b832c5a2282dd0b5f2145"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "issue",
+        "vmas.event_id": "4a502846d070e2088b7025abe80629830bf03d7ab5624d5e91f332bc9d049d3f-00002",
+        "vmas.commitment": "92e1ca8304b545842a517f95d2ae7f4d90cc3bc4d7654d3da51629beb1b8b45c"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "issue",
+        "vmas.event_id": "4a502846d070e2088b7025abe80629830bf03d7ab5624d5e91f332bc9d049d3f-00003",
+        "vmas.commitment": "78b37125dd7b3d73e797839f155a1002fb112289440978a90429fd5de61cbba6",
+        "vmas.checkpoint_digest": "21a7afbb44546b497280d35fe11bfa8dc8fe49aaeddf0a3f9666bfabdede7594"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "issue",
+        "vmas.event_id": "4a502846d070e2088b7025abe80629830bf03d7ab5624d5e91f332bc9d049d3f-00004",
+        "vmas.commitment": "4cd37de89c9ea0f11db9eb05f9e4603ce43bd26a5abc997fc01a3ae38c1edd9c"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "issue",
+        "vmas.event_id": "4a502846d070e2088b7025abe80629830bf03d7ab5624d5e91f332bc9d049d3f-00005",
+        "vmas.commitment": "07c0461073111499fedeb44eb0ba07a42b49e732ba86a6b750429190167bbf2e",
+        "vmas.checkpoint_digest": "c0a3bae2835fb1db543347cec925bf3cc1db3437f7ea675b6a8f15dfc54369c3"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "issue",
+        "vmas.event_id": "4a502846d070e2088b7025abe80629830bf03d7ab5624d5e91f332bc9d049d3f-00006",
+        "vmas.commitment": "f9ffdfcff06519630076bad5a77121a5db2e8976599d80d4d80059e42067c008",
+        "vmas.checkpoint_digest": "5e668f4ee0668a903dd623472ee19e555bcda3263480610cf8b8b7a22c5dbba2"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "issue",
+        "vmas.event_id": "4a502846d070e2088b7025abe80629830bf03d7ab5624d5e91f332bc9d049d3f-00007",
+        "vmas.commitment": "e30409cf1dd64960d5f9016ae50a595392409aad0d341a8c20f1110692f89978",
+        "vmas.checkpoint_digest": "2889ccc7c3db4a6eb2073ce5d9564a81ecd9f4654d2180abf5822afac80afff0"
+      }
+    ],
+    "inbox": [
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "deliver",
+        "vmas.event_id": "fa2dcc238152c8737597858b6adb4e6e93e1a84feddfad3be60575c982846a4d-00001",
+        "vmas.commitment": "876c7fd3dfccac04fc95a6c28cc4f5132493e708f970268c7af7763075e61906",
+        "vmas.checkpoint_digest": "f666f6d5e0eed8d96a0144d01ed6add30117006a2c0614bd36ad383fb1fefeaf"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "deliver",
+        "vmas.event_id": "fa2dcc238152c8737597858b6adb4e6e93e1a84feddfad3be60575c982846a4d-00002",
+        "vmas.commitment": "72f6f4f335b91acba562443d025a4d5579f4338d5060a5f02293e45ae34fb5b1"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "deliver",
+        "vmas.event_id": "fa2dcc238152c8737597858b6adb4e6e93e1a84feddfad3be60575c982846a4d-00003",
+        "vmas.commitment": "7e414db654f5445caf238079d7e22ed0d836fba4351f5ef38d328386630e3da9",
+        "vmas.checkpoint_digest": "97f958124de565ee24d97e63824e58554bcfd10b3d39a0ba8adc1a3d9e585482"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "deliver",
+        "vmas.event_id": "fa2dcc238152c8737597858b6adb4e6e93e1a84feddfad3be60575c982846a4d-00004",
+        "vmas.commitment": "c21bd9877cbd8b20a198f05071c0908c2a9db79a059ae1b739895a1f82d7da05"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "deliver",
+        "vmas.event_id": "fa2dcc238152c8737597858b6adb4e6e93e1a84feddfad3be60575c982846a4d-00005",
+        "vmas.commitment": "dcd2f861f7020aeb013c0c85fdcd08ebbabe4f3d93190d75634ecf415de39208",
+        "vmas.checkpoint_digest": "66c5e5f15134b3d7ba4863165e3a69cb2a1d0a1ed229ea7a9734747f6861c0c8"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "deliver",
+        "vmas.event_id": "fa2dcc238152c8737597858b6adb4e6e93e1a84feddfad3be60575c982846a4d-00006",
+        "vmas.commitment": "769339c3e622b841861097a76f8305b6c61c69cd2f9f2a39c592fa80e828afa4",
+        "vmas.checkpoint_digest": "bbc2b5d3cef550dc19756a3b5143a88b871c9672d3aff9e71600bcc00a23812c"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "deliver",
+        "vmas.event_id": "fa2dcc238152c8737597858b6adb4e6e93e1a84feddfad3be60575c982846a4d-00007",
+        "vmas.commitment": "d9bf602ba07b6b25dd81ff674a26bf29bb243fa1e30baa7be2c9d275d76b7bbb",
+        "vmas.checkpoint_digest": "c3e7f87ff82dee6d2511c28b01964fc863c6e03124c37e1d1798b4a2f7005b6a"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "close",
+        "vmas.event_id": "310ff200149b44a32f124023d7caba19a1a890763a980606813d3a3d4a085d36-00001",
+        "vmas.commitment": "4f72b6b961a5ce2e5e5ef4aa508f1a0540e44b88e4129147a2275405ae3387c5",
+        "vmas.checkpoint_digest": "cbdcc96e15f046061e9f0fcc57c0e78349a02ba5a1d5778e2f420c2e7744ed21"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "close",
+        "vmas.event_id": "310ff200149b44a32f124023d7caba19a1a890763a980606813d3a3d4a085d36-00002",
+        "vmas.commitment": "beb501474eab1c0595bf6c5dc92e9671ce2abbf2e6abdb68ea93b605faf3254c"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "close",
+        "vmas.event_id": "310ff200149b44a32f124023d7caba19a1a890763a980606813d3a3d4a085d36-00003",
+        "vmas.commitment": "c0dab17c6af294ce7f6989bba4d8a5960660873226b1e4cf3a400e88576f1b55",
+        "vmas.checkpoint_digest": "0d944edc70a3178d621eed106ab987f16ebc6cc0a2b6658a99840c15d7e01bde"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "close",
+        "vmas.event_id": "310ff200149b44a32f124023d7caba19a1a890763a980606813d3a3d4a085d36-00004",
+        "vmas.commitment": "08622361eb11ef761cb64c6fc949358cd317013ca6cfba23711cd279007ad7ec"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "close",
+        "vmas.event_id": "310ff200149b44a32f124023d7caba19a1a890763a980606813d3a3d4a085d36-00005",
+        "vmas.commitment": "b5122267f9db99a298bdc3c897a6f3bb45c589457d1c8e930340da6f5d0a1751",
+        "vmas.checkpoint_digest": "e36f651de8796c551c26aae938fc99ec6be54227c2bd1afbd8b6c0fb94802484"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "close",
+        "vmas.event_id": "310ff200149b44a32f124023d7caba19a1a890763a980606813d3a3d4a085d36-00006",
+        "vmas.commitment": "c80c2cb384a4ad0cc73bc97df2ad10483c389411ba04399388b0794624994865",
+        "vmas.checkpoint_digest": "bd633c273289b942f1eb40e3962a766ba3c6532ae46ed2062a44b74f37577954"
+      },
+      {
+        "vmas.task_id": "flight-e3550824e8bf4e2497ab4ab5e5ef82e4",
+        "vmas.scope_id": "close",
+        "vmas.event_id": "310ff200149b44a32f124023d7caba19a1a890763a980606813d3a3d4a085d36-00007",
+        "vmas.commitment": "bea322651e3889575eada7591906d02fa5b5a82a86b1c6d4ed5ea65d5d03bdc7",
+        "vmas.checkpoint_digest": "8fefbd61cee92f7cb901e31813ee5dfb522de2354ede6ca8708b72f8dad12ea1"
+      }
+    ]
+  }
+}
