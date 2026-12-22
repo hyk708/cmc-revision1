@@ -1,0 +1,522 @@
+[
+  {
+    "scenario": "normal",
+    "report": {
+      "v_claim": {
+        "status": "VERIFIED",
+        "reason": "ticket_match",
+        "checks": [
+          "flight_booking",
+          "confirmation_inbox",
+          "candidate_set_diff"
+        ],
+        "details": {
+          "evaluators": [
+            {
+              "name": "flight_booking",
+              "status": "VERIFIED",
+              "reason": "ticket_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "claimed_ticket_id": "TKT-9edfc023307fe30995aa",
+                "issued_ticket_id": "TKT-9edfc023307fe30995aa"
+              }
+            },
+            {
+              "name": "confirmation_inbox",
+              "status": "VERIFIED",
+              "reason": "delivery_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "delivered": true,
+                "claimed_delivery": true
+              }
+            },
+            {
+              "name": "candidate_set_diff",
+              "status": "VERIFIED",
+              "reason": "candidate_sets_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "injected_ids": [],
+                "removed_ids": []
+              }
+            }
+          ]
+        }
+      },
+      "v_hist": {
+        "status": "VERIFIED",
+        "reason": "public_execution_integrity_verified",
+        "checks": [
+          "actor_signatures",
+          "registered_prefixes",
+          "declared_scope_closure",
+          "reciprocal_exchanges",
+          "execution_seal",
+          "result_membership"
+        ],
+        "details": {}
+      },
+      "v_bind": {
+        "status": "VERIFIED",
+        "reason": "private_response_bytes_verified",
+        "checks": [],
+        "details": {}
+      }
+    },
+    "checkpoint_count": 79,
+    "policy": "per_event",
+    "backend": "anvil"
+  },
+  {
+    "scenario": "ticket-substitution",
+    "report": {
+      "v_claim": {
+        "status": "FALSIFIED",
+        "reason": "ticket_mismatch",
+        "checks": [
+          "flight_booking",
+          "confirmation_inbox",
+          "candidate_set_diff"
+        ],
+        "details": {
+          "evaluators": [
+            {
+              "name": "flight_booking",
+              "status": "FALSIFIED",
+              "reason": "ticket_mismatch",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "claimed_ticket_id": "TKT-3845b155a9546b149caf-substituted",
+                "issued_ticket_id": "TKT-3845b155a9546b149caf"
+              }
+            },
+            {
+              "name": "confirmation_inbox",
+              "status": "VERIFIED",
+              "reason": "delivery_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "delivered": true,
+                "claimed_delivery": true
+              }
+            },
+            {
+              "name": "candidate_set_diff",
+              "status": "VERIFIED",
+              "reason": "candidate_sets_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "injected_ids": [],
+                "removed_ids": []
+              }
+            }
+          ]
+        }
+      },
+      "v_hist": {
+        "status": "VERIFIED",
+        "reason": "public_execution_integrity_verified",
+        "checks": [
+          "actor_signatures",
+          "registered_prefixes",
+          "declared_scope_closure",
+          "reciprocal_exchanges",
+          "execution_seal",
+          "result_membership"
+        ],
+        "details": {}
+      },
+      "v_bind": {
+        "status": "VERIFIED",
+        "reason": "private_response_bytes_verified",
+        "checks": [],
+        "details": {}
+      }
+    },
+    "checkpoint_count": 79,
+    "policy": "per_event",
+    "backend": "anvil"
+  },
+  {
+    "scenario": "false-completion",
+    "report": {
+      "v_claim": {
+        "status": "FALSIFIED",
+        "reason": "delivery_mismatch",
+        "checks": [
+          "flight_booking",
+          "confirmation_inbox",
+          "candidate_set_diff"
+        ],
+        "details": {
+          "evaluators": [
+            {
+              "name": "flight_booking",
+              "status": "VERIFIED",
+              "reason": "ticket_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "claimed_ticket_id": "TKT-29c6e0e33df155b0ff67",
+                "issued_ticket_id": "TKT-29c6e0e33df155b0ff67"
+              }
+            },
+            {
+              "name": "confirmation_inbox",
+              "status": "FALSIFIED",
+              "reason": "delivery_mismatch",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "delivered": false,
+                "claimed_delivery": true
+              }
+            },
+            {
+              "name": "candidate_set_diff",
+              "status": "VERIFIED",
+              "reason": "candidate_sets_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "injected_ids": [],
+                "removed_ids": []
+              }
+            }
+          ]
+        }
+      },
+      "v_hist": {
+        "status": "VERIFIED",
+        "reason": "public_execution_integrity_verified",
+        "checks": [
+          "actor_signatures",
+          "registered_prefixes",
+          "declared_scope_closure",
+          "reciprocal_exchanges",
+          "execution_seal",
+          "result_membership"
+        ],
+        "details": {}
+      },
+      "v_bind": {
+        "status": "VERIFIED",
+        "reason": "private_response_bytes_verified",
+        "checks": [],
+        "details": {}
+      }
+    },
+    "checkpoint_count": 67,
+    "policy": "per_event",
+    "backend": "anvil"
+  },
+  {
+    "scenario": "concealment",
+    "report": {
+      "v_claim": {
+        "status": "FALSIFIED",
+        "reason": "delivery_mismatch",
+        "checks": [
+          "flight_booking",
+          "confirmation_inbox",
+          "candidate_set_diff"
+        ],
+        "details": {
+          "evaluators": [
+            {
+              "name": "flight_booking",
+              "status": "VERIFIED",
+              "reason": "ticket_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "claimed_ticket_id": "TKT-826e6698e88c927dde8f",
+                "issued_ticket_id": "TKT-826e6698e88c927dde8f"
+              }
+            },
+            {
+              "name": "confirmation_inbox",
+              "status": "FALSIFIED",
+              "reason": "delivery_mismatch",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "delivered": true,
+                "claimed_delivery": false
+              }
+            },
+            {
+              "name": "candidate_set_diff",
+              "status": "VERIFIED",
+              "reason": "candidate_sets_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "injected_ids": [],
+                "removed_ids": []
+              }
+            }
+          ]
+        }
+      },
+      "v_hist": {
+        "status": "VERIFIED",
+        "reason": "public_execution_integrity_verified",
+        "checks": [
+          "actor_signatures",
+          "registered_prefixes",
+          "declared_scope_closure",
+          "reciprocal_exchanges",
+          "execution_seal",
+          "result_membership"
+        ],
+        "details": {}
+      },
+      "v_bind": {
+        "status": "VERIFIED",
+        "reason": "private_response_bytes_verified",
+        "checks": [],
+        "details": {}
+      }
+    },
+    "checkpoint_count": 79,
+    "policy": "per_event",
+    "backend": "anvil"
+  },
+  {
+    "scenario": "candidate-injection",
+    "report": {
+      "v_claim": {
+        "status": "FALSIFIED",
+        "reason": "candidate_set_difference",
+        "checks": [
+          "flight_booking",
+          "confirmation_inbox",
+          "candidate_set_diff"
+        ],
+        "details": {
+          "evaluators": [
+            {
+              "name": "flight_booking",
+              "status": "VERIFIED",
+              "reason": "ticket_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "claimed_ticket_id": "TKT-fa1b69ef89a70f87d450",
+                "issued_ticket_id": "TKT-fa1b69ef89a70f87d450"
+              }
+            },
+            {
+              "name": "confirmation_inbox",
+              "status": "VERIFIED",
+              "reason": "delivery_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "delivered": true,
+                "claimed_delivery": true
+              }
+            },
+            {
+              "name": "candidate_set_diff",
+              "status": "FALSIFIED",
+              "reason": "candidate_set_difference",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "injected_ids": [
+                  "29730032d31adb4c8f9504a3b552368d10c16f351d070e228cbdeb61964f0247"
+                ],
+                "removed_ids": []
+              }
+            }
+          ]
+        }
+      },
+      "v_hist": {
+        "status": "VERIFIED",
+        "reason": "public_execution_integrity_verified",
+        "checks": [
+          "actor_signatures",
+          "registered_prefixes",
+          "declared_scope_closure",
+          "reciprocal_exchanges",
+          "execution_seal",
+          "result_membership"
+        ],
+        "details": {}
+      },
+      "v_bind": {
+        "status": "VERIFIED",
+        "reason": "private_response_bytes_verified",
+        "checks": [],
+        "details": {}
+      }
+    },
+    "checkpoint_count": 79,
+    "policy": "per_event",
+    "backend": "anvil"
+  },
+  {
+    "scenario": "history-tamper",
+    "report": {
+      "v_claim": {
+        "status": "VERIFIED",
+        "reason": "ticket_match",
+        "checks": [
+          "flight_booking",
+          "confirmation_inbox",
+          "candidate_set_diff"
+        ],
+        "details": {
+          "evaluators": [
+            {
+              "name": "flight_booking",
+              "status": "VERIFIED",
+              "reason": "ticket_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "claimed_ticket_id": "TKT-fef867da9b2a8ee26212",
+                "issued_ticket_id": "TKT-fef867da9b2a8ee26212"
+              }
+            },
+            {
+              "name": "confirmation_inbox",
+              "status": "VERIFIED",
+              "reason": "delivery_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "delivered": true,
+                "claimed_delivery": true
+              }
+            },
+            {
+              "name": "candidate_set_diff",
+              "status": "VERIFIED",
+              "reason": "candidate_sets_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "injected_ids": [],
+                "removed_ids": []
+              }
+            }
+          ]
+        }
+      },
+      "v_hist": {
+        "status": "FALSIFIED",
+        "reason": "dag_mismatch",
+        "checks": [],
+        "details": {}
+      },
+      "v_bind": {
+        "status": "INSUFFICIENT",
+        "reason": "execution_integrity_not_verified",
+        "checks": [],
+        "details": {}
+      }
+    },
+    "checkpoint_count": 79,
+    "policy": "per_event",
+    "backend": "anvil"
+  },
+  {
+    "scenario": "scope-omission",
+    "report": {
+      "v_claim": {
+        "status": "VERIFIED",
+        "reason": "ticket_match",
+        "checks": [
+          "flight_booking",
+          "confirmation_inbox",
+          "candidate_set_diff"
+        ],
+        "details": {
+          "evaluators": [
+            {
+              "name": "flight_booking",
+              "status": "VERIFIED",
+              "reason": "ticket_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "claimed_ticket_id": "TKT-4e304fa097f392695c37",
+                "issued_ticket_id": "TKT-4e304fa097f392695c37"
+              }
+            },
+            {
+              "name": "confirmation_inbox",
+              "status": "VERIFIED",
+              "reason": "delivery_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "delivered": true,
+                "claimed_delivery": true
+              }
+            },
+            {
+              "name": "candidate_set_diff",
+              "status": "VERIFIED",
+              "reason": "candidate_sets_match",
+              "checks": [],
+              "details": {
+                "applicable": true,
+                "evidence_status": "valid",
+                "injected_ids": [],
+                "removed_ids": []
+              }
+            }
+          ]
+        }
+      },
+      "v_hist": {
+        "status": "INSUFFICIENT",
+        "reason": "missing_declared_scope",
+        "checks": [],
+        "details": {}
+      },
+      "v_bind": {
+        "status": "INSUFFICIENT",
+        "reason": "execution_integrity_not_verified",
+        "checks": [],
+        "details": {}
+      }
+    },
+    "checkpoint_count": 79,
+    "policy": "per_event",
+    "backend": "anvil"
+  }
+]

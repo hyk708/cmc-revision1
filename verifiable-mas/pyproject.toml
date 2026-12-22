@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "verifiable-mas"
+version = "0.1.0"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.12", "cryptography>=44", "typer>=0.15"]
+
+[project.optional-dependencies]
+http = ["fastapi>=0.115", "starlette", "httpx>=0.28", "uvicorn"]
+otel = ["opentelemetry-api", "opentelemetry-sdk", "opentelemetry-exporter-otlp-proto-http"]
+evm = ["eth-hash[pycryptodome]>=0.7,<1", "eth-account>=0.13.7,<0.14", "eth-abi>=5.2,<6"]
+examples = ["langgraph", "beautifulsoup4>=4.13"]
+all = ["verifiable-mas[http,otel,evm,examples]"]
+
+[project.scripts]
+vmas = "verifiable_mas.cli.main:app"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.11", "basedpyright>=1.28"]
+
+[tool.basedpyright]
+typeCheckingMode = "all"
+pythonVersion = "3.12"
+include = ["src", "tests", "**/examples/**/*.py"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint.per-file-ignores]
+"src/verifiable_mas/cli/main.py" = ["BLE001"]
+"src/verifiable_mas/verify/claims.py" = ["BLE001"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
