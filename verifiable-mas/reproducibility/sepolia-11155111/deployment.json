@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "backend": "sepolia",
+  "chain_id": 11155111,
+  "registry_address": "0x3982b16753cdf4acfa41b8f478b76d2d3ecb5d92",
+  "from_block": 12390415,
+  "runtime_code_sha256": "963a45a1951258cefc4bfba04c5977eee69abd052469c941c0944490eb440a76",
+  "deployment_revision": "eb3b7a6613eaa7747184013c3de8b3931fbf7347",
+  "evaluation_revision": "a8251f3031cc18107fea32afd44815158f69ea4b",
+  "provenance": "The initial run deployed the registry and stopped during scope_close. The completed evaluation reused the registry. The four transactions below were checked against public Sepolia receipts and are excluded from summary.json. Their confirmation durations were not retained.",
+  "deployment": {
+    "tx_hash": "0x1ca325ffea73def4f80a21855bf70472fe4dd9a5091a69129ef42e9d834190a3",
+    "block_number": 12390415,
+    "block_hash": "0xe73b9a4aa80d789d6fc76a2f2414739fbd30a781aecb55b79013655d3e40e057",
+    "gas_used": 2243020,
+    "gas_limit": 2714386,
+    "calldata_bytes": 1344,
+    "max_fee_per_gas_wei": 3233704,
+    "effective_gas_price_wei": 1662891,
+    "fee_wei": 3729897770820,
+    "status": 1,
+    "nonce": 0
+  },
+  "interrupted_scope_close": {
+    "completed": false,
+    "excluded_from_policy_results": true,
+    "transactions": [
+      {
+        "tx_hash": "0xce36f542960a3a2db547cb2093d7d745ff47ce3fcc8abf98865bdc5a37df966d",
+        "block_number": 12390417,
+        "block_hash": "0xb17b8b93c44141451361f1e77fcd89dcdffba1fe161cfe7a7cbc84a5ed1bfd94",
+        "gas_used": 713260,
+        "gas_limit": 864105,
+        "calldata_bytes": 1444,
+        "max_fee_per_gas_wei": 3365776,
+        "effective_gas_price_wei": 1704081,
+        "fee_wei": 1215452814060,
+        "status": 1,
+        "nonce": 1
+      },
+      {
+        "tx_hash": "0x605134f6c932550e26bb9f8954e57e9bc24094d1b15d4709aa5e20ed2a36898b",
+        "block_number": 12390419,
+        "block_hash": "0x51477061c9437baf7c9d3170ce8ed1285684fff24799bae6cdca6cd45ffc3305",
+        "gas_used": 615340,
+        "gas_limit": 745669,
+        "calldata_bytes": 1444,
+        "max_fee_per_gas_wei": 3404112,
+        "effective_gas_price_wei": 1696040,
+        "fee_wei": 1043641253600,
+        "status": 1,
+        "nonce": 2
+      },
+      {
+        "tx_hash": "0xfc8e789307c99a2785906cf7c771cf2edd496755530e753f34b20e6e3c296da8",
+        "block_number": 12390421,
+        "block_hash": "0xb41b95f3ed29ca13940752871961d5c5c423d7ea3a9932d9e24f133e40b63442",
+        "gas_used": 615328,
+        "gas_limit": 745654,
+        "calldata_bytes": 1444,
+        "max_fee_per_gas_wei": 3458988,
+        "effective_gas_price_wei": 1752440,
+        "fee_wei": 1078325400320,
+        "status": 1,
+        "nonce": 3
+      }
+    ],
+    "total_fee_wei": 3337419467980
+  },
+  "initial_balance_wei": 50000000000000000,
+  "prior_fee_wei": 7067317238800,
+  "balance_before_evaluation_wei": 49992932682761200,
+  "creation_code_sha256": "8aef018a45e77a7f8f49f735f9182202a18d1b209a27ec2c031244036ddf06e4",
+  "reconciliation": {
+    "at_block": 12390733,
+    "completed_evaluation_transactions": 146,
+    "completed_evaluation_fee_wei": 52741789126305,
+    "total_transactions": 150,
+    "total_fee_wei": 59809106365105,
+    "remaining_balance_wei": 49940190893634895
+  }
+}

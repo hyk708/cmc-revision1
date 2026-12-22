@@ -398,7 +398,9 @@ def registry_config(
 
 
 def write_json(path: Path, data: object) -> None:
-    _ = path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    _ = tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    _ = tmp.replace(path)
 
 
 class Expected(BaseModel):
@@ -515,7 +517,12 @@ def run_policy(
 
 class SameKeyRunner(Protocol):
     async def __call__(
-        self, *, policy: CheckpointPolicy, evm: EvmConfig, export_dir: Path
+        self,
+        *,
+        policy: CheckpointPolicy,
+        evm: EvmConfig,
+        export_dir: Path,
+        allow_remote_registry: bool = False,
     ) -> dict[str, JsonValue]: ...
 
 
@@ -532,11 +539,23 @@ def same_key_runner() -> SameKeyRunner | None:
 
 
 def run_same_key(
-    runner: SameKeyRunner, evm: EvmConfig, guard: SpendingGuard, root: Path
+    runner: SameKeyRunner,
+    evm: EvmConfig,
+    guard: SpendingGuard,
+    root: Path,
+    *,
+    allow_remote_registry: bool,
 ) -> dict[str, object]:
     offset = len(guard.transactions)
     started = perf_counter()
-    comparison = asyncio.run(runner(policy=CheckpointPolicy.SCOPE_CLOSE, evm=evm, export_dir=root))
+    comparison = asyncio.run(
+        runner(
+            policy=CheckpointPolicy.SCOPE_CLOSE,
+            evm=evm,
+            export_dir=root,
+            allow_remote_registry=allow_remote_registry,
+        )
+    )
     elapsed = perf_counter() - started
     txs = guard.transactions[offset:]
     report, duration = replay(root / "same_key_rewrite")
@@ -585,9 +604,40 @@ def evaluate(options: Options) -> None:
         root.mkdir(mode=0o700, parents=True, exist_ok=True)
         guard = SpendingGuard(quote.chain_id, budget)
         started = perf_counter()
+
+        def persist_summary(
+            evm_cfg: EvmConfig,
+            deploy_info: dict[str, object] | None,
+            policy_results: dict[str, dict[str, object]],
+            rewrite_info: dict[str, object],
+        ) -> dict[str, int | float | None]:
+            current_metrics = totals(guard.transactions)
+            write_json(
+                root / "summary.json",
+                {
+                    "schema_version": 1,
+                    "backend": "anvil" if options.dry_run_anvil else "sepolia",
+                    "dry_run_anvil": options.dry_run_anvil,
+                    "chain_id": evm_cfg.chain_id,
+                    "registry_address": evm_cfg.registry_address,
+                    "runtime_code_sha256": evm_cfg.runtime_code_sha256,
+                    "from_block": evm_cfg.from_block,
+                    "log_chunk_size": evm_cfg.log_chunk_size,
+                    "confirmations": evm_cfg.confirmations,
+                    "poll_interval_seconds": evm_cfg.poll_interval_seconds,
+                    "timeout_seconds": evm_cfg.timeout_seconds,
+                    "budget": budget.model_dump(mode="json"),
+                    "deployment": deploy_info,
+                    "policies": policy_results,
+                    "same_key_rewrite": rewrite_info,
+                    "totals": {**current_metrics, "wall_seconds": perf_counter() - started},
+                },
+            )
+            return current_metrics
+
         with monitor_transactions(guard):
             evm, deployed = registry_config(options, url, key, quote.chain_id, artifact)
-            deployment = None
+            deployment: dict[str, object] | None = None
             if deployed is not None:
                 (tx,) = guard.transactions
                 if tx.tx_hash != deployed.tx_hash or tx.gas_used != deployed.gas_used:
@@ -598,31 +648,20 @@ def evaluate(options: Options) -> None:
                     + f"in transaction {deployed.tx_hash}.",
                     flush=True,
                 )
-            results = {p.value: run_policy(p, evm, guard, root) for p in options.policies}
+            results: dict[str, dict[str, object]] = {}
+            _ = persist_summary(evm, deployment, results, rewrite)
+            for p in options.policies:
+                results[p.value] = run_policy(p, evm, guard, root)
+                _ = persist_summary(evm, deployment, results, rewrite)
             if same_key is not None:
-                rewrite = run_same_key(same_key, evm, guard, root)
-        metrics = totals(guard.transactions)
-        write_json(
-            root / "summary.json",
-            {
-                "schema_version": 1,
-                "backend": "anvil" if options.dry_run_anvil else "sepolia",
-                "dry_run_anvil": options.dry_run_anvil,
-                "chain_id": evm.chain_id,
-                "registry_address": evm.registry_address,
-                "runtime_code_sha256": evm.runtime_code_sha256,
-                "from_block": evm.from_block,
-                "log_chunk_size": evm.log_chunk_size,
-                "confirmations": evm.confirmations,
-                "poll_interval_seconds": evm.poll_interval_seconds,
-                "timeout_seconds": evm.timeout_seconds,
-                "budget": budget.model_dump(mode="json"),
-                "deployment": deployment,
-                "policies": results,
-                "same_key_rewrite": rewrite,
-                "totals": {**metrics, "wall_seconds": perf_counter() - started},
-            },
-        )
+                rewrite = run_same_key(
+                    same_key,
+                    evm,
+                    guard,
+                    root,
+                    allow_remote_registry=not options.dry_run_anvil,
+                )
+        metrics = persist_summary(evm, deployment, results, rewrite)
     _ = subprocess.run(
         [sys.executable, "scripts/sanitize_repro.py", str(root)],
         cwd=ROOT,
