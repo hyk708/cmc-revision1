@@ -1,9 +1,11 @@
 import argparse
 import asyncio
+import sys
 from collections.abc import Sequence
+from math import isfinite
 from pathlib import Path
 from statistics import mean, median, quantiles, stdev
-from time import perf_counter_ns
+from time import perf_counter_ns, sleep
 
 import httpx
 from pydantic import BaseModel, Field, TypeAdapter
@@ -14,7 +16,8 @@ from verifiable_mas.verify import TriAxisReport
 
 from .anvil import anvil_registry
 from .attacks import Scenario
-from .runner import ModelOptions, add_model_options, model_client, run_case
+from .llm import LLMClient
+from .runner import ModelOptions, Run, add_model_options, model_client, run_case
 from .timings import Stage, StageTimings
 
 
@@ -154,12 +157,79 @@ class Results(BaseModel):
 
 
 class BenchOptions(ModelOptions):
+    max_transient_retries: int = 0
+    cooldown_seconds: float = 0.0
     policies: str
     repetitions: int
     export_dir: Path | None
     out: Path | None
     transport: str
     backend: str
+
+
+def _measure_once(
+    args: BenchOptions, llm: LLMClient | None, repetition: int, policy: CheckpointPolicy
+) -> tuple[Measurement, Run]:
+    with anvil_registry() as evm:
+        times = StageTimings()
+        with times.watch():
+            start = perf_counter_ns()
+            run = asyncio.run(
+                run_case(
+                    Scenario.NORMAL,
+                    evm=evm,
+                    policy=policy,
+                    tcp=args.transport == "tcp",
+                    llm=llm,
+                    search_source=args.search_source,
+                    timings=times,
+                )
+            )
+            total_ms = (perf_counter_ns() - start) / 1_000_000
+        snapshot = run.bundle.snapshot
+        if snapshot is None or not snapshot.registrations or snapshot.ignored_registration_count:
+            raise ValueError("missing or incomplete task snapshot")
+        costs = publication_costs(evm, snapshot)
+    row = Measurement(
+        repetition=repetition,
+        execution_id=run.trust.execution_id,
+        checkpoint_count=len(snapshot.registrations),
+        total_gas_used=sum(t.gas_used for t in costs),
+        total_calldata_bytes=sum(t.calldata_bytes for t in costs),
+        llm_ms=times.milliseconds(Stage.LLM),
+        offchain_record_ms=times.milliseconds(Stage.RECORD),
+        onchain_anchor_ms=times.milliseconds(Stage.ANCHOR),
+        offline_verify_ms=times.milliseconds(Stage.VERIFY),
+        total_ms=total_ms,
+        transactions=costs,
+        report=run.report,
+    )
+    return row, run
+
+
+def _measure(
+    args: BenchOptions, llm: LLMClient | None, repetition: int, policy: CheckpointPolicy
+) -> tuple[Measurement, Run]:
+    attempt = 0
+    delay = 2.0
+    while True:
+        try:
+            return _measure_once(args, llm, repetition, policy)
+        except (httpx.HTTPStatusError, httpx.TransportError) as exc:
+            if attempt >= args.max_transient_retries:
+                raise
+            status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+            # TCP actors surface an upstream provider error as a local HTTP 500.
+            if status is not None and status not in {429, 500, 502, 503, 504}:
+                raise
+            attempt += 1
+            print(
+                f"retry repetition={repetition} policy={policy.value}",
+                f"attempt={attempt} status={status or 'transport'}",
+                file=sys.stderr,
+            )
+            sleep(delay)
+            delay = min(30.0, delay * 2)
 
 
 def main() -> None:
@@ -169,6 +239,18 @@ def main() -> None:
     _ = p.add_argument("--backend", choices=("anvil",), default="anvil")
     _ = p.add_argument("--policies", default=",".join(CheckpointPolicy))
     _ = p.add_argument("--repetitions", type=int, default=5)
+    _ = p.add_argument(
+        "--max-transient-retries",
+        type=int,
+        default=0,
+        help="Retries per failed policy run for transport errors and HTTP 429/500/502/503/504",
+    )
+    _ = p.add_argument(
+        "--cooldown-seconds",
+        type=float,
+        default=0.0,
+        help="Seconds to wait between completed policy runs",
+    )
     _ = p.add_argument("--export-dir", type=Path)
     _ = p.add_argument("--out", type=Path)
     args = BenchOptions.model_validate(vars(p.parse_args()))
@@ -178,6 +260,10 @@ def main() -> None:
         p.error(str(exc))
     if args.repetitions < 1 or len(set(policies)) != len(policies):
         p.error("use a positive repetition count and distinct policies")
+    if args.max_transient_retries < 0:
+        p.error("--max-transient-retries must be nonnegative")
+    if not isfinite(args.cooldown_seconds) or args.cooldown_seconds < 0:
+        p.error("--cooldown-seconds must be finite and nonnegative")
     llm = model_client(args, p)
     result = Results(
         llm_provider=args.llm_provider,
@@ -189,44 +275,9 @@ def main() -> None:
     )
     for repetition in range(1, args.repetitions + 1):
         for policy in policies:
-            with anvil_registry() as evm:
-                times = StageTimings()
-                with times.watch():
-                    start = perf_counter_ns()
-                    run = asyncio.run(
-                        run_case(
-                            Scenario.NORMAL,
-                            evm=evm,
-                            policy=policy,
-                            tcp=args.transport == "tcp",
-                            llm=llm,
-                            search_source=args.search_source,
-                            timings=times,
-                        )
-                    )
-                    total_ms = (perf_counter_ns() - start) / 1_000_000
-                snapshot = run.bundle.snapshot
-                if (
-                    snapshot is None
-                    or not snapshot.registrations
-                    or snapshot.ignored_registration_count
-                ):
-                    raise ValueError("missing or incomplete task snapshot")
-                costs = publication_costs(evm, snapshot)
-            row = Measurement(
-                repetition=repetition,
-                execution_id=run.trust.execution_id,
-                checkpoint_count=len(snapshot.registrations),
-                total_gas_used=sum(t.gas_used for t in costs),
-                total_calldata_bytes=sum(t.calldata_bytes for t in costs),
-                llm_ms=times.milliseconds(Stage.LLM),
-                offchain_record_ms=times.milliseconds(Stage.RECORD),
-                onchain_anchor_ms=times.milliseconds(Stage.ANCHOR),
-                offline_verify_ms=times.milliseconds(Stage.VERIFY),
-                total_ms=total_ms,
-                transactions=costs,
-                report=run.report,
-            )
+            if args.cooldown_seconds and (repetition > 1 or policy != policies[0]):
+                sleep(args.cooldown_seconds)
+            row, run = _measure(args, llm, repetition, policy)
             result.policies[policy].runs.append(row)
             if repetition == 1 and args.export_dir:
                 directory = args.export_dir / policy.value

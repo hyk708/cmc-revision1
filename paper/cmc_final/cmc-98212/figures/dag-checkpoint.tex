@@ -1,0 +1,82 @@
+\begin{tikzpicture}[
+  x=1cm,y=1cm,font=\footnotesize,
+  box/.style={draw=black!72,rounded corners=1.8pt,fill=black!4,
+    minimum height=7.2mm,align=center,inner sep=2.8pt,line width=0.55pt},
+  accent/.style={draw=black!82,rounded corners=1.8pt,fill=black!10,
+    minimum height=7.2mm,align=center,inner sep=2.8pt,line width=0.65pt},
+  hash/.style={-{Stealth[length=1.55mm]},semithick,black!85},
+  anchorflow/.style={-{Stealth[length=1.55mm]},semithick,dashed,black!80},
+  pinflow/.style={-{Stealth[length=1.45mm]},semithick,densely dotted,black!85},
+  note/.style={font=\scriptsize,align=center,inner sep=1pt}
+]
+\path[use as bounding box] (0,0.35) rectangle (14.5,-6.45);
+
+% Vertical panel dividers
+\draw[black!22] (4.50,0.28) -- (4.50,-5.68);
+\draw[black!22] (9.80,0.28) -- (9.80,-5.68);
+
+% ---------------- Panel A: Off-chain Merkle-DAG ----------------
+\node[anchor=west,font=\small\bfseries] at (0.0,0.05) {(a) Off-chain Merkle-DAG};
+\node[note,anchor=west] at (0.0,-0.34) {Explicit predecessors \& closure};
+
+\node[box,text width=1.18cm] (d1) at (0.72,-1.35) {\textbf{Open}\\[-1pt]{\scriptsize $d_1$}};
+\node[box,text width=1.18cm] (d2) at (2.20,-1.35) {\textbf{Declare}\\[-1pt]{\scriptsize $d_2$}};
+\node[box,text width=1.18cm] (d3) at (3.68,-1.35) {\textbf{Seal}\\[-1pt]{\scriptsize $d_3$}};
+
+\node[accent,text width=2.80cm] (d4) at (2.20,-3.20)
+  {\textbf{Scope closure ($d_4$)}\\[-1pt]{\scriptsize Binds $L_4=\{(\mathrm{id}_j,d_j)\}_{j=1}^3$}};
+
+\node[box,text width=3.15cm] (rdag) at (2.20,-4.95)
+  {\textbf{DAG manifest $R_{\mathrm{DAG}}$}\\[-1pt]{\scriptsize $(\gamma, N, T_{\mathrm{sink}}, Z)$}};
+
+\draw[hash] (d1.south) -- ([xshift=-6mm]d4.north);
+\draw[hash] (d2.south) -- (d4.north);
+\draw[hash] (d3.south) -- ([xshift=6mm]d4.north);
+\draw[hash] (d4.south) -- (rdag.north);
+
+% ---------------- Panel B: Cumulative Prefix Checkpoint ----------------
+\node[anchor=west,font=\small\bfseries] at (4.72,0.05) {(b) Cumulative checkpoint};
+\node[note,anchor=west] at (4.72,-0.34) {Ordered prefix at $n \in K_s$ (RFC~9162)};
+
+\node[accent,text width=2.35cm] (rs3) at (7.02,-1.25)
+  {\textbf{Root $R_{s,3}$}\\[-1pt]{\scriptsize Prefix size $n=3$}};
+\node[box,text width=1.22cm] (h12) at (6.08,-2.48) {\textbf{$H_{12}$}};
+\node[box,text width=0.92cm] (l1) at (5.35,-3.62) {$\ell_1$};
+\node[box,text width=0.92cm] (l2) at (6.80,-3.62) {$\ell_2$};
+\node[box,text width=0.92cm] (l3) at (8.42,-3.62) {$\ell_3$};
+
+\node[box,text width=4.22cm] (hs3) at (7.05,-4.95)
+  {\textbf{Signed checkpoint $\mathrm{cp}_{s,3}$}\\[-1pt]{\scriptsize $(\delta, s, 3, R_{s,3}, \mathrm{id}_3, f_3, t_3)$}};
+
+\draw[hash] (l1.north) -- ([xshift=-2.5mm]h12.south);
+\draw[hash] (l2.north) -- ([xshift=2.5mm]h12.south);
+\draw[hash] (h12.north) -- ([xshift=-3.5mm]rs3.south);
+\draw[hash] (l3.north) -- ([xshift=5.5mm]rs3.south);
+\draw[anchorflow] (rs3.east) -- (9.48,-1.25) |- ([yshift=1.6mm]hs3.east);
+
+% ---------------- Panel C: On-chain Anchoring & Pin ----------------
+\node[anchor=west,font=\small\bfseries] at (10.10,0.05) {(c) Ledger \& reference};
+\node[note,anchor=west] at (10.10,-0.34) {Shared anchor \& offline pin};
+
+\node[accent,text width=3.65cm] (reg) at (12.48,-1.35)
+  {\textbf{Blockchain registry ($\delta$)}\\[-1pt]{\scriptsize Index, digest, block \& log}};
+
+\node[box,text width=3.65cm] (snap) at (12.48,-3.18)
+  {\textbf{Ledger view / snapshot $S$}\\[-1pt]{\scriptsize Online readback or export}};
+
+\node[box,text width=3.85cm] (pin) at (12.48,-4.95)
+  {\textbf{Offline pin $h_{\mathrm{snap}}$ (optional)}\\[-1pt]{\scriptsize $h_{\mathrm{snap}}=\hashfn(\canonsnap(S))$}};
+
+\draw[anchorflow] ([yshift=-1.6mm]hs3.east) -- (10.12,-5.11) |- (reg.west);
+\draw[anchorflow] (reg.south) -- node[midway,fill=white,inner sep=1.5pt,note] {Query} (snap.north);
+\draw[pinflow] (snap.south) -- node[midway,fill=white,inner sep=1.5pt,note] {Pre-dispute pin} (pin.north);
+
+% ---------------- Legend ----------------
+\draw[black!22] (0,-5.76) -- (14.5,-5.76);
+\draw[hash] (0.15,-6.12) -- (0.85,-6.12);
+\node[note,anchor=west] at (0.95,-6.12) {Hash / predecessor aggregation};
+\draw[anchorflow] (5.10,-6.12) -- (5.80,-6.12);
+\node[note,anchor=west] at (5.90,-6.12) {Checkpoint signing, anchoring \& readback};
+\draw[pinflow] (11.15,-6.12) -- (11.85,-6.12);
+\node[note,anchor=west] at (11.95,-6.12) {Offline snapshot pin};
+\end{tikzpicture}

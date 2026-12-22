@@ -1,0 +1,104 @@
+\section{Introduction}\label{sec:intro}
+
+Suppose a traveler delegates a booking to a multi-agent system (MAS). The booking agent reports one ticket identifier, while the seller records another. Even if the agent's log faithfully preserves its report, an auditor still has to establish which identifier the seller issued and which response the traveler received. This distinction matters as large language model (LLM) agents invoke tools and delegate work to other agents~\cite{ref-react,ref-autogen}. Users can run agents on their own infrastructure with frameworks such as OpenClaw~\cite{ref-openclaw} or delegate tasks to commercial services such as Meta's Muse~\cite{ref-meta-muse}. Disputes over automated web access, including litigation involving Perplexity's Comet browser~\cite{ref-amazon-perplexity}, illustrate the broader need to attribute actions across service boundaries~\cite{ref-chan-visibility}.
+
+Delegation extends the principal-agent problem~\cite{ref-jensen-agency} across parties with different incentives and only partial views of execution. Article~12 of the European Union Artificial Intelligence Act requires high-risk AI systems to support automatic event logging~\cite{ref-eu-ai-act}. MITRE ATLAS recommends telemetry logging and monitoring~\cite{ref-mitre-atlas}, and the Cloud Security Alliance's MAESTRO framework treats observability as a surface for threat modeling~\cite{ref-maestro}. OpenTelemetry (OTel)~\cite{ref-otel} and the W3C Provenance Data Model (PROV-DM)~\cite{ref-prov} help auditors reconstruct recorded dependencies. An operator that controls capture and export can omit a call before a collector sees it. An operator that also holds the signing keys can later sign a replacement history~\cite{ref-schneier-logs,ref-trace-tamper}.
+
+Wang et al.~\cite{ref-wang-survey-2026} identify \emph{trace assurance} as the least developed attribute in their survey of 71 works and 25 benchmarks. Assurance concerns the grounds on which someone other than the trace producer can trust a record. Their analysis motivates three requirements for a delegation audit. The auditor must be able to check execution structure without inspecting sensitive arguments. Selective disclosure must preserve the evidence needed to detect tampering. Finally, cryptographic trace assurance and semantic claim correctness must be assessed independently. We address this last requirement for claims that admit a concrete comparison with an authenticated counterpart observation, such as the seller's issuance record.
+
+A trusted collector can retain what it receives. Across self-hosted deployments using local runtimes and open-weight models~\cite{ref-openclaw,ref-ollama,ref-qwen}, however, the parties may share no trusted collector. Following work on blockchain-backed logs and directories~\cite{ref-catena,ref-ethiks}, we use a consensus-ordered ledger~\cite{ref-ethereum-pos} to fix a reference outside the operator's control. Only checkpoints and public metadata go on-chain. Private payloads and their salts stay off-chain.
+
+We adopt salted hash commitments~\cite{ref-halevi-commit}, Merkle directed acyclic graphs (Merkle-DAGs)~\cite{ref-merkle,ref-ipfs-dag}, the binary Merkle tree primitives of RFC~9162, Section~2.1~\cite{ref-ct}, Ed25519 signatures~\cite{ref-rfc8032}, and an append-only event registry on the Ethereum Virtual Machine (EVM). The novelty lies in integrating hierarchical closure across multiple delegation scopes, reciprocal cross-scope exchange commitments, policy-parameterized cumulative checkpoints, and three separate verdicts with fail-closed \texttt{INSUFFICIENT} semantics into a single protocol.
+
+\begin{itemize}
+\item \textbf{Hierarchical delegation closure.} The verifier follows authenticated parent declarations to discover required child scopes, checks the reciprocal commitments for each cross-scope exchange, and links terminal checkpoints to the execution seal. A child that was never declared or otherwise captured lies outside this guarantee.
+\item \textbf{Policy-based checkpoint verification.} The controller selects which cumulative prefixes each scope must anchor. Under Assumptions~A1--A4 (Section~\ref{sec:arch}), the verifier detects conflicts with those authenticated prefixes even if the operator signs a replacement history with the original keys.
+\item \textbf{Three-axis dispute verification.} The verifier checks claim consistency against a counterpart observation ($\vG$), history integrity ($\vH$), and the binding of disclosed response bytes to a committed event ($\vbind$). A missing prerequisite alone yields \texttt{INSUFFICIENT} on the affected axis. The other verdicts distinguish a successful check (\texttt{VERIFIED}), contradictory evidence (\texttt{FALSIFIED}), and a verification error (\texttt{ERROR}).
+\item \textbf{Controlled travel-delegation case study.} We use a prototype with simulated seller and inbox services to examine verdict separation and selective opening. We compare the anchored verifier with a signed-log baseline under same-key full-history rewriting, test verifiers matched to each checkpoint policy, and examine anchoring on the public Ethereum Sepolia testnet. The measurements apply to this workflow and its tested configurations.
+\end{itemize}
+
+Section~\ref{sec:related} compares prior systems. Section~\ref{sec:arch} specifies the threat model and protocol. Section~\ref{sec:eval} describes the prototype and experiments. Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss limitations and conclude the paper.
+
+\section{Background and Related Work}\label{sec:related}
+
+\subsection{Agent Tracing and Provenance}\label{sec:related-obs}
+
+The Model Context Protocol (MCP)~\cite{ref-mcp} and Agent2Agent (A2A)~\cite{ref-a2a} specify tool calls and task handoffs. OTel spans link operations to their parents~\cite{ref-otel}, and PROV-DM relates entities, activities, and agents~\cite{ref-prov}. AgentOps and AgentTrace likewise organize steps and context for inspection~\cite{ref-wang-survey-2026}. These unsigned representations expose dependencies but supply neither a cryptographic check on stored records nor an external reference against conflicting histories. Authenticating an OTel endpoint protects transport~\cite{ref-otel-security}. An independent collector can preserve delivered records, yet its coverage still depends on instrumentation and export~\cite{ref-chan-visibility,ref-owasp-agentic,ref-mitre-atlas}.
+
+Benchmarks address complementary questions. $\tau$-bench evaluates tool use and adherence to domain rules in interactions with users~\cite{ref-tau-bench}, and AgentDojo evaluates utility and security under prompt injection~\cite{ref-agentdojo}. In a post-hoc dispute, the auditor must also establish whether the submitted evidence still matches the execution record fixed before the dispute.
+
+\subsection{Tamper-Evident Logs and Blockchain Anchoring}\label{sec:related-logs}
+
+Secure audit logs protect previously recorded entries against modification~\cite{ref-schneier-logs}, and history trees let an auditor check that a later view extends an earlier one~\cite{ref-crosby-tamperevident}. Signed Syslog (RFC~5848) authenticates groups of messages and can expose sequence gaps~\cite{ref-rfc5848}. AWS CloudTrail signs linked digests of log files~\cite{ref-cloudtrail}. Both detect edits by a party without the signing key. In CloudTrail, AWS holds that key, so a customer editing stored files has less authority than the signer in our threat model. Neither design requires a consensus anchor outside the signer's control. Given only a complete replacement log signed under the same key, an auditor cannot distinguish it from the original or discover a child invocation silently omitted from the replacement.
+
+Certificate Transparency (CT) provides inclusion and consistency proofs relative to tree heads~\cite{ref-ct}. Comparing views requires an earlier head or an independent party, such as a checkpoint witness~\cite{ref-log-witness}. Catena~\cite{ref-catena} and EthIKS~\cite{ref-ethiks} use consensus to fix statements and key-directory updates, respectively. These logs can bind compact digests, but their native verification rules do not identify which subordinate executions a parent must close.
+
+Agent Flight Recorder~\cite{ref-agent-flight-recorder} periodically anchors Merkle epoch roots for long-running tool-using agents. An auditor can verify event inclusion against an anchored root, follow parent-event hashes, and decrypt selected events using disclosed event keys. A parent hash in a child record lets an auditor trace that record back to its caller. It cannot tell the auditor which children to demand if the child records are withheld. The recorder specifies neither salted response openings nor a separate verdict on agreement with a counterpart. Our verifier uses cumulative prefixes within each scope and checks reciprocal exchange commitments across scopes.
+
+Three 2026 preprints provide further context. Ojewale et al.~\cite{ref-ojewale-2026} propose append-only audit trails spanning the LLM lifecycle. Nian et al.~\cite{ref-nian-2026} distinguish five dimensions of agent auditability, including evidence integrity and responsibility attribution. Zheng et al.~\cite{ref-zheng-2026} study semantic rollback attacks in which an agent repeats an external action after a checkpoint restore. Their ACRFence addresses the safety of retries, a different question from whether a submitted history matches a registered prefix.
+
+\subsection{Authenticated Execution and Data Provenance}\label{sec:related-agent}
+
+The proposed Supply Chain Integrity, Transparency, and Trust (SCITT) agent profile~\cite{ref-scitt-agent-evidence} links signed call evidence, digests, and recipient assertions through transparency receipts. Its assurance depends on the transparency service and the evidence each participant supplies. BlockA2A~\cite{ref-blocka2a} anchors participant-endorsed milestones and hashes of off-chain data. This fixes the endorsed transitions, leaving intermediate subagent histories outside the milestone check. Both provide evidence about a handoff without independently deciding whether the agent reported the counterpart's finalized outcome accurately.
+
+A2A-CaseVerify~\cite{ref-a2a-caseverify} reconstructs cross-organization cases offline from Merkle-linked event projections and typed support edges. It checks profile-required dependencies and the case root, then returns structured reason codes. The expected root comes from a trusted manifest or checkpoint. The protocol specifies no on-chain test for same-key history replacement and requires no terminal checkpoint for each child scope. Its case-support decision concerns the supplied evidence path. In our protocol, a valid path can coexist with a contradicted outcome claim.
+
+SC-A2A Gateway~\cite{ref-sc-a2a-gateway} checks session grants, delegation constraints, and revocation on-chain. Gateways enforce runtime policies off-chain and keep sensitive inputs private while publishing audit roots. These anchors cover grant state and audit batches. The gateway does not require per-scope Merkle-DAG closure, selective opening of individual response commitments, or a separate comparison between a report and the service outcome.
+
+Town Crier~\cite{ref-towncrier} authenticates HTTPS responses in a trusted execution environment (TEE). DECO~\cite{ref-deco} and ORIGO~\cite{ref-origo} let a third party verify selected facts about Transport Layer Security (TLS) data. VET~\cite{ref-vet} combines Web Proofs and TEE-proxy attestations to check component invocations against an agent configuration. Each can supply evidence about a call while leaving the history of a delegated task unanchored. Sello~\cite{ref-sello} adds encrypted, service-signed receipts and a witness-cosigned transparency log. A witnessed receipt provides an external observation, but checking it against an agent's report remains a separate step.
+
+zkAgent~\cite{ref-zkagent} proves a single agent's transcript in one shot, linking inference under a committed model to authenticated tool observations. Proving inference is computationally expensive and accounts for most of the reported proving time. This construction can protect private inputs and check tool use within a transcript. It does not anchor successive histories against same-key replacement or close a hierarchy of delegated scopes. Our verifier checks the reported outcome against separate counterpart evidence and makes no claim about the correctness of model inference.
+
+\subsection{Research Gap}\label{sec:related-gap}
+
+The booking dispute in Section~\ref{sec:intro} motivates five tests in Table~\ref{tab:qualitative}. The first two tests distinguish an outside editor from a key-holding signer. The others ask what a verifier can establish about delegation, disclosed bytes, and reported outcomes.
+\begin{itemize}
+\item \textbf{C1. Record integrity.} Can the auditor detect an edit to a recorded boundary event by someone who lacks the signing key? Proofs for generic log leaves alone cover only the integrity of the submitted leaf.
+\item \textbf{C2. Same-key non-equivocation.} If the signer replaces the entire history and signs it again, can the auditor detect a conflict with a prefix fixed outside the signer's control? A chain that requires a separately retained earlier view offers conditional protection.
+\item \textbf{C3. Delegation closure.} Can the auditor follow dependencies from the parent, enumerate its declared children, and withhold acceptance if any required terminal proof is missing? A task graph without closure checks covers only the dependency relation.
+\item \textbf{C4. Selective opening.} Can the auditor verify selected bytes and their salt against a prior commitment without receiving decryption keys or unrelated payloads? A check limited to a public digest, a projection, or a fact about hidden data earns partial credit.
+\item \textbf{C5. Counterpart consistency.} If the log faithfully records the wrong ticket identifier, can the auditor flag the disagreement with the seller's independent observation separately from log integrity? Authenticating one side supplies only part of this comparison.
+\end{itemize}
+
+We assign \cmark{} when the design specifies both a mechanism and a verification rule that answer the full test without trusting the operator as log custodian. We assign \pmark{} for a subtask or conditional result, including checks confined to flat records where a hierarchy is required, reliance on a custodian or witness, or reliance on faithful outcome capture. We assign \xmark{} when the specification or threat model omits the tested check. We assess each cited design without adding instrumentation or a ledger.
+
+\begin{table}[!htbp]
+\centering
+\tablesize{\footnotesize}
+\caption{Verification mechanisms for a third-party audit of delegated execution.}\label{tab:qualitative}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.255\textwidth}*{5}{c}L>{\raggedright\arraybackslash}p{0.21\textwidth}@{}}
+\toprule
+\textbf{Design} & \textbf{C1} & \textbf{C2} & \textbf{C3} & \textbf{C4} & \textbf{C5} & \textbf{Evidence or output} & \textbf{On-chain record}\\
+\midrule
+OTel~\cite{ref-otel} & \xmark & \xmark & \pmark & \xmark & \xmark & Spans and links & None required\\
+W3C PROV-DM~\cite{ref-prov} & \xmark & \xmark & \pmark & \xmark & \xmark & Provenance relations & None required\\
+AgentOps / AgentTrace~\cite{ref-wang-survey-2026} & \xmark & \xmark & \pmark & \xmark & \xmark & Structured traces & None required\\
+Signed Syslog~\cite{ref-rfc5848} & \cmark & \pmark & \xmark & \xmark & \xmark & Signed message groups & None required\\
+AWS CloudTrail~\cite{ref-cloudtrail} & \cmark & \pmark & \xmark & \xmark & \xmark & Signed file digests & None required\\
+Certificate Transparency~\cite{ref-ct} & \pmark & \pmark & \xmark & \xmark & \xmark & Inclusion and consistency proofs & None required\\
+Catena~\cite{ref-catena} / EthIKS~\cite{ref-ethiks} & \pmark & \cmark & \xmark & \pmark & \xmark & Log or directory proofs & Statements or roots\\
+Agent Flight Recorder~\cite{ref-agent-flight-recorder} & \cmark & \cmark & \xmark & \xmark\textsuperscript{a} & \xmark & Event inclusion proofs & Epoch roots\\
+SCITT agent profile~\cite{ref-scitt-agent-evidence} & \cmark & \pmark & \pmark & \pmark & \pmark & Call and handoff receipts & None required\\
+BlockA2A~\cite{ref-blocka2a} & \cmark & \pmark & \pmark & \pmark & \pmark & Endorsed transitions & Milestones and hashes\\
+A2A-CaseVerify~\cite{ref-a2a-caseverify} & \cmark & \xmark & \pmark & \pmark & \xmark & Case graph and reason codes & None required\\
+SC-A2A Gateway~\cite{ref-sc-a2a-gateway} & \cmark & \pmark & \pmark & \pmark & \xmark & Session and audit logs & Grant state, audit roots\\
+Town Crier~\cite{ref-towncrier} & \cmark & \xmark & \xmark & \pmark & \pmark & Attested data feed & Oracle responses\\
+DECO~\cite{ref-deco} / ORIGO~\cite{ref-origo} & \cmark & \xmark & \xmark & \pmark & \pmark & TLS data proofs & None required\\
+VET~\cite{ref-vet} & \cmark & \xmark & \pmark & \pmark & \pmark & Component proofs & None required\\
+Sello~\cite{ref-sello} & \cmark & \pmark & \xmark & \pmark & \pmark & Witnessed call receipts & None required\\
+zkAgent~\cite{ref-zkagent} & \cmark & \xmark & \xmark & \pmark & \pmark & Inference and tool proofs & None required\\
+\midrule
+\textbf{Proposed} & \cmark & \cmark & \cmark & \cmark & \pmark\textsuperscript{b} & Claim, history, and byte-binding verdicts & Signed scope checkpoints\\
+\bottomrule
+\end{tabularx}
+\smallskip
+
+{\footnotesize\raggedright
+\cmark{} Full support \quad \pmark{} Partial or conditional support \quad \xmark{} Check absent\\
+C1~Record integrity \quad C2~Non-equivocation \quad C3~Delegation closure \quad C4~Selective opening \quad C5~Counterpart consistency\\
+\textsuperscript{a} Agent Flight Recorder discloses per-event decryption keys. C4 tests salted openings of response bytes.\\
+\textsuperscript{b} Comparing a report with a signed observation relies on faithful counterpart capture (A1).\par}
+\end{table}
+
+The gap is clearest when a signed history omits a child scope yet faithfully records a false report. An authenticated parent declaration makes the missing child proof detectable. A separate counterpart record lets the auditor evaluate the report even when history evidence is incomplete. Under the capture and reference assumptions A1--A4 in Section~\ref{sec:arch}, this combination reduces reliance on the operator or a single centralized log server for post-hoc custody of the history. It cannot recover an unobserved action or establish the truth of a counterpart's initial observation.

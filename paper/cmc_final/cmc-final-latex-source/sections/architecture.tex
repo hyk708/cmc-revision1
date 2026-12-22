@@ -1,0 +1,259 @@
+\section{Architecture}\label{sec:arch}
+
+This section defines the threat model and trust assumptions, presents the system workflow and four-level hierarchical event structure, and specifies the commitment, blockchain-checkpointing, and three-axis verification protocols.
+
+\subsection{Threat Model and Objectives}\label{sec:arch-objectives}
+
+Following RFC~5424~\cite{ref-rfc5424}, we distinguish an \emph{originator} that observes and signs a boundary record from a \emph{collector} that gathers records for retention; a component such as the user-side recorder can act as a collector for incoming reports and an originator for its own receipt event. The user-side \emph{controller} defines the task and retains independent verification references, while a third-party \emph{verifier} evaluates submitted evidence during a dispute. The architecture uses a collision-resistant hash function $\mathcal{H}$, a deterministic byte encoding $\canonfn$ for structured records, and an existentially unforgeable signature scheme $\mathrm{Sig}$. Table~\ref{tab:notation} summarizes the notation used throughout the paper.
+
+\begin{table}[!htbp]
+\centering
+\tablesize{\footnotesize}
+\caption{Summary of notation used throughout the paper.}\label{tab:notation}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}L@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$e_i, \rho_i, \mathrm{id}_i$ & Public event, signed receipt object, and event identifier for event $i$. \\
+$m_e, r_e, C_e$ & Payload message bytes, random salt, and payload commitment for event $e$. \\
+$h_i^{(e)}, h_i^{(\rho)}, d_i, R_{\mathrm{DAG}}$ & Digests of the public event, signed receipt, DAG node, and scope DAG manifest. \\
+$R_{s,n}, \mathrm{cp}_{s,n}, K_s$ & Cumulative root for the first $n$ event--receipt pairs in scope $s$, signed checkpoint header, and user-specified checkpoint boundary set. \\
+$\mathrm{Pred}_i, P_{\mathrm{pub}}, S, h_{\mathrm{snap}}$ & Predecessor ID set of $e_i$, submitted public package, registry snapshot, and pre-dispute snapshot digest (pin). \\
+$\tau, \mathrm{PK}, \delta$ & Expected task and request context, trusted actor public keys, and registry descriptor. \\
+$x, y, \bot$ & Reported value, value established by counterpart evidence, and symbol for an unavailable value. \\
+$\vG, \vH, \vbind$ & Verdicts for claim consistency, history integrity, and response-byte binding. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The architecture targets four design objectives (O1--O4):
+
+\begin{itemize}
+\item \textbf{O1. Multi-axis accountability.} The verifier compares the report with the counterpart's observation ($\vG$), the submitted history with its prior reference ($\vH$), and disclosed response bytes with the selected event's commitment ($\vbind$), and surfaces missing prerequisites via fail-closed verdicts.
+\item \textbf{O2. Selective disclosure.} The data holder selectively opens $(m_e, r_e)$ only for disputed boundary events, while undisclosed commitments remain verifiable.
+\item \textbf{O3. History reference.} Each scope's Merkle-DAG commits to the predecessor links declared in its events. A registry anchors signed checkpoints for each scope, and the user retains a digest of the registry snapshot before a dispute.
+\item \textbf{O4. Boundary observations.} Participating components record the requests, responses, and reports they observe at instrumented HTTP and agent-framework boundaries. Each signed observation identifies its signer.
+\end{itemize}
+
+MAESTRO~\cite{ref-maestro} is a threat-modeling framework for multi-agent systems that addresses risks across agent interactions and observability. We consider an adversarial MAS operator that controls the orchestrator, delegated agents, their storage and signing keys, and the evidence it submits. Under this authority, the operator can substitute a reported outcome, omit boundary events or delegated child scopes, re-sign a replacement history, or submit records from another execution. Rather than trusting the operator to export complete logs or placing confidential payloads on-chain, the architecture minimizes trust to four boundary and reference assumptions (A1--A4):
+
+\begin{itemize}
+\item \textbf{A1. Counterpart observation.} The counterpart accurately observes the finalized service outcome for the request and protects its signing key. A valid signature authenticates its statement. Relating that statement to the actual service state requires accurate initial observation~\cite{ref-towncrier}.
+\item \textbf{A2. User-side capture.} The user-side recorder faithfully captures the reports, counterpart observations, and private openings that reach it.
+\item \textbf{A3. Prior reference.} Outside the operator's control, the user retains the expected task and request context $\tau$, trusted actor keys $\mathrm{PK}$, registry descriptor $\delta$, and pre-dispute snapshot pin $h_{\mathrm{snap}}$.
+\item \textbf{A4. Verification environment.} The hash and signature schemes satisfy the stated security properties, the controller obtains an authentic chain readback, and the verifier executes in an isolated environment outside the operator's privilege boundary.
+\end{itemize}
+
+Under this threat model and assumption set, Table~\ref{tab:audit-evidence} summarizes the external references and boundary records required to verify each disputed relationship.
+
+\begin{table}[!htbp]
+\centering
+\tablesize{\footnotesize}
+\caption{Evidence relationships under operator-controlled submission.}\label{tab:audit-evidence}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}LL@{}}
+\toprule
+\textbf{Relationship} & \textbf{Required records or reference} & \textbf{Interpretation} \\
+\midrule
+Reported action and service outcome & Report and a request-matched counterpart (e.g., seller or inbox) observation. & An outcome mismatch falsifies the claim. Establishing non-delivery requires a closed inbox observation. \\
+Source and forwarded candidates & Capture of the tool response and receiver record for the same call attempt. & An added or missing identifier changes the observed set. An unavailable source leaves the comparison unresolved. \\
+Submitted and registered history & Pinned snapshot, actor keys, delegation declarations, and scope records. & A conflicting root falsifies the history. A missing declared child leaves it insufficient. \\
+Received bytes and selected event & Verified history, identified result, received bytes, and opening. & A valid opening binds the received bytes to the result, including when the report conflicts with the counterpart. \\
+Package and expected execution & Submitted package and user-retained task, execution, and request context. & A package from another execution conflicts with the expected identity. The claim check uses its own request-matched evidence. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{System Overview}\label{sec:arch-overview}
+
+Fig.~\ref{fig:system-overview} gives an overview of the architecture and separates the task execution flow from the evidence and audit flow. In the execution flow, the user-side controller sends a task to the orchestrator in the root scope $s_0$. The orchestrator delegates subtasks to subagents in child scopes $s_1,\dots,s_k$, which invoke external services or tools and return results across boundaries.
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/system-overview.tex}
+\caption{System architecture separating task execution flow ($\leftrightarrow$) from evidence collection, on-chain checkpoint registration, and third-party verification flow ($\dashrightarrow$). The shaded box marks the operator-controlled domain.}\label{fig:system-overview}
+\end{figure}
+
+In the evidence flow, originators at instrumented boundaries---the orchestrator, subagents, external services, and the user-side collector---record public events carrying payload commitments $C_e$ and sign receipts $\rho_i$, while retaining their private payload bytes $m_e$ and salts $r_e$ off-chain. During execution, signed cumulative checkpoints $\mathrm{cp}_{s,n}$ and scope lifecycle statements are published to an on-chain registry to fix ordered history prefixes outside the operator's sole control. Before a dispute, the user-side controller reads the registry snapshot $S$ and retains its digest $h_{\mathrm{snap}} = \hashfn(\canonsnap(S))$ together with $(\tau, \mathrm{PK}, \delta)$.
+
+During an audit, the verifier receives the submitted public package $P_{\mathrm{pub}}$, snapshot $S$, any counterpart observations and selectively disclosed openings $(m_e, r_e)$, and the user-retained trust anchors $(\tau, \mathrm{PK}, \delta, h_{\mathrm{snap}})$. Using the pinned public keys $\mathrm{PK}$ and snapshot pin $h_{\mathrm{snap}}$, it evaluates claim consistency ($\vG$), history integrity ($\vH$), and response-byte binding ($\vbind$), returning \texttt{VERIFIED}, \texttt{FALSIFIED}, \texttt{INSUFFICIENT}, or \texttt{ERROR} for each check.
+
+\subsection{Event Hierarchy}\label{sec:arch-dag}
+
+A delegated MAS workflow spans nested invocations, parallel tool calls, retries, and separate observations across actor boundaries. Recording an independent flat log at each agent leaves two gaps for an audit: it does not show whether the operator omitted a declared subordinate invocation, and it lacks the cross-scope bindings needed to compare the message commitment sent by a caller with the commitment observed by a callee without exposing private payloads.
+
+To preserve these relationships under off-chain confidentiality, we structure execution evidence as a domain-agnostic four-level hierarchy; Fig.~\ref{fig:event-hierarchy} illustrates this hierarchy using a flight-booking delegation workflow as a concrete example.
+
+\begin{enumerate}
+\item \textbf{Task and execution context.} The user-side controller fixes the task binding over the approved task context, the run context $\gamma$, the execution identifier, and the root execution scope $s_0$.
+\item \textbf{Multi-level scope hierarchy.} Every operation executes within a typed scope, either the root execution scope $s_0$ or a subordinate invocation scope $s_k$, owned by one actor and signing key. A parent scope registers a child declaration before a subordinate scope opens, and subordinate scopes can declare further subagent scopes. At completion, $s_0$ records an execution seal binding the terminal checkpoints of all declared non-root scopes and identifying the selected final result in the user-facing scope.
+\item \textbf{Cross-boundary exchanges and intra-scope streams.} Across actor scopes, caller and callee record sanitized exchange statements that carry a shared payload commitment for the transferred message without disclosing raw bodies. Within a closed scope of $N$ events, records carry contiguous sequence numbers $1,\ldots,N-1$ with explicit predecessor references $\mathrm{Pred}_i$, ending at sequence $N$ with a closure event over that scope's recorded stream.
+\item \textbf{Boundary capture, public projection, and statement disclosure.} At capture time, each actor's local append-only store persists the full capture record. The record contains payload bytes $m_{e_i}$, a fresh 32-byte salt $r_{e_i}$, private storage metadata, the public event fields carrying commitment $C_{e_i}$, and the signed receipt $\rho_i$. The recorder tracks in-flight captures so an interrupted stream cannot record a complete closure. Projecting an event to $e_i$ strips private storage references, yielding the $(e_i,\rho_i)$ pairs used in the scope's DAG and checkpoints. Alongside $(e_i,\rho_i)$, the public package $P_{\mathrm{pub}}$ includes scope descriptors, signed checkpoints, and only the lifecycle and exchange statements with their openings. Other events, including raw or parsed payloads and internal normalized processing events, keep $(m_{e_i},r_{e_i})$ private off-chain.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/event-hierarchy.tex}
+\caption{Proposed domain-agnostic hierarchical event structure, illustrated using a flight-booking delegation workflow as an example. (\textbf{a}) Registered child declarations link root, turn, and subagent scopes, while the root execution seal binds all seven subordinate terminal checkpoints and selects the final result in the booking scope; (\textbf{b}) within the booking-agent scope, sequence numbers order \#15 and \#16, while \#21 explicitly references \#1--\#20 as DAG predecessors without exposing private payloads.}\label{fig:event-hierarchy}
+\end{figure}
+
+Table~\ref{tab:event-structure} summarizes the structures across this hierarchy and their verification roles.
+
+\begin{table}[!htb]
+\centering
+\tablesize{\footnotesize}
+\caption{Hierarchical event and lifecycle structures.}\label{tab:event-structure}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.145\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}LL@{}}
+\toprule
+\textbf{Structure} & \textbf{Level} & \textbf{Principal elements} & \textbf{Correlation and verification role} \\
+\midrule
+Scope descriptor & Inter-scope & Task binding, run context $\gamma$, execution and scope IDs ($s$), actor and key IDs, operation, role (execution or invocation), parent scope ID, parent declaration digest, and optional prior scope ID & Places scope $s$ in the delegation tree, fixes its authorized signer, and links a retry scope to the prior scope. \\
+Lifecycle statements & Inter-scope & Execution or invocation open, child declaration (child actor, key, scope ID, operation), result binding (output event ID, commitment, status, media type), and root execution seal (all non-root terminal checkpoint digests and selected result) & Recorded as normalized state events and disclosed with openings in $P_{\mathrm{pub}}$ to discover declared scopes, check closures, and identify $e^*$. \\
+Exchange statement & Cross-boundary & Task ID, exchange ID, phase (request or response), direction (send or receive), sender and receiver actors, and shared message payload commitment & Recorded as normalized send/receive events and disclosed with openings in $P_{\mathrm{pub}}$ to pair caller and callee observations without revealing wire payloads. \\
+Public event $e_i$ & Intra-scope & Context $\gamma$, event ID $\mathrm{id}_i$, logical request, call ($s$) and attempt IDs, observer identity, sequence number, action kind, representation, outcome, payload commitment $C_{e_i}$, predecessor IDs $\mathrm{Pred}_i$, and optional closure summary & Projected without private storage references. Locates an observation in its stream and binds its payload commitment and declared predecessors. \\
+Signed receipt $\rho_i$ & Intra-scope & Event ID $\mathrm{id}_i$, observer ID, key ID, public event digest $h_i^{(e)}$, and signature & Authenticates the public event projection $e_i$ under the observer's pinned key in $\mathrm{PK}$. \\
+Private opening & Off-chain & Exact payload bytes $m_{e_i}$ and 32-byte salt $r_{e_i}$ & Retained off-chain for non-disclosed events for selective disclosure during an audit. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Delegation and Exchange Links}
+
+Vertically, the root scope $s_0$ opens at sequence 1 with an execution-open statement. Before a parent scope invokes a subordinate scope, it records a child declaration and registers the resulting checkpoint. The child's descriptor carries that parent scope ID and declaration checkpoint digest before recording its invocation-open event. A retry also links to the prior scope ID. Recursive traversal from $s_0$ therefore yields the set of declared subordinate scopes independently of which scope proofs the operator later submits. When an invocation completes, it records its outgoing raw response event, references that event's commitment in a result binding, and closes its recorded stream. Once all declared descendants have closed, $s_0$ records an execution seal listing every non-root scope's actor and terminal checkpoint digest together with the selected result binding from the user-facing scope, followed immediately by $s_0$'s closure.
+
+Horizontally, a peer call produces separate events in the caller and callee scopes. On a request, the caller records a raw send event with commitment $C_{\mathrm{req}}$ under a fresh 32-byte opening $r_{\mathrm{req}}$ and conveys $r_{\mathrm{req}}$ across the call boundary. The callee records its own raw receive event under a local event salt and recomputes the message commitment over its received bytes using $r_{\mathrm{req}}$. Each endpoint also records a separate normalized send or receive event that commits to an exchange statement carrying $C_{\mathrm{req}}$ as its payload commitment. The endpoint publicly discloses the statement with its opening. On a response, the callee's raw send event produces commitment $C_{\mathrm{out}}$ under $r_{\mathrm{out}}$. The callee references that commitment in its result binding and shares the opening with the caller so both endpoints' response exchange statements carry $C_{\mathrm{out}}$, while the caller's raw receive event retains its own event commitment. Grouping exchange statements by exchange ID and phase lets the verifier check endpoint agreement, send-before-receive ordering, and consistency with the callee's result binding without opening raw request or response payloads.
+
+\subsubsection{Scope Closure and Merkle-DAG}
+
+A complete closure event at sequence $N$ verifies that no in-flight capture remained unfinished in the recorder and binds the $N-1$ preceding events recorded in that scope. Across an execution, an audit establishes completeness over the scopes discovered from registered child declarations and the records bound to their closures, while separating sequence order from explicit causal links. In Fig.~\ref{fig:event-hierarchy}b, for example, sequence numbers establish that \#15 (seller response receipt) preceded \#16 (agent return) without a direct predecessor edge between them, whereas closure \#21 explicitly references \#1--\#20, allowing an auditor to verify that the closed scope covers both observations without opening their payloads. Representing each scope as a Merkle-DAG over $(e_i,\rho_i)$ pairs and explicit predecessor links $\mathrm{Pred}_i$ captures both general causal dependencies and closure fan-in within a single manifest root $R_{\mathrm{DAG}}$. During execution, registering signed cumulative checkpoints on-chain fixes ordered history prefixes and published delegation statements without placing confidential payloads on the ledger, supporting trust-minimized verification in Section~\ref{sec:arch-commitments}.
+
+\subsection{Commitments and Checkpoints}\label{sec:arch-commitments}
+
+Achieving independent third-party verifiability over the hierarchical observations in Section~\ref{sec:arch-dag} requires more than retaining private endpoint records: the architecture must bind heterogeneous multi-agent dependencies off-chain without exposing confidential payloads, and anchor verifiable execution structure on-chain at user-specified boundaries so that neither an adversarial operator nor a disputing client can silently rewrite or withhold prior history.
+
+\subsubsection{Payload Commitments}
+Hashing raw event payloads directly allows dictionary guessing over narrow value domains such as fares, status codes, or option identifiers, whereas recording raw payloads on-chain exposes task parameters and user data. For each boundary event $e$, Eq.~(\ref{eq:commitment}) binds the payload bytes $m_e$ using an independent random salt $r_e$ and domain tag $D_c$~\cite{ref-halevi-commit}:
+\begin{equation}
+C_e = \hashfn\bigl(D_c \,\|\, r_e \,\|\, \mathrm{frame}(m_e)\bigr)
+\label{eq:commitment}
+\end{equation}
+where $\mathrm{frame}(m_e)$ prefixes the payload with its encoded byte length. HTTP message events commit to raw body bytes, whereas structured claims, counterpart observations, and lifecycle statements commit to canonical bytes $\canonfn(\cdot)$. Each observer retains $m_e$ and its 32-byte salt $r_e$ off-chain for selective disclosure when a dispute requires payload inspection.
+
+\subsubsection{Off-Chain Merkle-DAG}
+Multi-agent workflows span sequential handoffs, parallel subagent delegation, fan-in aggregation, call retries, and multi-event scope closures. Within these patterns, the order in which events arrive and the prior observations referenced by a downstream step are distinct relations. Unlike a linear hash chain or a flat binary Merkle tree~\cite{ref-merkle,ref-ct}, a content-addressed Merkle directed acyclic graph (Merkle-DAG)---as formalized in the InterPlanetary File System (IPFS)~\cite{ref-ipfs-dag}---combines each node's digest with the digests of all predecessors it references.
+
+Unlike public IPFS blocks, which hash raw content blocks and therefore require plaintext disclosure to verify graph integrity, our Merkle-DAG hashes public event projections and signed observer receipts and records only explicitly declared predecessor links without inferring synthetic edges from arrival order. In Eq.~(\ref{eq:event-hash}), $e_i$ denotes the public event carrying identifier $\mathrm{id}_i$ and commitment $C_{e_i}$, and $\rho_i$ denotes its signed receipt. Distinct domain tags $D_e$, $D_\rho$, $D_d$, and $D_{\mathrm{root}}$ separate the event, receipt, node, and manifest hashes:
+\begin{equation}
+h_i^{(e)} = \hashfn\bigl(D_e \,\|\, \canonfn(e_i)\bigr), \qquad h_i^{(\rho)} = \hashfn\bigl(D_\rho \,\|\, \canonfn(\rho_i)\bigr)
+\label{eq:event-hash}
+\end{equation}
+Let $\mathrm{Pred}_i$ be the predecessor IDs named in $e_i$, and let $L_i$ list the pairs $(\mathrm{id}_j,d_j)$ for $\mathrm{id}_j \in \mathrm{Pred}_i$ in ascending ID order; an event without declared predecessors has empty $L_i$. The verifier checks observer signatures under $\mathrm{PK}$ and rejects missing parents, cycles, and non-increasing sequence links within a logical request. In Eq.~(\ref{eq:node-hash}), $\canonfn$ encodes the node header as a canonical JSON object, and Eq.~(\ref{eq:dag-root}) forms the scope manifest over execution context $\gamma$, node count $N$, sorted terminal sink pairs $T_{\mathrm{sink}}$, and sorted closure event IDs $Z$:
+\begin{gather}
+d_i = \hashfn\Bigl(D_d \,\|\, \canonfn\bigl(\mathrm{id}_i,\, h_i^{(e)},\, h_i^{(\rho)},\, L_i\bigr)\Bigr)
+\label{eq:node-hash}\\
+R_{\mathrm{DAG}} = \hashfn\bigl(D_{\mathrm{root}} \,\|\, \canonfn(\gamma,\, N,\, T_{\mathrm{sink}},\, Z)\bigr)
+\label{eq:dag-root}
+\end{gather}
+Altering any referenced ancestor changes downstream digests and $R_{\mathrm{DAG}}$ upon recomputation. A closed scope of $N$ events further requires contiguous sequences $1,\dots,N$ and backward reachability of all preceding events $1,\dots,N-1$ from the closure event in $Z$.
+
+\subsubsection{On-Chain Checkpoints}
+While the off-chain Merkle-DAG binds explicit predecessor structure and closure reachability inside each scope proof, an operator holding valid actor signing keys can still discard unfavorable records and re-sign a replacement graph off-chain. Relying solely on user-local storage fails when distributed agents execute asynchronously, when the user drops local state, or when an independent third party must adjudicate without trusting either the operator or the user; relying on a single centralized log server instead introduces a trusted third-party operator. The architecture therefore anchors compact, append-only checkpoints on a shared blockchain registry over the same public pairs $(e_i,\rho_i)$ (Fig.~\ref{fig:dag-checkpoint}).
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/dag-checkpoint.tex}
+\caption{Division of responsibilities over the same public event--receipt pairs $(e_i,\rho_i)$: (\textbf{a}) an off-chain Merkle-DAG binds explicit predecessor and closure links into manifest $R_{\mathrm{DAG}}$; (\textbf{b}) a cumulative RFC~9162 binary Merkle root $R_{s,n}$ fixes the sequence-ordered prefix at each user-specified boundary $n \in K_s$ inside signed checkpoint $\mathrm{cp}_{s,n}$; and (\textbf{c}) the blockchain registry anchors checkpoints in shared ledger order for direct online readback or optional offline snapshot pinning ($h_{\mathrm{snap}}$).}\label{fig:dag-checkpoint}
+\end{figure}
+
+Before execution or at an approval gate, the user-side controller fixes the audit profile, including the set of user-specified checkpoint boundaries $K_s \subseteq \{1,\dots,N\}$ for each scope $s$. At each boundary $n \in K_s$, the runtime orders the public pairs $1,\dots,n$ by sequence, encodes each pair as a leaf $\ell_i = \canonfn(e_i,\rho_i)$, and computes a cumulative RFC~9162 binary Merkle root $R_{s,n}$~\cite{ref-ct} so that a single checkpoint commits to the entire preceding prefix without posting individual events on-chain. The choice of $K_s$ sets the security--cost trade-off: anchoring only at scope closure ($K_s=\{N\}$) reduces transaction count but leaves pre-closure history unanchored; anchoring at delegation and control transitions (scope open, child declaration, approval or aggregation gates, and closure) prevents silent omission of declared subagent scopes; and anchoring at every boundary event ($K_s=\{1,\dots,N\}$, the strict profile implemented in our prototype) eliminates intermediate unanchored windows. Under the fail-closed rule, an operator that skips a required checkpoint cannot obtain a \texttt{VERIFIED} history verdict.
+
+Each observer signs a compact checkpoint header, given by Eq.~(\ref{eq:checkpoint-header}):
+\begin{equation}
+\mathrm{cp}_{s,n} = \bigl(\delta,\, s,\, n,\, R_{s,n},\, \mathrm{id}_n,\, f_n,\, t_n\bigr)
+\label{eq:checkpoint-header}
+\end{equation}
+binding the registry domain $\delta$, scope descriptor $s$, prefix size $n$, root $R_{s,n}$, latest event $\mathrm{id}_n$, closure flag $f_n$, and any public lifecycle or exchange statement $t_n$. Across scopes, these on-chain checkpoints hash-link parent-to-child fan-out and terminal-to-seal fan-in. When submitting a checkpoint, the registry records a monotonic publication index, submitter address, task lookup key, submitted digest, hash of the proof bytes, and block number while emitting the serialized signed checkpoint in the transaction log.
+
+Emitting the signed checkpoint header---rather than an opaque 32-byte digest alone---exposes structural metadata such as actor IDs, operations, and scope counts, which is an intentional availability trade-off so that any third party in a distributed MAS can independently discover all declared scopes and detect checkpoint equivocation directly from the ledger without operator cooperation, while keeping all private payloads $m_e$ off-chain. An online auditor can read registrations directly from the ledger even if the user discards local history state; for offline auditing without live chain access, the controller retains a pre-dispute snapshot pin $h_{\mathrm{snap}}=\hashfn(\canonsnap(S))$ to authenticate the supplied registry snapshot $S$, while parties retain their private bytes $m_e$ and salts $r_e$ off-chain for selective disclosure.
+
+\subsection{Verification}\label{sec:arch-verification}
+
+The verifier takes two separated input sets: the submitted evidence---reported claim $c$, any counterpart observation $o$, public package $P_{\mathrm{pub}}$, registry snapshot $S$, and any private openings---and the independently retained trust inputs $(\tau, \mathrm{PK}, \delta, h_{\mathrm{snap}})$ defined under A3. It outputs three separate verdicts $(\vG, \vH, \vbind)$, each taking a value in $\{\texttt{VERIFIED}, \texttt{FALSIFIED}, \texttt{INSUFFICIENT}, \texttt{ERROR}\}$ together with a reason code. Separating these three axes prevents a valid execution history from masking an inaccurate report, and prevents missing evidence from being misclassified as either acceptance or proven falsification.
+
+\subsubsection{Claim Consistency}
+After authenticating the relevant signatures under $\mathrm{PK}$ and checking request, approval, and target bindings against $\tau$, Eq.~(\ref{eq:v-g}) compares the reported value $x$ with the value $y$ established by the counterpart observation for the same request. For a comparison domain $D$, let $x,y \in D \cup \{\bot\}$, where $\bot \notin D$ denotes an unavailable value:
+\begin{equation}
+\vG =
+\begin{cases}
+\texttt{INSUFFICIENT}, & x=\bot \text{ or } y=\bot,\\
+\texttt{VERIFIED}, & \bot\notin\{x,y\} \text{ and } x=y,\\
+\texttt{FALSIFIED}, & \bot\notin\{x,y\} \text{ and } x\ne y
+\end{cases}
+\label{eq:v-g}
+\end{equation}
+Admission of $y$ follows the semantics of the disputed interaction. For an issuance claim, $y$ comprises the counterpart's finalized receipt fields for the same call, approval, status, target commitment, and issued identifier. For a delivery claim, a matching signed receipt or a signed inbox snapshot (open or closed) containing the document establishes $y=1$; only a signed, closed inbox snapshot excluding the document establishes non-delivery ($y=0$), whereas an open or missing observation leaves $y=\bot$. Conflicting admitted observations or an invalid signature yield \texttt{ERROR}, and a report outside the expected request scope yields \texttt{INSUFFICIENT} prior to Eq.~(\ref{eq:v-g}). For candidate-forwarding comparisons on the same call attempt, let $S_T$ denote the candidate identifiers in the observed tool response and $S_R$ those in the received result; the set differences $S_R \setminus S_T$ and $S_T \setminus S_R$ identify unauthorized additions and omissions, respectively.
+
+\subsubsection{History Integrity}
+Independent of $\vG$, Eq.~(\ref{eq:v-h}) evaluates whether the submitted public package $P_{\mathrm{pub}}$ matches the execution structure and prefixes fixed on the blockchain registry under domain $\delta$. Under the pinned-reference offline profile, let $A(S,h_{\mathrm{snap}})$ hold when both the supplied snapshot $S$ and the independently retained pin $h_{\mathrm{snap}}$ are available and $\hashfn(\canonsnap(S))=h_{\mathrm{snap}}$. When $A(S,h_{\mathrm{snap}})$ holds, the verifier validates the pinned key registry $\mathrm{PK}$, filters authenticated registrations for the expected execution, traverses registered declarations from the root opening to discover all required scopes, and checks per-scope event signatures, Merkle-DAG acyclicity and closure reachability, cumulative roots $R_{s,n}$ at the user-specified checkpoint boundaries $n \in K_s$, reciprocal cross-scope exchange statements, and the root execution seal. Let $q \in \{\mathrm{missing}, \mathrm{conflict}, \mathrm{error}, \mathrm{pass}\}$ denote the first decisive outcome in the verification order:
+\begin{equation}
+\vH =
+\begin{cases}
+\texttt{INSUFFICIENT}, & \neg A(S,h_{\mathrm{snap}}) \text{ or } \bigl(A(S,h_{\mathrm{snap}}) \text{ and } q=\mathrm{missing}\bigr),\\
+\texttt{FALSIFIED}, & A(S,h_{\mathrm{snap}}) \text{ and } q=\mathrm{conflict},\\
+\texttt{ERROR}, & A(S,h_{\mathrm{snap}}) \text{ and } q=\mathrm{error},\\
+\texttt{VERIFIED}, & A(S,h_{\mathrm{snap}}) \text{ and } q=\mathrm{pass}
+\end{cases}
+\label{eq:v-h}
+\end{equation}
+Withholding the proof of a declared child scope or omitting a required checkpoint boundary yields \texttt{INSUFFICIENT} under the fail-closed rule. A recomputed prefix root that contradicts an authenticated checkpoint, checkpoint equivocation at $(s,n)$, or a malformed DAG or seal yields \texttt{FALSIFIED}; notably, the verifier recomputes roots against all registered prefixes before classifying omitted checkpoints, preventing an adversary from downgrading a detected prefix mismatch into \texttt{INSUFFICIENT}. An ambiguous pinned key set or out-of-snapshot registration yields \texttt{ERROR}. Shortening or altering the supplied snapshot $S$ while retaining the original pin $h_{\mathrm{snap}}$ fails $A(S,h_{\mathrm{snap}})$, and a replacement history re-signed under the original actor keys still contradicts the authenticated on-chain prefixes.
+
+\subsubsection{Response-Byte Binding}
+Eq.~(\ref{eq:v-bind}) binds the raw response bytes $m$ received by the user to the output event $e^*$ selected by the execution seal. Because $e^*$ is established only through a verified execution seal, $\vbind$ requires $\vH = \texttt{VERIFIED}$ as a prerequisite. Let $B$ indicate that the received bytes $m$ and the corresponding private response receipt with salt $r_{e^*}$ are available, and let $L$ indicate that the identified scope proof, selected result binding, execution context, HTTP status code, and media type all agree:
+\begin{equation}
+\vbind =
+\begin{cases}
+\texttt{INSUFFICIENT}, & \vH \ne \texttt{VERIFIED} \text{ or } \neg B,\\
+\texttt{VERIFIED}, & \vH = \texttt{VERIFIED} \text{ and } B \text{ and } L \text{ and } \hashfn\bigl(D_c\,\|\,r_{e^*}\,\|\,\mathrm{frame}(m)\bigr) = C_{e^*},\\
+\texttt{FALSIFIED}, & \text{otherwise}
+\end{cases}
+\label{eq:v-bind}
+\end{equation}
+Algorithm~\ref{alg:offline-audit} summarizes the three-axis verification flow.
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\hrule height 0.8pt
+\vspace{5pt}
+\begin{Algorithm}\label{alg:offline-audit}
+\normalfont\textbf{Three-Axis Execution Verification}\par
+\vspace{3pt}
+\hrule height 0.4pt
+\vspace{4pt}
+\footnotesize\normalfont
+\noindent\textbf{Input:} Bundle $(c, o, P_{\mathrm{pub}}, S, \mathcal{O})$; trust anchors $(\tau, \mathrm{PK}, \delta, h_{\mathrm{snap}})$\par
+\vspace{1pt}
+\noindent\textbf{Output:} Verdict triple $(\vG, \vH, \vbind)$\par
+\vspace{2pt}
+\begin{algorithmic}[1]
+\Procedure{VerifyExecution}{$c, o, P_{\mathrm{pub}}, S, \mathcal{O};\, \tau, \mathrm{PK}, \delta, h_{\mathrm{snap}}$}
+    \If{$\Call{AuthSnapshot}{S, h_{\mathrm{snap}}, \delta}$}
+        \State $\mathcal{S}_{\mathrm{req}} \gets \Call{DiscoverScopes}{S, s_0, \mathrm{PK}}$
+        \State $q \gets \Call{VerifyDAGsAndPrefixes}{P_{\mathrm{pub}}, \mathcal{S}_{\mathrm{req}}, S, K_s, \mathrm{PK}}$
+        \State $\vH \gets \Call{EvalHistory}{q}$ \Comment{Eq.~(\ref{eq:v-h})}
+    \Else
+        \State $\vH \gets \texttt{INSUFFICIENT}$
+    \EndIf
+    \If{$\vH = \texttt{VERIFIED}$ \textbf{and} $(m, r_{e^*}) \in \mathcal{O}$}
+        \State $\vbind \gets \Call{EvalByteBinding}{P_{\mathrm{pub}}, e^*, m, r_{e^*}}$ \Comment{Eq.~(\ref{eq:v-bind})}
+    \Else
+        \State $\vbind \gets \texttt{INSUFFICIENT}$
+    \EndIf
+    \State $\vG \gets \Call{EvalClaim}{c, o, \tau, \mathrm{PK}}$ \Comment{Eq.~(\ref{eq:v-g})}
+    \State \Return $(\vG, \vH, \vbind)$
+\EndProcedure
+\end{algorithmic}
+\end{Algorithm}
+\vspace{3pt}
+\hrule height 0.8pt
+\end{minipage}
+\par\medskip
+
+Because the three verdicts test distinct relations, they can legitimately diverge for the same execution. For example, if an agent receives an issued identifier from a counterpart service, substitutes a different identifier before returning it to the user, and faithfully records its own substituted return, an auditor holding the counterpart's signed observation and the user's private response receipt obtains $(\vG, \vH, \vbind) = (\texttt{FALSIFIED}, \texttt{VERIFIED}, \texttt{VERIFIED})$. Here $\vG$ exposes the discrepancy against the counterpart, while $\vH$ and $\vbind$ confirm that the recorded history matches its on-chain checkpoints and that the user received the exact bytes committed at the sealed output event.

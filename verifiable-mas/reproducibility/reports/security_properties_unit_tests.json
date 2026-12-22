@@ -1,0 +1,103 @@
+{
+  "source_commit": "5e1efe0332c8230a55cd2ba5c56b2ceb43827190",
+  "source": "tests/verify/test_security_properties.py",
+  "method": "pytest -v results, with asserted verdicts and reasons transcribed from passing tests.",
+  "cases": {
+    "test_trust_pin_binds_policy_keys_and_snapshot": {
+      "result": "passed",
+      "assertion": "Trust pin binds policy, actor keys, task, execution, domain and snapshot. Registry order and claim context are excluded."
+    },
+    "test_post_closure_append": {
+      "result": "passed",
+      "v_hist": {
+        "status": "FALSIFIED",
+        "reason": "post_closure_append"
+      }
+    },
+    "test_checkpoint_registration_order_mismatch": {
+      "result": "passed",
+      "v_hist": {
+        "status": "FALSIFIED",
+        "reason": "checkpoint_registration_order_mismatch"
+      }
+    },
+    "test_registration_outside_snapshot": {
+      "result": "passed",
+      "v_hist": {
+        "status": "ERROR",
+        "reason": "registration_outside_snapshot"
+      }
+    },
+    "test_scope_metadata_equivocation": {
+      "result": "passed",
+      "v_hist": {
+        "status": "FALSIFIED",
+        "reason": "scope_metadata_equivocation"
+      }
+    },
+    "test_unlinked_authenticated_scope": {
+      "result": "passed",
+      "v_hist": {
+        "status": "INSUFFICIENT",
+        "reason": "unlinked_authenticated_scope"
+      }
+    },
+    "test_execution_seal_scope_set_mismatch": {
+      "result": "passed",
+      "v_hist": {
+        "status": "FALSIFIED",
+        "reason": "execution_seal_scope_set_mismatch"
+      }
+    },
+    "test_key_change_unpinned_actor_key_rejected": {
+      "result": "passed",
+      "v_hist": {
+        "status": "FALSIFIED",
+        "reason": "invalid_checkpoint_signature"
+      },
+      "control_v_hist": {
+        "status": "VERIFIED",
+        "reason": "public_execution_integrity_verified"
+      }
+    },
+    "test_replayed_records_from_other_execution_rejected": {
+      "result": "passed",
+      "v_hist": {
+        "status": "FALSIFIED",
+        "reason": "scope_descriptor_mismatch"
+      },
+      "control_v_hist": {
+        "status": "VERIFIED",
+        "reason": "public_execution_integrity_verified"
+      }
+    },
+    "test_conflicting_registry_entries_rejected": {
+      "result": "passed",
+      "v_hist": {
+        "status": "FALSIFIED",
+        "reason": "checkpoint_equivocation"
+      }
+    },
+    "test_policy_downgrade_matrix[scope_close-transition]": {
+      "result": "passed",
+      "v_hist": {
+        "status": "INSUFFICIENT",
+        "reason": "missing_checkpoint"
+      }
+    },
+    "test_policy_downgrade_matrix[scope_close-per_event]": {
+      "result": "passed",
+      "v_hist": {
+        "status": "INSUFFICIENT",
+        "reason": "missing_checkpoint"
+      }
+    },
+    "test_policy_downgrade_matrix[transition-per_event]": {
+      "result": "passed",
+      "v_hist": {
+        "status": "INSUFFICIENT",
+        "reason": "missing_checkpoint"
+      }
+    }
+  }
+}

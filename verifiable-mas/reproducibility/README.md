@@ -1,81 +1,151 @@
-# Flight MAS evidence archive
+# CMC #98212 evidence archive
 
-Run these commands from the repository root. Install the locked dependencies once with `uv sync --locked --all-extras`. With that environment installed, replay needs only the checkout, Python and uv.
+This archive contains **30 offline evidence pairs** and **114 SHA-256-indexed files** for the [Verifiable MAS paper artifact](../README.md). The [manifest](manifest.json) includes this guide and the [frozen CMC results](cmc_metrics_frozen.json). It excludes itself.
+
+## Replay the archive
+
+From the repository root, install the locked environment once with Python 3.12 or later and uv. The second command runs offline on a CPU without Foundry, credentials, or model access.
 
 ```sh
+uv sync --locked --all-extras
 ./scripts/reproduce_paper.sh --offline
 ```
 
-The script checks the SHA-256 digest of every listed file, then invokes `vmas verify` with the flight plugin for all 23 evidence pairs. It compares the three verdicts and the process exit code to the adjacent `expected.json`. Exit 2 identifies a falsified proposition and exit 3 an unresolved proposition in these cases. A matching negative case counts as a successful replay.
+The [script](../scripts/reproduce_paper.sh) checks the file inventory, screens the contents, and compares all SHA-256 digests. It then launches the flight verifier once per pair. Expect `SHA-256 verified for 114 files` and `Offline verification matched 30/30 evidence pairs`. Exits 2 and 3 count as matches only when the recorded verdicts and expected exit also agree.
 
-To inspect the evidence behind one row, set `case_dir` to its directory and run the same verifier directly.
+A matching replay establishes that the archived inputs reproduce the expected outcomes. The operator could supply both the package and the trust file. For an independent audit, obtain and retain the [trust inputs](../README.md#standards-scope-and-residual-trust-assumptions) outside operator control. Replay uses saved snapshots and measurements. It does not repeat live inference, scraping, or transaction submission.
+
+### Inspect a single dispute
+
+This example replays candidate injection and checks the expected nonzero exit. Replace the directory and expected exit together to examine another case.
 
 ```sh
-case_dir=reproducibility/scenarios/normal
+case_dir=reproducibility/qwen35-5090/scenarios/candidate-injection
+cat "$case_dir/expected.json"
+verify_exit=0
 uv run --offline --locked vmas verify \
   --bundle "$case_dir/bundle.json" --trust "$case_dir/trust.json" \
-  --plugin examples.flight_mas.plugin:build_plugin --json
+  --plugin examples.flight_mas.plugin:build_plugin --json || verify_exit=$?
+test "$verify_exit" -eq 2
 ```
 
-## Reading the files
+Look for `candidate_set_difference` in `report.v_claim.reason`. History and response binding both verify. See the [CLI contract](../README.md#cli-contracts-and-exit-codes) for the complete exit rules.
 
-| File | Contents |
+| File in a case directory | Role |
 | --- | --- |
-| `bundle.json` | Execution package, registry snapshot, disclosed openings and counterparty observations. |
-| `trust.json` | Task, actor public keys, policy, registry domain and expected snapshot pin used by the launcher. In an independent deployment the verifier obtains these through its own trusted channel. |
-| `expected.json` | Expected `v_hist`, `v_bind`, `v_claim` and CLI `exit_code` for this scenario. |
-| `suite.json` / `runner.json` | Reports from the original suite or individual run. Runs with OpenTelemetry enabled also retain per-actor event attributes. |
-| `bench.json` | Five normal executions per policy. Each execution includes its ID, report, receipt gas, calldata byte count for each registration, and timings. Each policy exports its first execution's bundle and trust inputs. |
-| `manifest.json` | SHA-256 digests keyed by archive-relative filename, excluding the manifest itself. |
+| `bundle.json` | Execution package, snapshot, response observation, selected openings, and counterparty evidence |
+| `trust.json` | Task, context, actor public keys, registry domain, policy, expected snapshot pin, and domain-specific claim context |
+| `expected.json` | Expected `v_claim`, `v_hist`, `v_bind`, and `exit_code` for the flight plugin |
 
-## Mac mock baseline
+The bundle and trust file form one pair. Each pair has one expectation file. Together these account for 90 of the 114 indexed files.
 
-The top-level [suite](suite.json) contains one normal booking and six disputed cases. [Policy runs](bench.json) use a deterministic mock selector, catalog fares, ASGI transport and Anvil. The seven [scenario pairs](scenarios/) and three [policy pairs](policies/) can all be replayed offline. The [environment record](environment.json) identifies the measurement host. To generate fresh mock measurements with Foundry installed, use `./scripts/reproduce_paper.sh --local`.
+### Recompute the inbox matrix
 
-## RTX 5090 catalog runs
+Table 10 varies which inbox observations the verifier receives. The [flight plugin](../examples/flight_mas/plugin.py) accepts a positive receipt or a snapshot containing the document. Only a closed snapshot establishes absence. This command creates fresh in-memory mock cases using the [flight runner](../examples/flight_mas/runner.py). These cases are separate from the 30 archived pairs.
 
-The [suite](qwen35-5090/suite.json) and [policy benchmark](qwen35-5090/bench.json) use the model gateway, six TCP actors and Anvil on one host. The [environment record](qwen35-5090/environment.json) identifies the hardware and software. Source commit `034cf50c23e0e1dd3d9cfbf083c03d2017f585c0` defines the runner, timing boundaries and verifier for these measurements.
+```sh
+uv run --offline --locked python - <<'PY'
+import asyncio
+from examples.flight_mas.attacks import Scenario
+from examples.flight_mas.plugin import build_plugin
+from examples.flight_mas.runner import run_case
+from verifiable_mas.verify import verify_all
 
-To repeat collection on that host, run the commands below in Bash with the existing SGLang service running. Set `VMAS_PROVIDER_REGISTRATION` to the external JSON file for a registered gateway context and logical request ID. The commands create fresh evidence outside this archive.
-
-```bash
-out=$(mktemp -d)
-model=(--llm-provider openai-compat --llm-base-url http://127.0.0.1:30000/v1
-       --llm-model Qwen/Qwen3.5-9B --llm-provider-registration "${VMAS_PROVIDER_REGISTRATION:?}"
-       --transport tcp --backend anvil)
-uv run --locked python -m examples.flight_mas.runner "${model[@]}" \
-  --search-source catalog --policy per_event --scenario suite --otel-export \
-  --export-dir "$out/scenarios" --out "$out/suite.json"
-uv run --locked python -m examples.flight_mas.bench "${model[@]}" \
-  --search-source catalog --policies per_event,transition,scope_close --repetitions 5 \
-  --export-dir "$out/policies" --out "$out/bench.json"
+print("case | full | closed only | receipt only | open only | report only")
+for case, scenario, absent in [
+    ("honest delivery", Scenario.NORMAL, False),
+    ("honest non-delivery", Scenario.NORMAL, True),
+    ("false completion", Scenario.FALSE_COMPLETION, False),
+    ("concealment", Scenario.CONCEALMENT, False),
+]:
+    closed = asyncio.run(run_case(scenario, honest_non_delivery=absent))
+    opened = asyncio.run(run_case(scenario, close_inbox=False, honest_non_delivery=absent))
+    results = []
+    for run, keep in [
+        (closed, "both"), (closed, "inbox_snapshot"), (closed, "inbox_receipt"),
+        (opened, "inbox_snapshot"), (closed, "none"),
+    ]:
+        observations = tuple(o for o in run.bundle.external_observations
+                             if o.observer_id != "inbox" or keep in ("both", o.kind))
+        bundle = run.bundle.model_copy(update={"external_observations": observations})
+        report = verify_all(bundle, run.trust, plugins=(build_plugin(),))
+        results.append(report.v_claim.status.value)
+    print(case, *results, sep=" | ")
+PY
 ```
 
-The benchmark cycles through the three policies five times, creating a fresh registry for every execution. Gas and calldata cover successful registration transactions. Total latency covers actor startup through local verification. Registry deployment and the post-run receipt queries fall outside that timer. The four instrumented stages accumulate exclusive time in selected methods. [Timing boundaries](../examples/flight_mas/README.md#checkpoint-policy-benchmark)
+## Directory index
 
-## Cloud model
+| Collection | Scenario or comparison pairs | Normal policy pairs | Total |
+| --- | ---: | ---: | ---: |
+| [Mac mock](scenarios/) | 7 | 3 | 10 |
+| [RTX 5090 Qwen](qwen35-5090/) | 7 | 3 | 10 |
+| [Cloud Gemini](cloud-llm/) | 2 | 3 | 5 |
+| [Live Firecrawl](firecrawl-5090/) | 1 | 0 | 1 |
+| [Ethereum Sepolia](sepolia-11155111/) | 1 | 3 | 4 |
+| **Total** | **18** | **12** | **30** |
 
-The Mac runner sent the catalog candidates to Google's OpenAI-compatible endpoint using `gemini-3.1-flash-lite-preview`. Both runs used six TCP actors, Anvil, the `transition` policy and OpenTelemetry export. The collection commit was `2f8838f44fc5086468a2161e4b01cc8a0af29f58`. [Model ID, execution IDs and collection times](cloud-llm/summary.json)
+Each `policies/` directory contains `per_event/`, `transition/`, and `scope_close/`. Each Anvil `bench.json` includes all repetitions, per-run transaction costs, and stage timings. The Anvil policy pairs retain the first repetition per policy. The [timing definitions](../examples/flight_mas/README.md#checkpoint-policy-benchmark) describe which operations contribute to each interval.
 
-| Evidence | History | Response binding | Claim | Checkpoints | Verifier CLI exit |
-| --- | --- | --- | --- | ---: | ---: |
-| [Normal booking](cloud-llm/normal/) | VERIFIED | VERIFIED | VERIFIED | 53 | 0 |
-| [Ticket substitution](cloud-llm/ticket-substitution/) | VERIFIED | VERIFIED | FALSIFIED | 53 | 2 |
+### Mac mock baseline
 
-Both collection commands exited 0 and wrote their evidence. During replay, the verifier found that the substituted ticket ID in the booking response disagreed with the seller's signed issuance record. [Collection command](../README.md#cloud-and-firecrawl-results)
+[environment.json](environment.json) describes the Apple M4 Pro host. The [suite](suite.json) uses an ASGI workflow, deterministic mock selector, catalog fares, and local Anvil. The [scenarios](scenarios/) cover `normal`, `ticket-substitution`, `false-completion`, `concealment`, `candidate-injection`, `history-tamper`, and `scope-omission`. The [benchmark](bench.json) has five normal runs per policy and [three exported pairs](policies/).
 
-## Firecrawl on the 5090
+With Foundry installed, run `./scripts/reproduce_paper.sh --local` for fresh mock data. Supply a new directory after `--local` to retain the output. The separate ten-run series in [reports](reports/) supplies the Anvil reference for the cost figure.
 
-On 10 December 2026, Firecrawl returned the English Google Flights results for one adult in economy, departing ICN on 19 February 2027 and returning from TAK on 23 February. The scrape returned HTTP 200 and reported HTTP 200 for the upstream page. The page displayed ten fare labels. Each of the five distinct labels appeared twice. Qwen selected a KRW 393,600 round trip with a nonstop Air Seoul outbound leg, departing ICN at 08:45 and arriving at TAK at 10:30. These observations describe the page at collection time. [Google Flights query](https://www.google.com/travel/flights?q=Flights+from+ICN+to+TAK+on+2027-02-19+round+trip+returning+2027-02-23+1+adults+economy&hl=en&curr=KRW)
+### RTX 5090 catalog runs
 
-The signed source and receiver observations both contain five candidates. A temporary collection observer read the Firecrawl and model responses for this run. The selected label hashes to the candidate ID. The execution ID and selected flight reproduce the ticket ID in both the mock seller's signed issuance record and the opened booking response. The verifier returned `VERIFIED` on all three axes, with 53 checkpoints and exit 0. The fare describes a listed offer, and the source marks upstream inventory completeness as unknown. [Run summary, fare label and three earlier failures](firecrawl-5090/summary.json) · [Offline evidence](firecrawl-5090/)
+The [host record](qwen35-5090/environment.json) identifies the GPU, model revision, and SGLang configuration. Six TCP actors used `Qwen/Qwen3.5-9B` and Anvil on the same host. The [suite](qwen35-5090/suite.json) covers the same [seven scenarios](qwen35-5090/scenarios/) as the Mac. The [benchmark](qwen35-5090/bench.json) records five normal bookings per policy. Its [policy exports](qwen35-5090/policies/) provide three pairs.
 
-To repeat the successful run at commit `0b0a807526f455171da75ff215785737ecd0cee4`, use the Bash `model` and `out` variables from the 5090 catalog commands above. The scraper and the model client share the gateway registration and generate a fresh call header for each request.
+### Cloud Gemini
 
-```bash
-export VMAS_FIRECRAWL_URL=http://127.0.0.1:3002
-export VMAS_FLIGHT_LISTING_URL='https://www.google.com/travel/flights?q=Flights+from+ICN+to+TAK+on+2027-02-19+round+trip+returning+2027-02-23+1+adults+economy&hl=en&curr=KRW'
-uv run --locked python -m examples.flight_mas.runner "${model[@]}" \
-  --search-source firecrawl --policy transition --scenario normal --otel-export \
-  --export-dir "$out/firecrawl" --out "$out/firecrawl/runner.json"
+The [collection summary](cloud-llm/summary.json) covers two catalog runs with `gemini-3.1-flash-lite-preview`, TCP, Anvil, and `transition`. Both used 53 registrations. The verifier returned 0 for the [normal booking](cloud-llm/normal/), which verified on all axes. It returned 2 for [ticket substitution](cloud-llm/ticket-substitution/), which falsified the ticket claim. Each directory also contains its original `runner.json`.
+
+The separate [cloud benchmark](cloud-llm/bench.json) records five successful runs per policy (n = 5) and adds [three policy pairs](cloud-llm/policies/). The recorded times exclude failed attempts during three reported retries. The archive contains no retry logs.
+
+### Live Firecrawl on the RTX 5090
+
+[summary.json](firecrawl-5090/summary.json) records three failed attempts and one completed Google Flights collection for ICN–TAK. Ten displayed fare labels yielded five distinct candidates. Qwen selected a KRW 393,600 round trip. The [runner report](firecrawl-5090/runner.json) and [evidence pair](firecrawl-5090/) cover the successful `transition` run with 53 registrations and exit 0. The source attests to the extracted listing. Airline inventory completeness remains unknown, and a mock seller issued the ticket.
+
+### Live Ethereum Sepolia, chain 11155111
+
+| Path | What to inspect |
+| --- | --- |
+| [deployment.json](sepolia-11155111/deployment.json) | Registry, deployment transaction, three transactions from an interrupted run, and the reconciliation at block 12390733 |
+| [summary.json](sepolia-11155111/summary.json) | Completed evaluation of 146 transactions, including hashes, receipt gas, calldata, fees, and confirmation waits |
+| [policies/per_event](sepolia-11155111/policies/per_event/), [policies/transition](sepolia-11155111/policies/transition/), [policies/scope_close](sepolia-11155111/policies/scope_close/) | One live normal execution per policy, with 79, 53, and 7 registrations respectively |
+| [same_key_rewrite](sepolia-11155111/same_key_rewrite/) | One additional `scope_close` reference with seven registrations. The full rewrite replays as `FALSIFIED` for claim and history, `INSUFFICIENT` for binding, exit 2. |
+| [same_key_rewrite/comparison.json](sepolia-11155111/same_key_rewrite/comparison.json) | Original, full rewrite, single edit, and omitted scope checked against the same reference. Only the full rewrite has a separate replay pair. |
+| [manifest.json](sepolia-11155111/manifest.json) | Nested SHA-256 inventory for the Sepolia files |
+
+The completed evaluation excludes deployment and the interrupted run. [Checkpoint costs and confirmation times](../README.md#checkpoint-policy-cost-and-live-ethereum-sepolia) use the completed transactions. The deployment record reconciles all 150 transactions.
+
+## Consolidated reports and frozen metrics
+
+[reports/](reports/) holds six summaries or measurement records. They add no offline pairs.
+
+| Report | Scope |
+| --- | --- |
+| [bench_mock_n10.json](reports/bench_mock_n10.json) | Mock ASGI and Anvil, ten repetitions per policy for the gas comparison |
+| [qwen35_5090_dispersion.json](reports/qwen35_5090_dispersion.json) | Dispersion across the five Qwen repetitions per policy |
+| [same_key_comparison_local.json](reports/same_key_comparison_local.json) | OTel, Signed Log, and anchored history for all three Anvil policies |
+| [legacy_8bundles_report.json](reports/legacy_8bundles_report.json) | Eight historical trials. Each matching policy verified 8/8 histories. Requiring per-event coverage from terminal registrations yielded `INSUFFICIENT` with `missing_checkpoint` in 8/8. |
+| [disclosure_audit.json](reports/disclosure_audit.json) | Opened events and payload bytes, public candidate statements, and separate historical witness totals. A null byte fraction means the denominator is unknown. |
+| [security_properties_unit_tests.json](reports/security_properties_unit_tests.json) | Recorded assertions for the [13 security tests](../tests/verify/test_security_properties.py) |
+
+The historical report uses archived trust material. The raw historical bundles, private witness archive, and original replay timing logs are outside this release. The [legacy adapter test](../tests/verify/test_legacy_8bundles_adapter.py) uses synthetic inputs.
+
+To check current code against the recorded cases, use the following commands with Foundry available for the same-key tests. The disclosure command recomputes the public portion only.
+
+```sh
+uv run --locked pytest tests/verify/test_security_properties.py -v
+uv run --locked pytest -q tests/verify/test_legacy_8bundles_adapter.py
+uv run --locked pytest -q examples/flight_mas/tests/test_same_key_rewrite.py
+uv run --locked python scripts/audit_selective_disclosure.py
+```
+
+Use [cmc_metrics_frozen.json](cmc_metrics_frozen.json) as the source for manuscript values. The [schema and regeneration commands](../README.md#single-source-of-truth-for-cmc-metrics) cover the summary and both figures. To check the existing archive without rebuilding anything, run the [sanitizer](../scripts/sanitize_repro.py) in check mode.
+
+```sh
+uv run --locked python scripts/sanitize_repro.py --check reproducibility
 ```

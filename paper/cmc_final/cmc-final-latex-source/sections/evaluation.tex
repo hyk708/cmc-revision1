@@ -1,0 +1,104 @@
+\section{Experiments}\label{sec:eval}
+
+This section describes our prototype implementation and baseline travel-delegation scenario, and experimentally evaluates three-axis verdict separation, history tamper detection, selective disclosure, and blockchain anchoring overhead.
+
+\subsection{Experimental Setup}\label{sec:eval-setup}
+
+All experiments were conducted on a server equipped with an AMD Ryzen~9 9950X 16-core CPU, 64~GB DDR5 RAM, and an NVIDIA GeForce RTX~5090 GPU (32~GB VRAM) running Ubuntu~26.04~LTS. We implemented an end-to-end travel-delegation prototype in which a LangGraph~\cite{ref-langgraph} orchestrator (serving Qwen3.5-9B~\cite{ref-qwen35} locally) delegates parallel flight discovery to three search agents querying Google Flights\footnote{\url{https://www.google.com/travel/flights}. For this experiment, we self-hosted Firecrawl to collect live flight data from Google Flights.} via Firecrawl~\cite{ref-firecrawl}, obtains user confirmation, and delegates ticket issuance to a booking agent interacting with simulated seller and confirmation-inbox services. Checkpoints are anchored on a local blockchain registry under the per-event boundary profile ($K_s=\{1,\dots,N\}$) unless otherwise varied, and disputes are evaluated by a network-isolated offline verifier using the submitted bundle, registry snapshot $S$, and user-retained trust anchors $(\tau, \mathrm{PK}, \delta, h_{\mathrm{snap}})$.
+
+To establish a realistic baseline scenario, a user submitted a travel request specifying the origin (Incheon, ICN), destination (Takamatsu, TAK), passenger count (one adult), trip duration (four nights), and a flexible travel window in November~2026. After reviewing the flight offers aggregated from the three search agents, the user selected and approved a nonstop round-trip itinerary priced at KRW~236,700, retaining its target commitment and opening. Building on this baseline scenario, we construct controlled adversarial and ablation experiments along three evaluation dimensions: (i) three-axis verdict separation under outcome manipulation and missing counterpart evidence (Section~\ref{sec:eval-booking-delivery}); (ii) history tamper detection and targeted selective disclosure (Section~\ref{sec:eval-tamper}); and (iii) on-chain anchoring cost and end-to-end latency across checkpoint policies $K_s$ (Section~\ref{sec:eval-cost}), as summarized in Table~\ref{tab:eval-overview}.
+
+\begin{table}[!htbp]
+\centering
+\tablesize{\footnotesize}
+\caption{Summary of experimental scenarios, test conditions, and architectural properties evaluated.}
+\label{tab:eval-overview}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.24\textwidth}>{\raggedright\arraybackslash}p{.38\textwidth}L@{}}
+\toprule
+\textbf{Evaluation focus} & \textbf{Scenario condition} & \textbf{Architectural property tested}\\
+\midrule
+Booking substitution (Section~\ref{sec:eval-booking-delivery}) & Booking agent replaces seller-issued ticket ID on return; seller observation provided vs.\ withheld & Orthogonality of $\vG$ and $\vH$ under outcome substitution and missing counterpart evidence\\
+Confirmation delivery (Section~\ref{sec:eval-booking-delivery}) & Honest, false-completion, and concealment claims across five inbox observation conditions & Counterpart admission and state-closure rules for $\vG$ (Eq.~(\ref{eq:v-g}))\\
+Candidate insertion (Section~\ref{sec:eval-booking-delivery}) & Search agent injects an unauthorized flight candidate into its forwarded set & Set-discrepancy localization ($S_R\setminus S_T$) and response-byte binding ($\vbind$)\\
+Trace format comparison (Section~\ref{sec:eval-booking-delivery}) & Identical admitted endpoint observations encoded in OTel, signed receipts, linear log, and Proposed & Format invariance of $\vG$ under matched observations vs.\ multi-scope $\vH$ protection\\
+Tampering and omission (Section~\ref{sec:eval-tamper}) & Post-hoc commitment edit, foreign-execution substitution, event omission, and child-scope withholding & Prefix-root tamper detection and fail-closed child-scope completeness ($\vH$)\\
+Selective disclosure (Section~\ref{sec:eval-tamper}) & Public-only verification vs.\ targeted opening of disputed booking or search boundary records & Boundary-scoped confidentiality preservation during dispute resolution\\
+Checkpoint policies (Section~\ref{sec:eval-cost}) & Full-package ($K_s=\varnothing$), per-event ($K_s=\{1,\dots,N\}$), and scope-closure ($K_s=\{N\}$) anchoring & Calldata, gas, and unanchored-window trade-offs across checkpoint sets $K_s$\\
+Replay latency (Section~\ref{sec:eval-cost}) & Deterministic session replay under unrecorded, off-chain recorded, and synchronous anchoring modes & Runtime latency overhead of boundary commitments and synchronous checkpointing\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Three-Axis Verification}\label{sec:eval-booking-delivery}
+
+\subsubsection{Booking Substitution}
+Starting from the approved KRW~236,700 baseline offer, we evaluate whether the verifier separates runtime outcome manipulation from history tampering during ticket issuance. We compare unmodified executions against substitution executions in which the booking agent receives the valid seller-issued ticket identifier (recorded at sequence~15) but replaces it with a fabricated identifier upon returning the result to the user (recorded at sequence~16), under both available and withheld seller observations. When the seller's signed observation is provided, the verifier confirms unmodified runs ($\vG=\texttt{VERIFIED}$) and rejects substituted runs ($\vG=\texttt{FALSIFIED}$), whereas $\vH$ returns \texttt{VERIFIED} in both cases. When the seller's observation is withheld, $\vG$ transitions to \texttt{INSUFFICIENT} while $\vH$ remains \texttt{VERIFIED}. These results confirm that history integrity and claim truthfulness are orthogonal: because an adversarial agent can faithfully anchor a fabricated return on-chain, detecting outcome substitution requires an authenticated counterpart observation rather than execution-log integrity alone.
+
+\subsubsection{Confirmation Delivery}
+Following ticket issuance, we test the counterpart admission rules in Eq.~(\ref{eq:v-g}) by crossing whether a confirmation message was actually stored in the inbox with the agent's reported claim (honest delivery, honest non-delivery, false completion, and concealment) across five evidence conditions (Table~\ref{tab:delivery-verdicts}). A signed closed inbox observation resolves all four claim conditions ($\vG=\texttt{VERIFIED}$ for honest reports and $\vG=\texttt{FALSIFIED}$ for false completion and concealment). A positive receipt or a non-empty open snapshot suffices to establish delivery ($y=1$) and refute concealment, whereas an empty open snapshot, an absent receipt, or the agent's self-report alone yields \texttt{INSUFFICIENT} on non-delivery claims. This confirms our hypothesis that while positive counterpart evidence suffices to prove an external side effect occurred, proving non-delivery requires a closed counterpart state boundary; without it, the verifier fails closed rather than trusting uncorroborated reports.
+
+\begin{table}[!htbp]
+\centering
+\tablesize{\footnotesize}
+\setlength{\tabcolsep}{3pt}
+\caption{Delivery-claim verdicts ($\vG$) across message-storage states and counterpart evidence conditions.}
+\label{tab:delivery-verdicts}
+\begin{tabularx}{\textwidth}{@{}Lccccccc@{}}
+\toprule
+\textbf{Condition} & \textbf{Stored} & \textbf{Claim} & \textbf{Full} & \shortstack{\textbf{Closed}\\\textbf{only}} & \shortstack{\textbf{Receipt}\\\textbf{only}} & \shortstack{\textbf{Open}\\\textbf{only}} & \shortstack{\textbf{Report}\\\textbf{only}}\\
+\midrule
+Honest delivery & Yes & Yes & V & V & V & V & I\\
+Honest non-delivery & No & No & V & V & I & I & I\\
+False completion & No & Yes & F & F & I & I & I\\
+Concealment & Yes & No & F & F & F & F & I\\
+\bottomrule
+\end{tabularx}
+
+\par\smallskip
+{\footnotesize\raggedright V = \texttt{VERIFIED}, F = \texttt{FALSIFIED}, I = \texttt{INSUFFICIENT}. Full evidence includes a closed inbox observation and a positive receipt when available.\par}
+\end{table}
+
+\subsubsection{Candidate Insertion}
+During parallel flight discovery, three search agents query Google Flights via the crawl service and forward candidate sets to the orchestrator. To evaluate subagent-level manipulation, we inject an unauthorized flight candidate into one search agent's returned set while leaving the remaining search agents unmodified. In the baseline workflow, every tool source set $S_T$ matches its received set $S_R$; in the insertion workflow, set difference $S_R \setminus S_T$ isolates the single injected candidate at the compromised search agent while the unattacked agents match, and both $\vH$ and $\vbind$ return \texttt{VERIFIED}. Passing $\vH$ and $\vbind$ proves that the receiver obtained the exact response bytes committed at the sealed output boundary---including the injected offer---demonstrating that boundary commitments localize intermediate data manipulation across multi-agent handoffs.
+
+\subsubsection{Comparison with OTel}
+To verify that representation format alone does not alter claim evaluation when input evidence is held constant, we encode identical admitted endpoint observations from the booking and inbox scenarios as structured OTel traces, standalone signed receipts, a signed linear log, and our package projection, applying the same claim rule to all four. All four formats yield identical $\vG$ verdicts across every tested condition (\texttt{VERIFIED}, \texttt{FALSIFIED}, and \texttt{INSUFFICIENT}). This result confirms that claim consistency depends on authenticated counterpart observations rather than trace syntax; our architecture's distinct contribution lies in enforcing non-equivocation and multi-scope completeness ($\vH$) when an adversarial operator controls trace export.
+
+\subsection{Integrity and Selective Disclosure}\label{sec:eval-tamper}
+
+\subsubsection{Tampering and Omission}
+Holding each baseline booking's pre-dispute ledger reference fixed, we evaluate history verification ($\vH$) against four post-hoc adversarial submission strategies: editing an event commitment, substituting a valid package from a foreign execution, omitting an intra-scope event, and withholding the proof of a declared child scope. Intact baseline submissions return $\vH=\texttt{VERIFIED}$, whereas commitment edits and foreign-execution substitutions both return $\vH=\texttt{FALSIFIED}$, and intra-scope event omissions or withheld child-scope proofs return $\vH=\texttt{INSUFFICIENT}$. Because the foreign execution used distinct keys, resistance against same-key full-history rewriting follows directly from the anchored prefix-root check $R_{s,n}$ in Section~\ref{sec:arch-verification}. Together, on-chain prefix anchoring and registered parent declarations prevent an operator from either altering committed history or silently dropping unfavorable subagent scopes.
+
+\subsubsection{Selective Disclosure}
+Using complete end-to-end baseline and candidate-insertion workflows, we evaluate how much private off-chain data must be revealed to resolve targeted boundary disputes. Under public-only inputs, $\vH$ returns \texttt{VERIFIED} while $\vbind$ returns \texttt{INSUFFICIENT} and all endpoint payloads remain hidden. Selectively opening only the two boundary records required for a booking-issuance dispute (seller issuance and user receipt) exposes 7,659~B---0.035\% of retained private payload bytes---and confirms matching or mismatched ticket identifiers. Conversely, opening only the two records for a search-forwarding dispute exposes 1.30--1.31~MB (5.85--5.96\% of private bytes) to isolate the injected candidate while leaving booking payloads undisclosed. Disclosed volume therefore scales strictly with the disputed boundary rather than the total workflow trace.
+
+\subsection{Anchoring Cost and Latency}\label{sec:eval-cost}
+
+\subsubsection{Checkpoint Policies}
+To quantify the cost--security trade-off of checkpoint boundary selection $K_s$ (Section~\ref{sec:arch-commitments}), we anchor the baseline booking workflows on our local registry under three policies: post-execution full-package publication ($K_s=\varnothing$ during execution), strict per-event checkpointing ($K_s=\{1,\dots,N\}$), and scope-closure checkpointing ($K_s=\{N\}$). Full-package publication consumes 1 transaction and 131,268~B of calldata (5,269,890 median gas); per-event checkpointing consumes 36 transactions and 56,432~B of calldata ($-57.0\%$) with 6,404,960 median gas ($+21.5\%$, reflecting per-transaction base and log overhead); and scope-closure checkpointing requires only 3 transactions, 4,524~B of calldata, and 544,905 median gas (Fig.~\ref{fig:eval-tradeoffs}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/october-booking-cost.pdf}
+\caption{Calldata, median gas, and history-verifier compatibility across three checkpoint boundary policies: post-execution full package ($K_s=\varnothing$), per-event ($K_s=\{1,\dots,N\}$), and scope closure ($K_s=\{N\}$).}
+\label{fig:eval-tradeoffs}
+\end{figure}
+
+When evaluated under our prototype's strict verifier profile---which requires an execution-open root checkpoint---per-event anchoring returns $\vH=\texttt{VERIFIED}$, scope-closure anchoring returns \texttt{FALSIFIED} despite matching terminal roots, and zero checkpoints return \texttt{INSUFFICIENT} (the same pattern holds on full search workflows). Consequently, coarser boundary policies such as scope-closure ($K_s=\{N\}$) or transition-only checkpointing achieve substantial gas reductions, provided the verifier's prefix-discovery profile is configured to match $K_s$.
+
+\subsubsection{Replay Latency}
+To isolate runtime recording and anchoring overhead from variable LLM inference times, we deterministically replay an archived baseline session from initial user prompt to final report delivery under three modes: unrecorded execution, off-chain boundary recording, and boundary recording with synchronous local-chain checkpoint publication. Median end-to-end report latency is 14.424~ms (unrecorded), 56.000~ms (off-chain recording; $+42.427$~ms paired increase), and 160.127~ms (synchronous local anchoring; $+145.975$~ms paired increase). These results show that local commitment generation and persistence add minimal sub-50~ms overhead, while end-to-end anchoring latency on public blockchains will primarily depend on network block-confirmation intervals.
+
+\section{Discussion}\label{sec:discussion}
+
+While blockchain-anchored checkpoints eliminate reliance on a single log custodian and prevent an adversarial operator from rewriting committed histories or omitting declared subagent scopes, residual trust boundaries remain at both capture and disclosure time. First, signatures and on-chain roots guarantee post-registration integrity rather than initial observation truthfulness (Assumptions A1--A2), mirroring the classic blockchain oracle problem~\cite{ref-towncrier} in which false inputs recorded prior to signing cannot be detected from ledger state alone. Second, resolving content-level disputes via selective opening still exposes the raw payload of the disputed boundary record, which may contain unrelated sensitive attributes. These two boundaries point to complementary cryptographic extensions: hardware-attested observers or TLS provenance proofs (zkTLS)~\cite{ref-deco,ref-origo,ref-vet} can strengthen capture-time input authenticity, whereas zero-knowledge virtual machines (zkVMs)~\cite{ref-jolt,ref-risczero} allow a cooperative party to prove commitment opening and claim predicates without revealing raw payload bytes. Because neither mechanism compels a non-cooperative party to supply withheld evidence, however, separated three-axis verdicts and fail-closed \texttt{INSUFFICIENT} handling remain essential.
+
+Deploying the architecture also entails practical trade-offs among security granularity, on-chain cost, and metadata visibility. Finer checkpoint boundaries ($K_s$) narrow the unanchored execution window against silent subagent omission at the expense of higher transaction and gas overhead, while emitting signed checkpoint headers on-chain enables independent third-party scope discovery at the cost of exposing structural execution metadata. Consequently, uniform per-event anchoring across routine, low-risk agent interactions is neither necessary nor cost-effective. Instead, fine-grained transition or per-event anchoring is best suited to high-stakes, dispute-critical workflows---such as financial execution, binding reservations, or regulated filings---where post-hoc history rewriting carries severe liability, whereas lower-risk workflows can rely on terminal scope-closure anchoring ($K_s=\{N\}$), pseudonymized identifiers, or permissioned ledgers.
+
+Finally, our experiments were conducted in a controlled environment using a single representative travel-delegation scenario, which limits direct generalization to open multi-organization deployments involving cross-domain key governance, public-chain finality delays, and live withholding recovery. Extending the framework to broader application domains preserves the domain-agnostic scope hierarchy, Merkle-DAG, and checkpoint-anchoring layers, while requiring domain-specific counterpart admission and state-closure rules to evaluate claim consistency ($\vG$).
+
+\section{Conclusion}\label{sec:conclusion}
+
+We presented a trust-minimized, blockchain-anchored audit architecture for delegated multi-agent execution that enables independent third-party verifiability without placing confidential payloads on-chain. By combining off-chain salted payload commitments, per-scope Merkle-DAGs over hierarchical delegation scopes, cumulative RFC~9162 checkpoints anchored on a shared registry at user-specified boundaries $K_s$, and separated three-axis verdicts ($\vG, \vH, \vbind$), the architecture distinguishes contradictory outcome reports from tampered histories and missing evidence. Controlled travel-delegation experiments confirmed that retained ledger references authenticate intact histories even when substituted identifiers contradict seller observations, that selective disclosure limits revealed payloads to the disputed boundary records (0.035\% of retained private bytes for booking disputes), and that checkpoint boundary choice governs a direct trade-off between on-chain gas cost and intermediate prefix coverage.
+
+Future work includes deploying the registry on a public testnet across separately administered agent and service endpoints to measure real confirmation latency and live withholding recovery, extending the verifier to support transition-only boundary profiles (anchoring at scope open, child declarations, approval gates, and closure) alongside the strict per-event baseline, and pursuing software-only trust minimization that avoids dedicated hardware trust and remains accessible to individual users. Specifically, combining hardware-independent TLS provenance proofs (zkTLS) for capture-time input authenticity with zkVM-based verification for privacy-preserving selective disclosure and deterministic boundary checks---while accounting for practical proving overhead---offers a coherent path to reducing both residual trust assumptions and disclosure exposure, complemented by formal verification of the three-axis verdict rules.

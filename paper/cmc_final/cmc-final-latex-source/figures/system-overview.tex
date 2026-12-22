@@ -1,0 +1,66 @@
+\begin{tikzpicture}[
+  x=\textwidth, y=1cm, font=\footnotesize,
+  actor/.style={draw=black!75, fill=white, line width=0.5pt,
+    rounded corners=1.2pt, align=center, inner xsep=2pt, inner ysep=4pt},
+  task/.style={{Stealth[length=1.55mm]}-{Stealth[length=1.55mm]},
+    draw=black, line width=0.65pt},
+  audit/.style={-{Stealth[length=1.65mm]}, draw=black!85,
+    line width=0.55pt, dash pattern=on 3pt off 2pt},
+  lab/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt},
+  note/.style={font=\scriptsize, align=center, inner sep=1pt}
+]
+\draw[draw=black!70, fill=black!7, densely dotted, line width=0.75pt,
+  rounded corners=2pt] (0.293,-0.71) rectangle (0.748,1.24);
+\node[font=\footnotesize\bfseries] at (0.520,0.96) {Operator-controlled domain};
+\node[actor,text width=.178\textwidth] (user) at (0.111,0)
+  {\textbf{User-side controller}\\[-1pt]{\scriptsize Task / approval, $\tau,\mathrm{PK},\delta,h_{\mathrm{snap}}$}};
+\node[actor,text width=.168\textwidth] (orch) at (0.389,0)
+  {\textbf{Orchestrator}\\[-1pt]{\scriptsize Root scope $s_0$}};
+\node[actor,text width=.143\textwidth] (agents) at (0.655,0)
+  {\textbf{Subagents}\\[-1pt]{\scriptsize Child scopes $s_1,\ldots,s_k$}};
+\node[actor,text width=.160\textwidth] (service) at (0.903,0)
+  {\textbf{External services}\\[-1pt]{\scriptsize Counterpart observations}};
+\draw[task] (user.east) -- node[above,note] {Task} (orch.west);
+\draw[task] (orch.east) -- node[above,note] {Delegate} (agents.west);
+\draw[task] (agents.east) -- node[pos=.6,above,note] {Call} (service.west);
+
+\node[actor,text width=.218\textwidth] (ledger) at (0.342,-2.85)
+  {\textbf{Blockchain registry}\\[-1pt]{\scriptsize Ordered checkpoints $\mathrm{cp}_{s,n}$}};
+\node[actor,text width=.218\textwidth] (collector) at (0.655,-2.85)
+  {\textbf{Evidence collector}\\[-1pt]{\scriptsize Receipt events and $C_e$\\Private $m_e,r_e$ kept off-chain}};
+\node[actor,text width=.218\textwidth] (bundle) at (0.655,-4.83)
+  {\textbf{Submitted package}\\[-1pt]{\scriptsize $P_{\mathrm{pub}}$ with snapshot $S$\\and any disclosed openings}};
+\node[actor,text width=.218\textwidth] (verify) at (0.655,-6.73)
+  {\textbf{Third-party verifier}\\[-1pt]{\scriptsize Isolated inputs}};
+\node[note,anchor=west,align=left] (out) at (0.801,-6.73)
+  {\textbf{Verdicts} $(\vG,\vH,\vbind)$\\
+   \scriptsize VERIFIED / FALSIFIED\\
+   \scriptsize INSUFFICIENT / ERROR};
+
+\draw[audit] (orch.south) -- (0.389,-1.25) -| (ledger.north);
+\node[lab,anchor=west,align=left] at (0.351,-1.78)
+  {Signed checkpoints $\mathrm{cp}_{s,n}$\\and public package};
+\draw[audit] (agents.south) -- node[right,lab] {Signed reports} (collector.north);
+\draw[audit] (service.south) |- (collector.east);
+\node[lab,anchor=east,align=right] at (0.898,-1.81)
+  {Signed service\\observation};
+\draw[audit] (collector.west) -- node[above,lab] {Register} (ledger.east);
+\draw[audit] (ledger.west) -| (user.south);
+\node[lab,anchor=west,align=left] at (0.118,-1.87)
+  {Read $S$ and retain $h_{\mathrm{snap}}$\\before dispute};
+\draw[audit] (collector.south) -- node[right,lab] {Assemble bundle} (bundle.north);
+\draw[audit] (ledger.south) |- (bundle.west);
+\node[lab,anchor=south] at (0.440,-4.79) {Snapshot $S$};
+\draw[audit] (bundle.south) -- node[right,lab] {Audit evidence} (verify.north);
+\draw[audit] (user.west) -- (0.002,0) |- (verify.west);
+\node[lab,anchor=south] at (0.305,-6.69) {Independent trust anchors $(\tau,\mathrm{PK},\delta,h_{\mathrm{snap}})$};
+\draw[audit] (verify.east) -- (out.west);
+
+\draw[task] (0.025,-7.62) -- (0.095,-7.62);
+\node[note,anchor=west] at (0.106,-7.62) {Task execution};
+\draw[audit] (0.320,-7.62) -- (0.390,-7.62);
+\node[note,anchor=west] at (0.401,-7.62) {Evidence and audit};
+\draw[draw=black!70, fill=black!7, densely dotted, line width=0.75pt]
+  (0.655,-7.73) rectangle (0.713,-7.51);
+\node[note,anchor=west] at (0.725,-7.62) {Operator-controlled domain};
+\end{tikzpicture}

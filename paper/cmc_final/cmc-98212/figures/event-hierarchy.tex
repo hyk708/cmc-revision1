@@ -1,0 +1,84 @@
+\begin{tikzpicture}[
+  x=1cm,y=1cm,font=\footnotesize,
+  box/.style={draw=black!68,rounded corners=2pt,fill=black!4,
+    minimum height=7.5mm,align=center,inner sep=3pt},
+  publication/.style={-{Stealth[length=1.65mm]},semithick,black!80},
+  sequence/.style={-{Stealth[length=1.45mm]},densely dotted,black!85},
+  binding/.style={-{Stealth[length=1.55mm]},dashed,black!75},
+  note/.style={font=\scriptsize,align=center,inner sep=1pt}
+]
+\path[use as bounding box] (0,.19) rectangle (14.5,-9.61);
+
+\node[anchor=west,font=\small\bfseries] at (0,0)
+  {(a) Scope hierarchy and cross-scope bindings (flight-booking example)};
+\node[box,text width=13.5cm] (root) at (7.25,-.83) {
+  \textbf{Root execution scope \(s_0\) (orchestrator)}\\
+  \scriptsize Open execution \(\to\) Declare children \(\to\) Seal seven terminal checkpoints and \(e^*\) \(\to\) Close
+};
+\node[box,text width=3.1cm] (search) at (2.57,-2.15)
+  {\textbf{Search scope}\\{\scriptsize Orchestrator}};
+\node[box,text width=2.5cm] (select) at (6.59,-2.15)
+  {\textbf{Selection scope}\\{\scriptsize Orchestrator}};
+\node[box,text width=3.7cm] (book) at (11.26,-2.15)
+  {\textbf{Booking scope}\\{\scriptsize Holds selected result \(e^*\)}};
+\node[box,text width=1.22cm] (searchone) at (.93,-3.53) {Search\\agent 1};
+\node[box,text width=1.22cm] (searchtwo) at (2.57,-3.53) {Search\\agent 2};
+\node[box,text width=1.22cm] (searchthree) at (4.21,-3.53) {Search\\agent 3};
+\node[box,text width=3.7cm] (worker) at (11.26,-3.57) {
+  \textbf{Booking-agent scope}\\[-1pt]
+  \scriptsize 21 event--receipt pairs\\[-1pt]
+  \scriptsize Result and exchange \(C_{\mathrm{out}}\)
+};
+\foreach \invocation in {search,select,book}
+  \draw[publication] (root.south -| \invocation.north) -- (\invocation.north);
+\foreach \worker in {searchone,searchtwo,searchthree}
+  \draw[publication] (search.south) -- (2.57,-2.88) -| (\worker.north);
+\draw[publication] ([xshift=-7mm]book.south) -- ([xshift=-7mm]worker.north);
+\draw[binding] ([xshift=9mm]worker.north) -- ([xshift=9mm]book.south);
+\node[note,anchor=east] at (10.36,-2.84) {Child declaration};
+\node[note,anchor=west] at (12.32,-2.84) {Shared \(C_{\mathrm{out}}\)};
+\draw[binding] (book.east) -- (13.94,-2.15) -- (13.94,-1.48)
+  -| ([xshift=52mm]root.south);
+\node[note,anchor=east,fill=white,inner sep=1.2pt] at (13.80,-1.78) {Selected \(e^*\)};
+
+\draw[black!24] (0,-4.28) -- (14.5,-4.28);
+\node[anchor=west,font=\small\bfseries] at (0,-4.63)
+  {(b) Sequence order and DAG predecessors (booking-agent scope example)};
+\node[box,text width=6.38cm] (closure) at (7.25,-5.48)
+  {\textbf{\#21 Scope closure}\\{\scriptsize Covers the preceding 20 recorded events}};
+\node[box,text width=2.05cm] (early) at (1.63,-6.9)
+  {\#1--\#14\\{\scriptsize Earlier events}};
+\node[box,text width=2.43cm] (receive) at (5.05,-6.9)
+  {\#15 Receive\\{\scriptsize Seller response}};
+\node[box,text width=2.43cm] (return) at (9.35,-6.9)
+  {\#16 Return\\{\scriptsize Agent result}};
+\node[box,text width=2.05cm] (late) at (12.77,-6.9)
+  {\#17--\#20\\{\scriptsize Later events}};
+\foreach \event in {early,receive,return,late}
+  \draw[publication] (closure.south) -- (7.25,-6.2) -| (\event.north);
+\node[note,anchor=west] at (7.37,-6.06) {Explicit predecessors \(\mathrm{Pred}_{21}\)};
+\draw[sequence] (early.east) -- (receive.west);
+\draw[sequence] (receive.east) -- (return.west);
+\draw[sequence] (return.east) -- (late.west);
+
+\node[box,text width=5.8cm] (public) at (3.5,-8.63) {
+  \textbf{Public node in \(P_{\mathrm{pub}}\)}\\[-1pt]
+  \scriptsize Public event \(e_i\) and signed receipt \(\rho_i\)\\[-1pt]
+  \scriptsize Openings for lifecycle and exchange statements
+};
+\node[box,text width=5.8cm] (private) at (10.95,-8.63) {
+  \textbf{Actor's off-chain store}\\[-1pt]
+  \scriptsize Payload \(m_{e_i}\), 32-byte salt \(r_{e_i}\),\\[-1pt]
+  \scriptsize and private storage reference
+};
+\draw[binding] (receive.south) -- (5.05,-7.75) -| (public.north);
+\draw[binding] (receive.south) -- (5.05,-7.75) -| (private.north);
+\node[note,anchor=south] at (8.12,-7.78) {Projection and private capture};
+
+\draw[publication] (.22,-9.55) -- (.88,-9.55);
+\node[note,anchor=west] at (.95,-9.55) {Declaration or DAG predecessor};
+\draw[sequence] (5.35,-9.55) -- (6.03,-9.55);
+\node[note,anchor=west] at (6.1,-9.55) {Sequence progression};
+\draw[binding] (9.42,-9.55) -- (10.08,-9.55);
+\node[note,anchor=west] at (10.15,-9.55) {Seal, commitment, or projection binding};
+\end{tikzpicture}
