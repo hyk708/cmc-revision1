@@ -1,96 +1,53 @@
 \section{Experiments}\label{sec:eval}
 
-\subsection{Experimental Setup and Case-Study Scope}\label{sec:eval-setup}
+This section describes our prototype implementation and baseline travel-delegation scenario, and experimentally evaluates three-axis verdict separation, history tamper detection, selective disclosure, and blockchain anchoring overhead.
 
-A traveler asks an orchestrator to find and book a round trip. A search agent queries a source service and forwards the offers. The orchestrator selects the cheapest fare with a mock or live model and calls a booking agent. That agent requests a ticket from the seller and sends a confirmation to the inbox. The six actors record distinct observations of these handoffs.
+\subsection{Experimental Setup}\label{sec:eval-setup}
 
-This structured workflow follows the pattern of the Airline tasks in $\tau$-bench~\cite{ref-tau-bench} and the Travel tasks in AgentDojo~\cite{ref-agentdojo}. We use our own scenarios to address the trace-assurance gap identified by Wang et al.~\cite{ref-wang-survey-2026}. We evaluate what an auditor can establish after a dispute, without assigning task-success scores on either benchmark. A single domain with a shared launcher and simulated seller and inbox services cannot establish operational robustness across independently administered organizations.
+The baseline experiments were conducted on a server equipped with an AMD Ryzen~9 9950X 16-core CPU, 64~GB DDR5 RAM, and an NVIDIA GeForce RTX~5090 GPU (32~GB VRAM) running Ubuntu~26.04~LTS. We implemented an end-to-end travel-delegation prototype in which a LangGraph~\cite{ref-langgraph} orchestrator (serving Qwen3.5-9B~\cite{ref-qwen35} locally) delegates parallel flight discovery to three search agents querying Google Flights\footnote{\url{https://www.google.com/travel/flights}. For this experiment, we self-hosted Firecrawl to collect live flight data from Google Flights.} via Firecrawl~\cite{ref-firecrawl}, obtains user confirmation, and delegates ticket issuance to a booking agent interacting with simulated seller and confirmation-inbox services. Checkpoints are anchored on a local blockchain registry under the per-event boundary profile ($K_s=\{1,\dots,N\}$) unless otherwise varied, and disputes are evaluated by a network-isolated offline verifier using the submitted bundle, registry snapshot $S$, and user-retained trust anchors $(\tau, \mathrm{PK}, \delta, h_{\mathrm{snap}})$.
 
-\begin{table}[!htbp]
-\centering
-\tablesize{\footnotesize}
-\caption{Evaluation design and evidence available for each comparison.}\label{tab:eval-overview}
-\renewcommand{\tabularxcolumn}[1]{p{#1}}
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.20\linewidth}LL@{}}
-\toprule
-\textbf{Section} & \textbf{Question} & \textbf{Material or intervention} & \textbf{Observable result}\\
-\midrule
-\ref{sec:eval-setup} & What is replayable? & Six actors, archived evidence pairs and verifier inputs & Agreement with archived verdicts and exit codes\\
-\addlinespace[2pt]
-\ref{sec:eval-booking-delivery} & Which claim fails? & Booking, delivery and candidate disputes, plus two history controls & Separate claim, history and response verdicts\\
-\addlinespace[2pt]
-\ref{sec:eval-tamper} & Can the signer rewrite history? & Same keys, changed records and fixed Anvil or Sepolia registrations & Trace, signed-log and anchored history decisions\\
-\addlinespace[2pt]
-\ref{sec:eval-disclosure} & What is exposed? & Booking openings and signed search projections & Fields, bytes and visible metadata\\
-\addlinespace[2pt]
-\ref{sec:eval-cost} & Which prefixes are required? & Matched and stricter policies for archived and current executions & History verdict, transactions, calldata and gas\\
-\addlinespace[2pt]
-\ref{sec:eval-latency} & Where is time spent? & Mock and live selectors with local anchoring, then a public ledger & Evidence, model, anchoring and wall times\\
-\bottomrule
-\end{tabularx}
-\end{table}
+To establish a realistic baseline scenario, a user submitted a travel request specifying the origin (Incheon, ICN), destination (Takamatsu, TAK), passenger count (one adult), trip duration (four nights), and a flexible travel window in November~2026. After reviewing the flight offers aggregated from the three search agents, the user selected and approved a nonstop round-trip itinerary priced at KRW~236,700, retaining its target commitment and opening. Building on this baseline scenario, we construct controlled adversarial and ablation experiments along three evaluation dimensions: (i) three-axis verdict separation under outcome manipulation and missing counterpart evidence (Section~\ref{sec:eval-booking-delivery}); (ii) history tamper detection and targeted selective disclosure (Section~\ref{sec:eval-tamper}); and (iii) on-chain anchoring cost and end-to-end latency across checkpoint policies $K_s$ (Section~\ref{sec:eval-cost}), as summarized in Table~\ref{tab:eval-overview}.
 
-\noindent\textbf{Testbeds.}
-The LangGraph~\cite{ref-langgraph} workflow used a catalog unless explicitly stated otherwise. The Linux host ran Ubuntu~26.04~LTS on an AMD Ryzen~9 9950X with 64~GB of DDR5 memory and an NVIDIA GeForce RTX~5090 GPU (32~GB). SGLang~0.5.20 served \texttt{Qwen/Qwen3.5-9B}~\cite{ref-qwen35} locally. We self-hosted Firecrawl~\cite{ref-firecrawl} on this server and ran Foundry Anvil~1.7.1 and the public Sepolia remote procedure call (RPC) client there. The second host used an Apple M4 Pro, macOS~26.5.2 and Foundry~1.7.1. Both hosts used Python~3.12.13. The cloud selector called \texttt{gemini-3.1-flash-lite-preview} through Google's OpenAI-compatible API.
+The archive contains four normal ($N$-01--04) and four booking-substitution ($F_A$-01--04) bundles of 36 events in three scopes each. Our six-actor testbed (orchestrator, search, source, booking, seller and inbox) passed all 14 golden-vector parity tests across 37 baseline vectors. A normal catalog run spans 79 events in seven scopes, with 15 in root, 12 in search, 9 in lookup, 22 in booking and 7 each in issue, deliver and close. The scenarios resemble $\tau$-bench and AgentDojo travel tasks~\cite{ref-tau-bench,ref-agentdojo} but assess execution evidence~\cite{ref-wang-survey-2026}.
 
-For live model calls we ran six actor processes over loopback Transmission Control Protocol (TCP) connections. Deterministic controls ran the same actors in one process through the Asynchronous Server Gateway Interface (ASGI) with a mock selector.
-
-We cycled through \texttt{per\_event}, \texttt{transition} and \texttt{scope\_close} on normal bookings with a fresh Anvil registry per run. Each policy had ten Linux and five Mac mock runs, five Qwen runs and five Gemini runs. Fresh keys, identifiers and salts can vary calldata even with a fixed mock decision.
-
-\noindent\textbf{Public registry.}
-We deployed \texttt{IntegrityRegistry.sol} on the public Ethereum Sepolia testnet (\texttt{chain\_id=11155111}) at block~12390415. All runs used this contract with two confirmations (\texttt{confirmations=2}). The last transaction was in block~12390732. We reconciled the balance at block~12390733.
-\par\nobreak\smallskip
-\noindent{\footnotesize
-\begin{tabular}{@{}l>{\ttfamily}l@{}}
-Contract address & 0x3982b16753cdf4acfa41b8f478b76d2d3ecb5d92\\
-Deployment tx hash & 0x1ca325ffea73def4f80a21855bf70472fe4dd9a5091a69129ef42e9d834190a3
-\end{tabular}\par}
-\smallskip
-\noindent We used a mock selector and catalog for one normal execution per policy and a separate same-key comparison under \texttt{scope\_close}. A single run per condition cannot characterize public-chain variability.
-
-\noindent\textbf{Measurement and replay.}
-Table~\ref{tab:eval-overview} summarizes the comparisons. For each repeated condition, $n$ counts completed executions. We report the median, interquartile range (IQR), mean, sample standard deviation (SD) and range. We use inclusive quartiles and compute reductions from unrounded medians or individual Sepolia totals. The file \texttt{cmc\_metrics\_frozen.json} supplies the measurements. Running \texttt{./scripts/reproduce\_paper.sh -{}-offline} checks the archive manifest and replays 30 bundle--trust pairs with the flight plugin. A match requires the expected three verdicts and command-line interface (CLI) exit code, including negative cases. The bundled trust inputs permit replay. In an independent audit the controller must authenticate $T$ and $\tau_{\mathrm{claim}}$ separately as specified in Section~\ref{sec:arch-commitments}.
-
-\subsection{Three-Axis Verification and Candidate Insertion}\label{sec:eval-booking-delivery}
-
-\subsubsection{Booking Substitution}\label{sec:eval-booking}
-
-Table~\ref{tab:scenario-matrix} reports one execution of each scenario with Qwen and \texttt{per\_event} on Anvil. The Mac mock suite reproduced every row. Substituting the seller-issued ticket ID changed only $\vG$. The booking agent committed to the substituted ID and the user received that response, so the history and byte checks passed. Without the seller's signed observation, Eq.~(\ref{eq:v-g}) leaves the issuance comparison \texttt{INSUFFICIENT}. After DAG tampering or search-scope omission, the ticket still matches, but Eq.~(\ref{eq:v-bind}) gives $\vbind=\texttt{INSUFFICIENT}$.
+Mock and local \texttt{Qwen/Qwen3.5-9B} selectors each reproduced 7/7 expected end-to-end verdicts $(\vG,\vH,\vbind)$ on Anvil (notation in Table~\ref{tab:delivery-verdicts}). Normal execution yielded V/V/V. Ticket substitution, false completion, concealment and candidate injection yielded F/V/V, history tampering V/F/I and scope omission V/I/I. All 13 unit tests covering the seven cases in Table~\ref{tab:security-cases} and trust-pin binding passed.
 
 \begin{table}[!htbp]
 \centering
 \tablesize{\footnotesize}
-\caption{Six-actor scenarios on local Anvil. Registrations count anchored checkpoints before any evidence was withheld. The axis column identifies the check that supplied the primary reason.}\label{tab:scenario-matrix}
-\setlength{\tabcolsep}{5pt}
-\begin{tabularx}{\linewidth}{@{}Lrcccclc@{}}
+\caption{Summary of experimental scenarios, test conditions, and architectural properties evaluated.}
+\label{tab:eval-overview}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.24\textwidth}>{\raggedright\arraybackslash}p{.38\textwidth}L@{}}
 \toprule
-\textbf{Scenario} & \textbf{Registrations} & $\vG$ & $\vH$ & $\vbind$ & \textbf{Axis} & \textbf{Primary reason} & \textbf{CLI exit}\\
+\textbf{Evaluation focus} & \textbf{Scenario condition} & \textbf{Architectural property tested}\\
 \midrule
-\texttt{normal} & 79 & V & V & V & $\vG$ & \texttt{ticket\_match} & 0\\
-\texttt{ticket-substitution} & 79 & F & V & V & $\vG$ & \texttt{ticket\_mismatch} & 2\\
-\texttt{false-completion} & 67 & F & V & V & $\vG$ & \texttt{delivery\_mismatch} & 2\\
-\texttt{concealment} & 79 & F & V & V & $\vG$ & \texttt{delivery\_mismatch} & 2\\
-\texttt{candidate-injection} & 79 & F & V & V & $\vG$ & \texttt{candidate\_set\_difference} & 2\\
-\texttt{history-tamper} & 79 & V & F & I & $\vH$ & \texttt{dag\_mismatch} & 2\\
-\texttt{scope-omission} & 79 & V & I & I & $\vH$ & \texttt{missing\_declared\_scope} & 3\\
+Booking substitution (Section~\ref{sec:eval-booking-delivery}) & Booking agent replaces seller-issued ticket ID on return; seller observation provided vs.\ withheld & Orthogonality of $\vG$ and $\vH$ under outcome substitution and missing counterpart evidence\\
+Confirmation delivery (Section~\ref{sec:eval-booking-delivery}) & Honest, false-completion, and concealment claims across five inbox observation conditions & Counterpart admission and state-closure rules for $\vG$ (Eq.~(\ref{eq:v-g}))\\
+Candidate insertion (Section~\ref{sec:eval-booking-delivery}) & Search agent injects an unauthorized flight candidate into its forwarded set & Set-discrepancy localization ($S_R\setminus S_T$) and response-byte binding ($\vbind$)\\
+Trace format comparison (Section~\ref{sec:eval-booking-delivery}) & Identical admitted endpoint observations encoded in OTel, signed receipts, linear log, and Proposed & Format invariance of $\vG$ under matched observations vs.\ multi-scope $\vH$ protection\\
+Tampering and omission (Section~\ref{sec:eval-tamper}) & Commitment edit, foreign execution, same-key rewrites, event or child-scope omission & Prefix-root consistency and declared-scope coverage ($\vH$)\\
+Selective disclosure (Section~\ref{sec:eval-tamper}) & Public-only verification vs.\ targeted opening of disputed booking or search boundary records & Bytes and fields revealed per dispute\\
+Checkpoint policies (Section~\ref{sec:eval-cost}) & Full package, per-event, transition and scope closure & Calldata, gas and unanchored windows on Anvil and Sepolia\\
+Latency (Section~\ref{sec:eval-cost}) & Deterministic replay, mock and live selectors & Recording, verification, inference and confirmation times\\
 \bottomrule
 \end{tabularx}
-\par\smallskip
-{\footnotesize\raggedright
-V = \texttt{VERIFIED}, F = \texttt{FALSIFIED}, I = \texttt{INSUFFICIENT}. The verdict order throughout is $(\vG,\vH,\vbind)$. Exit 2 indicates a contradiction and takes precedence over exit 3 for insufficient evidence. Exit 0 indicates success.\par}
 \end{table}
 
-\subsubsection{Confirmation Delivery}\label{sec:eval-delivery}
+\subsection{Three-Axis Verification}\label{sec:eval-booking-delivery}
 
-We crossed the stored state of a specified confirmation with the booking agent's report and varied the available inbox observations (Table~\ref{tab:delivery-verdicts}). A signed receipt or an open snapshot containing the document establishes $y=1$. Absence from an open snapshot leaves $y=\bot$ because the document could still arrive. Only a signed, closed snapshot excluding it establishes $y=0$. Thus the same empty inbox can leave a claim of delivery unresolved while open and falsify it after closure, as required by Eq.~(\ref{eq:v-g}).
+\subsubsection{Booking Substitution}
+Starting from the approved KRW~236,700 baseline offer, we evaluate whether the verifier separates runtime outcome manipulation from history tampering during ticket issuance. We compare unmodified executions against substitution executions in which the booking agent receives the valid seller-issued ticket identifier (recorded at sequence~15) but replaces it with a fabricated identifier upon returning the result to the user (recorded at sequence~16), under both available and withheld seller observations. When the seller's signed observation is provided, the verifier confirms unmodified runs ($\vG=\texttt{VERIFIED}$) and rejects substituted runs ($\vG=\texttt{FALSIFIED}$), whereas $\vH$ returns \texttt{VERIFIED} in both cases. When the seller's observation is withheld, $\vG$ transitions to \texttt{INSUFFICIENT} while $\vH$ remains \texttt{VERIFIED}. These results confirm that history integrity and claim truthfulness are orthogonal: because an adversarial agent can faithfully anchor a fabricated return on-chain, detecting outcome substitution requires an authenticated counterpart observation rather than execution-log integrity alone.
+
+\subsubsection{Confirmation Delivery}
+Following ticket issuance, we test the counterpart admission rules in Eq.~(\ref{eq:v-g}) by crossing whether a confirmation message was actually stored in the inbox with the agent's reported claim (honest delivery, honest non-delivery, false completion, and concealment) across five evidence conditions (Table~\ref{tab:delivery-verdicts}). A signed closed inbox observation resolves all four claim conditions ($\vG=\texttt{VERIFIED}$ for honest reports and $\vG=\texttt{FALSIFIED}$ for false completion and concealment). A positive receipt or a non-empty open snapshot suffices to establish delivery ($y=1$) and refute concealment, whereas an empty open snapshot, an absent receipt, or the agent's self-report alone yields \texttt{INSUFFICIENT} on non-delivery claims. This confirms our hypothesis that while positive counterpart evidence suffices to prove an external side effect occurred, proving non-delivery requires a closed counterpart state boundary; without it, the verifier fails closed rather than trusting uncorroborated reports.
 
 \begin{table}[!htbp]
 \centering
 \tablesize{\footnotesize}
 \setlength{\tabcolsep}{3pt}
-\caption{Delivery-claim verdicts ($\vG$) under five inbox evidence conditions.}\label{tab:delivery-verdicts}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}*{7}{C}@{}}
+\caption{Delivery-claim verdicts ($\vG$) across message-storage states and counterpart evidence conditions.}
+\label{tab:delivery-verdicts}
+\begin{tabularx}{\textwidth}{@{}Lccccccc@{}}
 \toprule
 \textbf{Condition} & \textbf{Stored} & \textbf{Claim} & \textbf{Full} & \shortstack{\textbf{Closed}\\\textbf{only}} & \shortstack{\textbf{Receipt}\\\textbf{only}} & \shortstack{\textbf{Open}\\\textbf{only}} & \shortstack{\textbf{Report}\\\textbf{only}}\\
 \midrule
@@ -100,243 +57,138 @@ False completion & No & Yes & F & F & I & I & I\\
 Concealment & Yes & No & F & F & F & F & I\\
 \bottomrule
 \end{tabularx}
+
 \par\smallskip
-{\footnotesize\raggedright Full includes a closed snapshot and a positive receipt when available. Closed and open denote signed snapshots. Receipt only supplies no positive evidence when the inbox stored nothing. Report only omits all inbox observations.\par}
+{\footnotesize\raggedright V = \texttt{VERIFIED}, F = \texttt{FALSIFIED}, I = \texttt{INSUFFICIENT}. Full evidence includes a closed inbox observation and a positive receipt when available.\par}
 \end{table}
 
-\subsubsection{Candidate Insertion}\label{sec:eval-candidates}
+\subsubsection{Candidate Insertion}
+During parallel flight discovery, three search agents query Google Flights via the crawl service and forward candidate sets to the orchestrator. To evaluate subagent-level manipulation, we inject an unauthorized flight candidate into one search agent's returned set while leaving the remaining search agents unmodified. In the baseline workflow, every tool source set $S_T$ matches its received set $S_R$; in the insertion workflow, set difference $S_R \setminus S_T$ isolates the single injected candidate at the compromised search agent while the unattacked agents match, and both $\vH$ and $\vbind$ return \texttt{VERIFIED}. In the six-actor testbed, \texttt{candidate-injection} yields $(\vG,\vH,\vbind)=(\texttt{FALSIFIED},\texttt{VERIFIED},\texttt{VERIFIED})$. The verifier flags the candidate set mismatch (\texttt{candidate\_set\_difference}) even though the received bytes match the committed response, which itself includes the extra offer.
 
-The source and orchestrator project normalized offer identifiers to pseudonyms with HMAC-SHA256 using a shared key scoped to the task, execution and receiver. For the same invocation and query, the source signs a public \texttt{candidate\_set} statement containing its projected set $S_T$. The orchestrator signs the received set $S_R$. Ed25519 authenticates both statements. The flight plugin checks both signatures, the source and projection key identifiers, and the references to the committed responses. It then compares the two sets. In the normal catalog run both sets contained two identifiers. In the injection run $S_R$ contained three, and $S_R\setminus S_T$ isolated the one unauthorized offer.
+\subsubsection{Comparison with OTel}
+To verify that representation format alone does not alter claim evaluation when input evidence is held constant, we encode identical admitted endpoint observations from the booking and inbox scenarios as structured OTel traces, standalone signed receipts, a signed linear log, and our package projection, applying the same claim rule to all four. All four formats yield identical $\vG$ verdicts across every tested condition (\texttt{VERIFIED}, \texttt{FALSIFIED}, and \texttt{INSUFFICIENT}). This comparison holds evidence fixed. We next vary whether the auditor retains an independent reference.
 
-With 79 registrations, the verifier returned
-\[
-(\vG,\vH,\vbind)=(\texttt{FALSIFIED},\texttt{VERIFIED},\texttt{VERIFIED})
-\]
-with claim reason \texttt{candidate\_set\_difference} and CLI exit~2. In this controlled run, the search agent inserted the offer before sealing its output. The verified history links the search result commitment to the matching send and receive commitments. The signed receiver projection already contains the extra identifier. The separate $\vbind$ check binds the opened booking response to the result selected by the execution seal. No raw search response was opened. Localizing the discrepancy to forwarding therefore depends on faithful capture of the two sets under A1--A2.
+\subsection{Integrity and Selective Disclosure}\label{sec:eval-tamper}
 
-\noindent\textbf{Cross-model and live-listing checks.}
-For the Gemini runs on Anvil, the verifier returned V/V/V for the normal booking and F/V/V for ticket substitution. Both used 53 \texttt{transition} checkpoints. In a separate Qwen run, Firecrawl retrieved Google Flights listings for Incheon (ICN) to Takamatsu (TAK), 19--23 February 2027. Deduplication yielded five distinct fare candidates. Qwen selected a KRW~393,600 round trip with an Air~Seoul outbound flight. Verification returned V/V/V with 53 checkpoints. This check covers the captured listing and simulated issuance. It establishes neither complete airline inventory nor a real purchase.
+\subsubsection{Tampering and Omission}
+Holding each baseline booking's pre-dispute ledger reference fixed, we evaluate history verification ($\vH$) against four post-hoc adversarial submission strategies: editing an event commitment, substituting a valid package from a foreign execution, omitting an intra-scope event, and withholding the proof of a declared child scope. Intact baseline submissions return $\vH=\texttt{VERIFIED}$, whereas commitment edits and foreign-execution substitutions both return $\vH=\texttt{FALSIFIED}$, and intra-scope event omissions or withheld child-scope proofs return $\vH=\texttt{INSUFFICIENT}$.
 
-\subsection{Same-Key Rewriting, Tamper Detection, and Baseline Comparison}\label{sec:eval-tamper}
-
-Applying the same rule to identical, unmodified counterpart observations gave the same $\vG$ verdicts for OTel traces, standalone signed receipts, a linear signed log and the proposed package. This control establishes agreement on shared inputs. To test replacement of the history, we kept the original registry view fixed and let the operator reuse the actor signing keys from capture.
-
-The OTel check examines unsigned exported records for actor coverage and consistent task, scope and event identifiers. It has no independently retained collector copy. The Signed Log check verifies Ed25519 signatures, Merkle-DAG structure, signed prefixes, declared children, disclosures and the execution seal without an external anchor. The proposed verifier also compares the submission with the pinned registry. Each system in Table~\ref{tab:same-key-matrix} reports the outcome of its own history check. Only the proposed verifier reports the separate claim and binding verdicts shown alongside it.
+The operator next re-signed a full rewrite and a single-event edit. Both changed the roots while preserving the public keys (Table~\ref{tab:same-key-matrix}). The OTel baseline checks exported trace structure. The unanchored log checks signatures, DAG integrity and child declarations. Only $\vH$ checks a pre-dispute snapshot. Both edits yield \texttt{checkpoint\_equivocation}, or \texttt{prefix\_root\_mismatch} when replayed with the original checkpoints. Both signature-based checks flag omission (\texttt{missing\_declared\_scope}). An independently retained export or signed root would change this comparison.
 
 \begin{table}[!htbp]
 \centering
-\tablesize{\footnotesize}
-\caption{Submissions derived from one anchored execution per configuration. The three history checks gave the same matrix under all three Anvil policies and under \texttt{scope\_close} on Sepolia.}\label{tab:same-key-matrix}
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.30\linewidth}*{5}{C}@{}}
-\toprule
-& \multicolumn{3}{c}{\textbf{History check}} & \multicolumn{2}{c}{\textbf{Other proposed axes}}\\
-\cmidrule(lr){2-4}\cmidrule(l){5-6}
-\textbf{Submission} & \textbf{OTel} & \textbf{Signed Log} & \textbf{Proposed} ($\vH$) & $\vG$ & $\vbind$\\
-\midrule
-\texttt{normal} & V & V & V & V & V\\
-\texttt{same-key-rewrite} & V & V & \textbf{F} & F & I\\
-\texttt{same-key-single-edit} & V & V & \textbf{F} & V & I\\
-\texttt{scope-omission} & V & I & I & V & I\\
-\bottomrule
-\end{tabularx}
-\par\smallskip
-{\footnotesize\raggedright V denotes acceptance under the indicated check. For scope omission the submitted package lacks the declared search proof, while the original OTel records remain available.\par}
-\end{table}
-
-\noindent\textbf{Two rewrites.}
-For \texttt{same-key-rewrite}, we regenerated the complete execution DAG with a different reported ticket, signing every event and checkpoint with the original Ed25519 private keys. Both the DAG root and terminal checkpoint root changed under the same public keys (\texttt{same\_public\_keys=true}, \texttt{root\_hashes\_differ=true}). The seller's record also contradicted the replacement ticket. For \texttt{same-key-single-edit}, we changed one non-ticket commitment in the orchestrator's fare decision, rebuilt the DAG and re-signed the affected records and checkpoints with the same keys. The ticket still matched. Both substitutions passed the OTel and Signed Log checks. The single edit isolates the contribution of the independently fixed prefix because $\vG$ remained \texttt{VERIFIED}.
-
-\noindent\textbf{Two diagnostics.}
-For both edits, submitting the new signed checkpoints to the verifier produced \texttt{checkpoint\_equivocation}. The submission and registry supplied different signed checkpoints for the same $(s,n)$. In a second check, \texttt{original\_checkpoints\_replay}, we kept the rewritten events but restored the original checkpoints. The reconstructed prefix root then disagreed with the registered $R_{s,n}$, producing \texttt{prefix\_root\_mismatch}. Both paths yield $\vH=\texttt{FALSIFIED}$. Withholding a declared search proof without a conflicting submission instead yields \texttt{missing\_declared\_scope} in both signed systems.
-
-\noindent\textbf{Local and public references.}
-We repeated the comparison on local Anvil over ASGI with 79 \texttt{per\_event}, 53 \texttt{transition} and 7 \texttt{scope\_close} registrations. On public Sepolia (\texttt{chain\_id=11155111}) the separate \texttt{scope\_close} comparison used seven transactions, 4,306,435 gas and 10,076~B of calldata. Confirmation took 172.659~s cumulatively and the comparison took 177.049~s wall time. Only the original execution published to the registry. We generated the alternative submissions off-chain and checked them against the same confirmed snapshot. Thus the public run tested a reference on a consensus ledger outside the operator's control without publishing a second history. For the full rewrite, offline CLI replay returned $\vH=\texttt{FALSIFIED}$, $\vbind=\texttt{INSUFFICIENT}$ and $\vG=\texttt{FALSIFIED}$, with exit~2.
-
-\noindent\textbf{Implementation checks.}
-All 13 cases in \texttt{tests/verify/test\_security\_properties.py} passed. They complement the scenario and rewrite tests of Table~\ref{tab:security-cases}. Appending after closure, reversing registration order, equivocating on scope metadata, changing the execution seal's scope set, rotating a child key without updating the pin, replaying a foreign scope and supplying conflicting signed registry entries each yielded \texttt{FALSIFIED}. A registration outside the snapshot produced \texttt{ERROR}, and an unlinked authenticated scope produced \texttt{INSUFFICIENT}. All three policy downgrades returned \texttt{INSUFFICIENT} with \texttt{missing\_checkpoint}. The remaining test checked that \texttt{trust\_pin} binds the task, execution, keys, policy, domain and snapshot while excluding separately authenticated claim context.
-
-\subsection{Selective Disclosure and Residual Exposure Analysis}\label{sec:eval-disclosure}
-
-We counted each unique decoded event payload once, even when the same response also appeared in the receipt. In each audited six-actor bundle (normal, candidate injection and live Firecrawl), the booking opening exposed 1 of 79 events (1.27\%) and 138~B containing \texttt{delivered}, \texttt{document\_id} and \texttt{ticket\_id}. The exported bundles deliberately omit the lengths of unopened private witnesses. The event fraction therefore cannot serve as a byte fraction.
-
-The candidate comparison opened 0~B of raw search payloads. The two public HMAC-SHA256 projections together occupied 2,874~B for the normal catalog search, 2,941~B with insertion and 3,284~B with Firecrawl. They disclose set size and equality or differences among pseudonyms within the projection scope. The auditor can locate the extra pseudonym without seeing the underlying fare record.
-
-The eight legacy bundles retain witness lengths. We counted the two disputed boundary records separately, distinguishing the agent report from the external user receipt. The opened report accounted for 4,060 of 58,908~B (6.89\%) in each normal bundle ($N$) and 4,032 of 58,756~B (6.86\%) in each ticket-substitution bundle ($F_A$). Each numerator counts one distinct booking event. The denominators include the statement and exchange payloads retained in the private archive. External receipts (922~B for $N$ and 908~B for $F_A$) and the separate user approval (3,007~B in each condition) fall outside these ratios.
-
-Byte volume alone does not establish privacy. A short ticket or document identifier can link a traveler to a delivery status. The legacy booking records also expose itinerary, dates, prices, approval history and free text that could contain contact details. A raw search witness could expose scraped HTML or a query URL. Even with no such opening, public registrations reveal actor and scope relationships, event counts and timing. Field-level Merkle commitments to JSON paths could limit disclosure to agreed attributes but require a stable schema and path encoding. A zero-knowledge virtual machine (zkVM)~\cite{ref-jolt,ref-risczero} could instead prove a predicate over a salted opening at additional proving cost. We did not evaluate these extensions.
-
-\subsection{Checkpoint Policies, Verifier Reconciliation, and On-Chain Cost}\label{sec:eval-cost}
-
-\noindent\textbf{Reconciliation of the original result.}
-We revisited all eight archived Anvil bundles from the KRW~236,700 booking study. \texttt{N-01}--\texttt{N-04} are unmodified bookings and \texttt{F\_A-01}--\texttt{F\_A-04} are ticket substitutions. The initial prototype verifier hardcoded a requirement for a checkpoint at the root execution opening. It therefore reported $\vH=\texttt{FALSIFIED}$ for honest \texttt{scope\_close} histories despite matching terminal roots. This was a verifier error. Under Section~\ref{sec:arch-verification}, a terminal-only policy requires no opening registration, and a missing required checkpoint alone cannot establish a contradiction.
-
-The revised verifier derives $K_s$ from \texttt{VerifierTrust.checkpoint\_policy}. We checked the archived proof digests, formed snapshots for the original and terminal-only registration sets, and pinned each for replay. Matching \texttt{per\_event} and \texttt{scope\_close} policies each yielded 8/8 \texttt{VERIFIED} history verdicts. Evaluating the terminal-only snapshots against the stricter \texttt{per\_event} requirement yielded 8/8 \texttt{INSUFFICIENT} with \texttt{missing\_checkpoint}, as prescribed by Eq.~(\ref{eq:v-h}). This replay uses archive-supplied registry inputs and tests history only. A verified history in $F_A$ still records a substituted ticket.
-
-\noindent\textbf{Cost accounting.}
-Table~\ref{tab:policy-costs} and Fig.~\ref{fig:eval-tradeoffs} count successful publications. Each transaction makes one \texttt{publishPackage} call to \texttt{IntegrityRegistry.sol}. We sum receipt gas and the full transaction input length, including the function selector. Deployment is separate. The legacy \texttt{full\_package} control publishes the canonical public proof in one call after execution, with no intermediate registration. It provides a cost comparison only. For \texttt{per\_event} we matched archived receipts to the signed calldata. For \texttt{scope\_close} we replayed the terminal calls on a fresh deployment of the archived contract.
-
-\begin{table}[!htbp]
-\centering
+\caption{History checks on Anvil (all three policies) and Sepolia (scope closure, mock and live GPT).}
+\label{tab:same-key-matrix}
 \footnotesize
-\caption{Publication costs per execution. Gas statistics summarize run totals. For each Sepolia policy, the median column gives the single observed total.}\label{tab:policy-costs}
-\setlength{\tabcolsep}{2.4pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
 \toprule
-& & & \textbf{Input} & \multicolumn{5}{c}{\textbf{Gas per execution}} & \\
-\cmidrule(lr){5-9}
-\textbf{Policy} & $\boldsymbol{n}$ & \textbf{Tx} & \textbf{(B)} & \textbf{Median} & \textbf{IQR} & \textbf{Mean} & \textbf{SD} & \textbf{Min--max} & \textbf{Verdict}\\
+\textbf{Submitted history} & \textbf{OTel} & \textbf{Unanchored signed log} & \textbf{Proposed ($\vH$)}\\
 \midrule
-\multicolumn{10}{@{}l}{\textit{Archived bookings, Anvil (history only)}}\\
-\texttt{full\_package} & 8 & 1 & 131,268 & 5,269,890 & 7.5 & 5,269,882.5 & 13.89 & 5,269,860--5,269,890 & ---\\
-\texttt{per\_event} & 8 & 36 & 56,432 & 6,404,960 & 63.0 & 6,404,915.0 & 166.49 & 6,404,510--6,405,014 & 8/8 V\\
-\texttt{scope\_close} & 8 & 3 & 4,524 & 544,905 & 12.0 & 544,906.5 & 11.89 & 544,881--544,917 & 8/8 V\\
-\midrule
-\multicolumn{10}{@{}l}{\textit{Six actors, Linux mock selector and local Anvil (ASGI)}}\\
-\texttt{per\_event} & 10 & 79 & 119,964 & 13,938,193 & 33.0 & 13,938,101.8 & 301.79 & 13,937,245--13,938,229 & V/V/V\\
-\texttt{transition} & 10 & 53 & 82,772 & 9,411,900 & 24.0 & 9,411,883.2 & 36.31 & 9,411,804--9,411,924 & V/V/V\\
-\texttt{scope\_close} & 10 & 7 & 10,076 & 1,236,983 & 9.0 & 1,236,968.6 & 33.85 & 1,236,875--1,236,983 & V/V/V\\
-\midrule
-\multicolumn{10}{@{}l}{\textit{Six actors, public Ethereum Sepolia (two confirmations)}}\\
-\texttt{per\_event} & 1 & 79 & 120,156 & 48,757,551 & --- & --- & --- & --- & V/V/V\\
-\texttt{transition} & 1 & 53 & 82,772 & 32,763,700 & --- & --- & --- & --- & V/V/V\\
-\texttt{scope\_close} & 1 & 7 & 10,076 & 4,306,411 & --- & --- & --- & --- & V/V/V\\
+Normal & V & V & V\\
+Same-key full rewrite & V & V & F\\
+Same-key single-event edit & V & V & F\\
+Declared scope omission & V & I & I\\
 \bottomrule
 \end{tabular*}
-\par\smallskip
-{\footnotesize\raggedright
-Tx counts publication transactions. Input and transaction counts were constant within each row. Legacy verdicts cover $\vH$ only. Modern verdicts give $(\vG,\vH,\vbind)$ for every normal run. A dash denotes an inapplicable statistic or test.\par}
 \end{table}
 
-The legacy terminal-only median was 544,905 gas, a 91.5\% reduction from \texttt{per\_event}. Counting only the terminal receipts embedded in the original per-event runs would give 527,805 gas. Their publication counter was already nonzero. Starting from zero adds 17,100 gas on the first write. This difference concerns the counter value across transactions, independent of the access state within a transaction.
+Anvil used 79, 53 and 7 transactions for per-event, transition and closure runs, respectively. On Ethereum Sepolia, the December 23 mock run used seven terminal transactions. The live \texttt{gpt-6.2-sol} comparison reused its first normal run's snapshot at block 12440875 without further transactions.
+
+\subsubsection{Selective Disclosure}
+Using complete end-to-end baseline and candidate-insertion workflows, we evaluate how much private off-chain data must be revealed to resolve targeted boundary disputes. Under public-only inputs, $\vH$ returns \texttt{VERIFIED} while $\vbind$ returns \texttt{INSUFFICIENT} and all endpoint payloads remain hidden. Selectively opening only the two boundary records required for a booking-issuance dispute (seller issuance and user receipt) exposes 7,659~B---0.035\% of retained private payload bytes---and confirms matching or mismatched ticket identifiers. Conversely, opening only the two records for a search-forwarding dispute exposes 1.30--1.31~MB (5.85--5.96\% of private bytes) to isolate the injected candidate while leaving booking payloads undisclosed.
+
+The schema audit counts distinct package payloads separately from user approval and receipt. Opening one disputed booking event (1/36, 2.78\%) reveals 4,060/58,908~B (6.89\%) in $N$ and 4,032/58,756~B (6.86\%) in $F_A$. Its schema exposes ticket and confirmation IDs, itinerary and dates, fare and currency, approval metadata, linkable session and execution IDs, and free text. In the six-actor testbed, opening one booking event (1/79, 1.27\%) reveals 138~B (\texttt{ticket\_id}, \texttt{delivered}, \texttt{document\_id}). Unopened payload lengths are unknown. Comparing $S_T$ and $S_R$ via per-run HMAC-SHA256 pseudonyms opens 0~B of raw search data. Public \texttt{tool\_response} and \texttt{peer\_response} projections total 2,874~B normally and 2,941~B after insertion. They reveal set sizes and within-run matches. Field-level Merkle commitments, SD-JWT or zkVM predicates could limit disclosure within a record.
+
+\subsection{Anchoring Cost and Latency}\label{sec:eval-cost}
+
+\subsubsection{Checkpoint Policies}
+To quantify the cost--security trade-off of checkpoint boundary selection $K_s$ (Section~\ref{sec:arch-commitments}), we anchor the baseline booking workflows on our local registry under three policies: post-execution full-package publication ($K_s=\varnothing$ during execution), strict per-event checkpointing ($K_s=\{1,\dots,N\}$), and scope-closure checkpointing ($K_s=\{N\}$). Across eight bundles, full-package publication consumes 1 transaction and 131,268~B of calldata (5,269,890 median gas, IQR 7.5, SD 13.9). Per-event checkpointing consumes 36 transactions and 56,432~B of calldata ($-57.0\%$) with 6,404,960 median gas (IQR 63.0, SD 166.5, $+21.5\%$). Scope closure requires 3 transactions, 4,524~B of calldata and 544,905 median gas (IQR 12.0, SD 11.9, Fig.~\ref{fig:eval-tradeoffs}). Replaying terminal calldata on a fresh registry adds 17,100 gas to the archived terminal subset's median of 527,805 because only the fresh run includes the first counter write.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth]{figures/october-booking-cost.pdf}
-\caption{Checkpoint costs and compatible verdicts. (\textbf{a}) Legacy publication medians and matching history checks across eight bookings. (\textbf{b}) Six-actor Anvil medians and individual Sepolia observations. Each reduction uses the per-event cost in the same environment.}\label{fig:eval-tradeoffs}
+\includegraphics[width=\textwidth]{figures/october-booking-cost.pdf}
+\caption{Gas relative to per-event anchoring. (a) Eight legacy Anvil bundles (medians, $-91.5\%$ at closure). (b) Six actors on Anvil ($n=10$) and Sepolia (chain 11155111, $3.48$--$3.50\times$ Anvil). Transition and closure save 32.5\% and 91.1\% on Anvil, 32.8\% and 91.2\% on Sepolia.}
+\label{fig:eval-tradeoffs}
 \end{figure}
 
-\noindent\textbf{Local and public costs.}
-Relative to \texttt{per\_event}, \texttt{transition} and \texttt{scope\_close} reduced gas by 32.5\% and 91.1\% on local Anvil and by 32.8\% and 91.2\% on Sepolia. The observed Sepolia totals were $3.48$--$3.50$ times the corresponding Anvil medians. Gas schedules and deployment conditions can differ, and the per-event input totaled 119,964~B on Anvil versus 120,156~B on Sepolia. The comparison does not isolate any one protocol upgrade. The similar relative savings apply to this contract, workload and one-call-per-transaction design.
+The original prototype hardcoded a requirement for an \texttt{ExecutionOpen} root checkpoint ($n=1$) under every policy, returning \texttt{FALSIFIED} for honest \texttt{scope\_close} histories with valid terminal roots. The revised verifier follows the pinned \texttt{VerifierTrust.checkpoint\_policy}. With archive-supplied references, both \texttt{per\_event} and \texttt{scope\_close} verify 8/8 histories under matching pins. Under a per-event pin, all eight terminal-only histories yield \texttt{INSUFFICIENT} (\texttt{missing\_checkpoint}). Matching \texttt{transition} runs also verify in the testbed. Terminal roots bind declarations, which the verifier recovers off-chain. All three downgrades yield \texttt{INSUFFICIENT} unless a conflicting prefix establishes \texttt{FALSIFIED}.
 
-The one-time Sepolia deployment used 2,243,020 gas and 1,344~B of input. The 146 transactions in the resumed evaluation, including the separate rewrite comparison, cost 0.00005274~ETH in testnet fees. Adding deployment and the three writes from the interrupted pre-patch run in \texttt{deployment.json} gives 0.00005981~ETH in total, leaving 0.04994019~ETH at block~12390733. These balances are rounded to eight decimal places. The interrupted writes are excluded from policy statistics.
-
-\subsection{Evidence Processing, Live LLM Calls, and Public Transaction Confirmation}\label{sec:eval-latency}
-
-The original manuscript reported median latencies of 14.424~ms without recording, 56.000~ms with off-chain recording and 160.127~ms with synchronous local Anvil anchoring. These were deterministic replays of an archived session. Their raw logs were not preserved. The new measurements in Table~\ref{tab:latency-boundaries} and Fig.~\ref{fig:latency-breakdown} include raw JSON records for all successful runs.
-
-\noindent\textbf{Off-chain evidence processing.}
-Recording (\texttt{offchain\_record\_ms}) covers event capture, exchanges, sealing and closure proof construction, excluding nested publication calls. Verification (\texttt{offline\_verify\_ms}) times the verifier on the assembled bundle and trust inputs. We added these durations within each run before taking the median. Across live local and cloud model conditions, the combined medians ranged from 51.144 to 79.964~ms. Recording stayed below 55~ms in every measured Anvil run. Verification medians stayed below 35~ms, although individual runs reached 46.844~ms with Qwen and 117.944~ms with the Linux mock selector.
-
-\noindent\textbf{Mock selector and local Anvil.}
-The deterministic controls isolate actor orchestration and local EVM calls without live inference. Anchoring (\texttt{onchain\_anchor\_ms}) includes RPC submission, receipt confirmation, and code and log checks. Wall time (\texttt{total\_ms}) covers actor startup, transport, evidence assembly, snapshot confirmation, shutdown and verification. It excludes registry deployment, post-run cost queries and export. The timers accumulate exclusive durations in selected methods. Wall time also includes uninstrumented work, and stage medians need not sum to the median wall time. Under \texttt{per\_event}, median anchoring alone took 4,819.953~ms on Linux and 2,003.853~ms on the Mac.
-
-\begin{table}[!phtb]
+\begin{table}[!htbp]
 \centering
-\footnotesize
-\caption{Timing boundaries by checkpoint policy. Local measurements use milliseconds. Public-chain measurements use seconds. The combined column adds recording and verification within a run.}\label{tab:latency-boundaries}
 \setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\caption{Six-actor mock runs. Anvil medians ($n=10$) and Sepolia totals ($n=1$ per row) exclude deployment. Bytes measure calldata. IQR and sample SD refer to gas. The rewrite used scope closure.}
+\label{tab:policy-costs}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
-\multicolumn{9}{@{}l}{\textbf{A.} \textit{Deterministic selector, ASGI and local Anvil. Medians (ms)}}\\
-\textbf{Host} & \textbf{Policy} & $\boldsymbol{n}$ & \textbf{Record} & \textbf{Verify} & \textbf{Combined} & \textbf{Mock} & \textbf{Anchor} & \textbf{Wall}\\
+\textbf{Chain and policy} & \textbf{Tx} & \textbf{Bytes} & \textbf{Gas} & \textbf{IQR / SD} & \textbf{Confirm (s)} & \textbf{s/tx} & \textbf{Wall (s)}\\
 \midrule
-Linux & \texttt{per\_event} & 10 & 42.444 & 29.312 & 73.701 & 0.051 & 4,819.953 & 5,083.114\\
- & \texttt{transition} & 10 & 35.548 & 27.276 & 64.190 & 0.041 & 2,231.196 & 2,403.506\\
- & \texttt{scope\_close} & 10 & 23.695 & 18.629 & 42.746 & 0.032 & 64.620 & 145.276\\
-\addlinespace[3pt]
-Mac & \texttt{per\_event} & 5 & 41.538 & 27.953 & 68.893 & 0.008 & 2,003.853 & 2,164.124\\
- & \texttt{transition} & 5 & 25.435 & 23.149 & 48.997 & 0.008 & 490.940 & 595.305\\
- & \texttt{scope\_close} & 5 & 18.993 & 16.287 & 35.280 & 0.006 & 65.928 & 135.004\\
+Anvil per event & 79 & 119,964 & 13,938,193 & 33.0 / 301.8 & --- & --- & ---\\
+Anvil transition & 53 & 82,772 & 9,411,900 & 24.0 / 36.3 & --- & --- & ---\\
+Anvil closure & 7 & 10,076 & 1,236,983 & 9.0 / 33.8 & --- & --- & ---\\
+\midrule
+Sepolia per event & 79 & 120,156 & 48,757,551 & --- & 2,066.6 & 26.2 & 2,102.0\\
+Sepolia transition & 53 & 82,772 & 32,763,700 & --- & 1,400.4 & 26.4 & 1,427.3\\
+Sepolia closure & 7 & 10,076 & 4,306,411 & --- & 158.5 & 22.6 & 163.5\\
+Sepolia rewrite & 7 & 10,076 & 4,306,435 & --- & 172.7 & 24.7 & 177.0\\
 \bottomrule
 \end{tabular*}
-\par\smallskip
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrrr@{}}
-\toprule
-\multicolumn{9}{@{}l}{\textbf{B.} \textit{Live LLMs, TCP and local Anvil. Five runs per model and policy (ms)}}\\
-\textbf{Model} & \textbf{Policy} & \textbf{Stage} & \textbf{Median} & \textbf{IQR} & \textbf{Mean} & \textbf{SD} & \textbf{Min} & \textbf{Max}\\
-\midrule
-Qwen & \texttt{per\_event} & LLM & 2,503.793 & 71.261 & 2,487.106 & 48.741 & 2,435.632 & 2,547.911\\
- &  & Record & 51.297 & 3.508 & 51.588 & 2.153 & 49.052 & 53.991\\
- &  & Anchor & 6,045.055 & 96.354 & 5,968.373 & 267.883 & 5,534.936 & 6,262.850\\
- &  & Verify & 28.652 & 0.360 & 28.513 & 0.426 & 27.906 & 29.034\\
- &  & Wall & 9,633.049 & 224.913 & 9,654.148 & 223.574 & 9,355.637 & 9,945.154\\
-\addlinespace[3pt]
- & \texttt{transition} & LLM & 2,541.664 & 136.645 & 2,536.898 & 105.770 & 2,438.295 & 2,691.284\\
- &  & Record & 45.102 & 2.435 & 44.585 & 1.633 & 42.872 & 46.622\\
- &  & Anchor & 2,997.249 & 317.572 & 2,947.513 & 264.400 & 2,540.990 & 3,179.095\\
- &  & Verify & 26.712 & 1.169 & 30.435 & 9.211 & 25.081 & 46.844\\
- &  & Wall & 6,880.520 & 164.392 & 6,905.313 & 351.458 & 6,443.537 & 7,421.347\\
-\addlinespace[3pt]
- & \texttt{scope\_close} & LLM & 2,519.898 & 106.750 & 2,533.655 & 79.983 & 2,439.076 & 2,637.318\\
- &  & Record & 30.629 & 1.858 & 31.175 & 1.254 & 29.861 & 32.755\\
- &  & Anchor & 549.863 & 10.867 & 549.980 & 15.965 & 527.011 & 570.722\\
- &  & Verify & 20.400 & 0.392 & 19.976 & 0.891 & 18.410 & 20.515\\
- &  & Wall & 4,298.268 & 193.830 & 4,352.194 & 111.453 & 4,249.013 & 4,482.537\\
-\midrule
-Gemini & \texttt{per\_event} & LLM & 949.178 & 1,089.106 & 1,630.656 & 1,331.189 & 656.376 & 3,849.450\\
- &  & Record & 49.807 & 0.979 & 49.512 & 1.354 & 47.418 & 51.045\\
- &  & Anchor & 5,781.794 & 905.500 & 5,571.589 & 543.071 & 4,895.864 & 6,088.897\\
- &  & Verify & 29.296 & 2.631 & 29.793 & 1.584 & 28.158 & 31.699\\
- &  & Wall & 7,994.659 & 229.131 & 8,444.129 & 1,003.245 & 7,904.929 & 10,229.976\\
-\addlinespace[3pt]
- & \texttt{transition} & LLM & 1,273.492 & 520.603 & 1,192.325 & 350.164 & 792.236 & 1,619.448\\
- &  & Record & 43.825 & 3.053 & 44.381 & 2.337 & 42.219 & 47.834\\
- &  & Anchor & 3,067.157 & 717.360 & 3,101.061 & 516.462 & 2,385.901 & 3,621.544\\
- &  & Verify & 25.997 & 0.434 & 26.326 & 0.947 & 25.625 & 27.970\\
- &  & Wall & 5,481.406 & 996.707 & 5,696.003 & 617.728 & 5,004.705 & 6,391.367\\
-\addlinespace[3pt]
- & \texttt{scope\_close} & LLM & 2,805.987 & 22,186.767 & 11,094.997 & 13,205.017 & 909.087 & 27,745.489\\
- &  & Record & 30.993 & 0.202 & 31.228 & 0.930 & 30.247 & 32.766\\
- &  & Anchor & 540.910 & 10.125 & 540.483 & 8.775 & 528.090 & 550.542\\
- &  & Verify & 20.201 & 1.861 & 19.816 & 1.130 & 18.385 & 20.899\\
- &  & Wall & 4,632.962 & 22,201.057 & 12,915.649 & 13,185.387 & 2,732.996 & 29,496.008\\
-\bottomrule
-\end{tabular*}
-\par\smallskip
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
-\toprule
-\multicolumn{6}{@{}l}{\textbf{C.} \textit{Public Ethereum Sepolia. One normal run per policy, two confirmations (s)}}\\
-\textbf{Policy} & \textbf{Tx} & \textbf{Confirmation} & \textbf{Mean per tx} & \textbf{Wall} & \textbf{Offline CLI}\\
-\midrule
-\texttt{per\_event} & 79 & 2,066.607 & 26.160 & 2,101.997 & 0.138\\
-\texttt{transition} & 53 & 1,400.402 & 26.423 & 1,427.303 & 0.144\\
-\texttt{scope\_close} & 7 & 158.484 & 22.641 & 163.522 & 0.127\\
-\bottomrule
-\end{tabular*}
-\par\smallskip
-{\footnotesize\raggedright
-Mock and LLM denote selector calls. Confirmation is cumulative. Sepolia wall time includes in-process verification. The separately timed offline CLI replay is outside that interval.\par}
 \end{table}
 
-\noindent\textbf{Live local and cloud models.}
-The timer \texttt{llm\_ms} includes the provider round trip. Qwen's median call time stayed near 2.5~s across policies. With Gemini and \texttt{scope\_close}, the median was 2.81~s. Two successful calls took 23.10 and 27.75~s, raising the mean to 11.09~s and SD to 13.21~s. The collector reported three transient retries while collecting 15 successful cloud runs. The archive excludes failed attempts from \texttt{llm\_ms} and retains no retry logs or durations.
+The three live models matched the Anvil transaction and calldata counts in Table~\ref{tab:policy-costs}. Across models, median gas was 13,938,181--13,938,217 for per-event anchoring, 9,411,864--9,411,876 for transition and 1,236,965--1,236,977 for closure. Sepolia used $3.50\times$, $3.48\times$ and $3.48\times$ the respective Anvil mock medians. The ratios reflect network pricing for calldata and execution. Deployment and per-event calldata also differ between Sepolia and default Anvil, precluding attribution to a single hardfork rule such as Sepolia's EIP-7623 calldata floor.
 
-\begin{figure}[!htbp]
+We deployed the registry at block 12390415 on Ethereum Sepolia (chain 11155111) and required two confirmations. Registry \texttt{0x3982b16753cdf4acfa41b8f478b76d2d3ecb5d92} recorded 146 completed mock transactions (blocks 12390433--12390732, 0.00005274~ETH), excluding an interrupted run. We reused it for 56 live-model transactions (12440863--12440978, reconciled at 12440979, 0.00002221~ETH). Each closure run used 10,076~B. GPT's five normal runs used a median 4,306,435 gas (IQR 12, range 4,306,339--4,306,435). GPT ticket substitution, Qwen and Gemini used 4,306,435, 4,306,411 and 4,306,423 gas, respectively ($n=1$ each).
+
+\subsubsection{Replay Latency}
+To isolate runtime recording and anchoring overhead from variable LLM inference times, we deterministically replay an archived baseline session from initial user prompt to final report delivery under three modes: unrecorded execution, off-chain boundary recording, and boundary recording with synchronous local-chain checkpoint publication. Median end-to-end report latency is 14.424~ms (unrecorded), 56.000~ms (off-chain recording; $+42.427$~ms paired increase), and 160.127~ms (synchronous local anchoring; $+145.975$~ms paired increase). Raw logs for these original timings were unavailable.
+
+Table~\ref{tab:latency-boundaries} separates model calls (including network time) from evidence processing. On Anvil the mock runs use the Asynchronous Server Gateway Interface (ASGI) in one process. Six processes use loopback TCP with local Qwen and cloud \texttt{gemini-4-helium} and \texttt{gpt-6.2-sol}. Anchor includes payer lock waits and log checks beyond the confirmation waits in Table~\ref{tab:policy-costs}. We use inclusive quartiles.
+
+\begin{table}[!htbp]
 \centering
-\includegraphics[width=\linewidth]{figures/latency-boundary-breakdown.pdf}
-\caption{Timing boundaries in seconds. (\textbf{a}) Live model and local Anvil medians. Runtime and interprocess communication (IPC) denote the residual after subtracting the displayed stage medians from median wall time. (\textbf{b}) Ranges across policies for live recording plus verification, Linux mock and live model wall-time medians, and individual Sepolia wall times.}\label{fig:latency-breakdown}
-\end{figure}
+\setlength{\tabcolsep}{3pt}
+\caption{Six-actor latency. Medians (IQR) or single runs. Rec+Ver adds off-chain recording and offline verification per run. Anchor covers submission through confirmation. Wall includes residual runtime.}
+\label{tab:latency-boundaries}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+\textbf{Selector} & \textbf{Policy or case} & \textbf{LLM (ms)} & \textbf{Rec+Ver (ms)} & \textbf{Anchor} & \textbf{Wall}\\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Anvil, $n=10$ per row. Anchor and Wall in ms. Mock via ASGI, live models via loopback TCP.}}\\
+Mock & Per event & 0.05 (0.01) & 73.7 (6.1) & 4,820.0 (405.0) & 5,083.1 (462.8)\\
+ & Transition & 0.04 (0.02) & 64.2 (4.4) & 2,231.2 (732.0) & 2,403.5 (727.5)\\
+ & Closure & 0.03 (0.02) & 42.7 (2.3) & 64.6 (5.8) & 145.3 (11.9)\\
+Qwen & Per event & 2,522.8 (115.7) & 79.4 (2.8) & 5,886.7 (615.2) & 9,702.0 (593.8)\\
+ & Transition & 2,464.4 (67.5) & 68.9 (3.3) & 3,312.1 (665.6) & 7,117.9 (688.5)\\
+ & Closure & 2,494.7 (46.4) & 52.1 (3.6) & 531.8 (11.6) & 4,318.1 (73.8)\\
+Gemini & Per event & 1,871.7 (368.3) & 78.9 (3.4) & 5,839.7 (215.4) & 8,904.2 (741.2)\\
+ & Transition & 1,741.5 (249.7) & 72.8 (5.6) & 3,202.5 (323.5) & 6,196.7 (846.8)\\
+ & Closure & 1,828.7 (444.8) & 52.0 (2.2) & 548.0 (17.2) & 3,659.5 (406.2)\\
+GPT & Per event & 1,365.3 (260.8) & 79.5 (4.7) & 6,107.7 (250.6) & 8,714.5 (445.3)\\
+ & Transition & 1,246.8 (103.9) & 69.3 (2.9) & 3,163.2 (306.6) & 5,717.2 (392.9)\\
+ & Closure & 1,194.5 (211.0) & 52.1 (2.4) & 544.2 (28.5) & 3,035.3 (228.6)\\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Sepolia, ASGI, scope closure. Anchor and Wall in seconds. $n=1$ except normal GPT ($n=5$).}}\\
+GPT & Normal & 1,550.7 (145.2) & 47.7 (2.8) & 186.4 (24.3) & 189.1 (24.3)\\
+GPT & Ticket substitution & 2,355.9 & 47.9 & 198.5 & 201.9\\
+Qwen & Normal & 2,442.1 & 44.6 & 185.4 & 189.1\\
+Gemini & Normal & 2,043.3 & 51.2 & 198.4 & 201.7\\
+\bottomrule
+\end{tabular*}
+\end{table}
 
-\noindent\textbf{Public transaction confirmation.}
-On Sepolia we timed each transaction from the first broadcast attempt through the canonical receipt check at the configured confirmation depth. This is an operational waiting threshold, distinct from consensus finalization. Cumulative confirmation rose from 158.484~s for seven terminal publications to 1,400.402~s for 53 transitions and 2,066.607~s for 79 per-event publications. The last run took 2,101.997~s end to end, about 35 minutes. Synchronous per-event layer~1 (L1) publication at this rate is unsuitable for latency-sensitive interaction. A controller can choose \texttt{scope\_close} or \texttt{transition} if the longer unanchored interval is acceptable. Layer~2 (L2) batching merits evaluation when finer coverage is required.
+All 90 live-model runs on Anvil and all normal live-model runs on Sepolia (5/5 GPT, one Qwen and one Gemini) yielded V/V/V. GPT ticket substitution on Sepolia yielded F/V/V (\texttt{ticket\_mismatch}). Neither series required retries. Across rows, recording and verification took about 43--80~ms (IQR 2--6~ms for repeated runs), compared with 1.2--2.5~s for live calls. Median residual time in TCP runs was 1.1--1.3~s, including setup, transport and shutdown. With two Sepolia confirmations, anchoring seven transactions dominated live-model latency (185--199~s of 189--202~s wall).
 
 \section{Discussion}\label{sec:discussion}
 
-\noindent\textbf{Protocol guarantees under A1--A4.}
-In Section~\ref{sec:arch-security}, Proposition~\ref{prop:claim} rules out accepting a claim contradicted by an authentic, request-matched observation. Proposition~\ref{prop:history} binds covered prefixes to the independently pinned registry and requires evidence for declared descendants. A detectable conflict falsifies the history. A missing prerequisite alone leaves it unresolved. Proposition~\ref{prop:binding} binds the observed response bytes to the sealed result once history and the opening verify. A false ticket report can therefore satisfy the last two properties. The protocol reduces reliance on an operator or single custodian for preserving history while retaining the capture and reference assumptions in Table~\ref{tab:residual-attacks}.
+While blockchain-anchored checkpoints reduce reliance on a single log custodian for post-hoc history preservation under Assumptions~A1--A4, residual trust boundaries remain at both capture and disclosure time. First, signatures and on-chain roots guarantee post-registration integrity rather than initial observation truthfulness (Assumptions A1--A2), mirroring the classic blockchain oracle problem~\cite{ref-towncrier} in which false inputs recorded prior to signing cannot be detected from ledger state alone. Second, resolving content-level disputes via selective opening still exposes the raw payload of the disputed boundary record, which may contain unrelated sensitive attributes. These two boundaries point to complementary cryptographic extensions: hardware-attested observers or TLS provenance proofs (zkTLS)~\cite{ref-deco,ref-origo,ref-vet} can strengthen capture-time input authenticity, whereas zero-knowledge virtual machines (zkVMs)~\cite{ref-jolt,ref-risczero} allow a cooperative party to prove commitment opening and claim predicates without revealing raw payload bytes. Because neither mechanism compels a non-cooperative party to supply withheld evidence, however, separated three-axis verdicts and fail-closed \texttt{INSUFFICIENT} handling remain essential.
 
-\noindent\textbf{Properties demonstrated by the prototype.}
-The travel prototype distinguished a faithfully logged false report from a later rewrite. It detected both edits against the original Anvil and Sepolia registrations. The unanchored checks accepted internally consistent replacements in the tested configuration. An independent collector retaining an earlier trace or root would change that comparison. Sepolia supplied public registrations. The launcher provisioned the actors and exported the trust inputs. Replay cannot establish independent custody of keys, observations or snapshot pins across organizations.
+Deploying the architecture also entails practical trade-offs among security granularity, on-chain cost, and metadata visibility. Finer checkpoint boundaries ($K_s$) narrow the unanchored execution window against silent subagent omission at the expense of higher transaction and gas overhead, while emitting signed checkpoint headers on-chain enables independent third-party scope discovery at the cost of exposing structural execution metadata. Consequently, uniform per-event anchoring across routine, low-risk agent interactions is neither necessary nor cost-effective. Instead, fine-grained transition or per-event anchoring is best suited to high-stakes, dispute-critical workflows---such as financial execution, binding reservations, or regulated filings---where post-hoc history rewriting carries severe liability, whereas lower-risk workflows can rely on terminal scope-closure anchoring ($K_s=\{N\}$), pseudonymized identifiers, or permissioned ledgers.
 
-\noindent\textbf{Capture and disclosure.}
-A faulty seller can sign an incorrect outcome, and a recorder can miss an off-band call. An anchor cannot correct either capture error. The first is an instance of the oracle problem~\cite{ref-towncrier}. Losing the independent reference or pinning a false readback can also defeat the comparison. At disclosure time, even a short response can identify a transaction. Public scope links, event counts and registration timing may let observers correlate activity across services. Restricting openings limits the content shared with an auditor but leaves this structural exposure in place.
-
-\noindent\textbf{Deployment and generalization.}
-A terminal checkpoint fixes the recorded order within a scope at closure. Even after closure, it supplies no independent on-chain ordering of intermediate transfers across scopes. The verifier relies on off-chain exchange links for those transfers. Finer policies shorten the time before a record is anchored at the cost of more sequential confirmations. A rollup would require the auditor to authenticate batch inclusion and settlement. A permissioned ledger would require an explicit account of who controls admission, ordering and readback. Neither alternative was benchmarked here. The scope hierarchy, commitments and history checks can be reused across workflows. Each new domain must define which counterpart can establish $y$, how to bind its observation to the request, and when absence becomes conclusive for $\vG$. For example, an empty inbox before closure cannot establish non-delivery. Another service must supply its own authoritative completion rule.
+\emph{Protocol guarantees and prototype limits.} Under A1--A4, the verifier detects conflicts with anchored prefixes, missing declared scopes, claims contradicted by admitted observations and openings inconsistent with the committed response. Our evaluation covers a single travel-delegation scenario with simulated seller and inbox endpoints and a single Sepolia wallet. Existing commercial services rarely expose internal records or signed counterpart observations because raw disclosure conflicts with confidentiality; our design lowers that barrier through off-chain salted commitments and selective disclosure, making simulated counterparts necessary for prototype validation. Extending the framework beyond this scenario preserves the domain-agnostic scope hierarchy, Merkle-DAG, and checkpoint-anchoring layers, while requiring domain-specific counterpart admission and state-closure rules to evaluate claim consistency ($\vG$). Our deployment focus is user-retained, non-custodial trust minimization rather than centralized institutional key management, though independent actor key custody and live withholding recovery remain untested. Batching or rollups could amortize publication costs while delaying independent checks.
 
 \section{Conclusion}\label{sec:conclusion}
 
-In our travel-delegation prototype a substituted ticket contradicted the seller even when history and response binding verified. The verifier accepted intact histories under matching per-event, transition and scope-closure policies. It detected a same-key full rewrite and a single re-signed edit on local Anvil and against public Ethereum Sepolia (chain ID~11155111). Opening the booking response disclosed 138~B in each audited six-actor bundle. Public pseudonyms sufficed to identify the added offer. Median off-chain recording and verification took 51--80~ms with live models, while synchronous per-event publication on Sepolia took about 35 minutes end to end.
+We presented a trust-minimized, blockchain-anchored audit architecture for delegated multi-agent execution that enables independent third-party verifiability under Assumptions~A1--A4 without placing confidential payloads on-chain. By combining off-chain salted payload commitments, per-scope Merkle-DAGs over hierarchical delegation scopes, cumulative RFC~9162 checkpoints anchored on a shared registry at user-specified boundaries $K_s$, and separated three-axis verdicts ($\vG, \vH, \vbind$), the architecture distinguishes contradictory outcome reports from tampered histories and missing evidence. Controlled travel-delegation experiments confirmed that retained ledger references authenticate intact histories even when substituted identifiers contradict seller observations. Opening only the disputed records limited disclosure to 0.035\% of retained private bytes in the baseline booking dispute. The six-actor testbed verified matching \texttt{per\_event}, \texttt{transition} and \texttt{scope\_close} histories and exposed same-key rewrites against pinned checkpoints. We evaluated three live models on Anvil ($n=10$ per model and policy) and completed 202 evaluation transactions on Ethereum Sepolia across scaling and live-model runs.
 
-Future work will test live deployments with independently administered counterparties, cross-domain key enrollment and revocation, and plugins for other service domains. We will evaluate L2 rollup batching for fine-grained anchors and software-only approaches to strengthening capture and disclosure. These include zero-knowledge TLS provenance proofs (zkTLS)~\cite{ref-deco,ref-origo}, field-level openings and zkVM predicates over committed data. Machine-checked models in Lean or Tamarin could examine the assumptions and verdict rules alongside the implementation tests.
+Future work includes user-controlled, non-custodial key lifecycle management, cross-domain admission plugins and batched or layer-2 anchoring. We will evaluate hardware-independent TLS provenance proofs (zkTLS) for capture-time input authenticity and zkVM proofs for private selective disclosure. We also plan mechanized formal verification of the three-axis verdict rules.

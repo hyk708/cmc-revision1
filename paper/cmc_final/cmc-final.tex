@@ -74,7 +74,7 @@
 \corres{Corresponding Author: Heeyoul Kim. Email: heeyoul.kim@kyonggi.ac.kr}
 
 % Abstract (Single continuous paragraph, 200--400 words, no blank lines or \\, no citations; define abbreviations on first use)
-\abstract{A booking agent can faithfully log a ticket identifier that the seller never issued. An operator with the signing keys can also replace the entire log and sign it again. We present a blockchain-anchored protocol for auditing delegated multi-agent execution. Each actor signs records in a per-scope Merkle directed acyclic graph. Parent declarations and an execution seal identify the subordinate histories required for verification. Salted commitments keep private payloads off-chain, while a registry records cumulative checkpoints. An offline verifier separately evaluates the reported claim against a counterpart observation, the submitted history against a pinned registry snapshot, and the received response bytes against a selected commitment. In a travel-delegation case study, our prototype used simulated seller and inbox services. Ticket substitution and candidate insertion contradicted counterpart observations even when the history and response binding checks passed. The verifier accepted intact histories under the matching \texttt{per\_event}, \texttt{transition}, and \texttt{scope\_close} policies and reported insufficient evidence for missing required checkpoints. We compared unsigned OpenTelemetry (OTel) traces, unanchored signed logs, and anchored histories on local Anvil and against a public Ethereum Sepolia registry (chain identifier 11155111). The OTel and signed-log checks accepted both a full-history rewrite and a single edit made with the original keys. The anchored verifier detected both conflicts. We timed off-chain evidence processing separately from calls to local and cloud large language models (LLMs) and from public transaction confirmation. Median combined recording and verification times ranged from 51 to 80 milliseconds in live LLM runs. With 79 sequential transactions, the per-event Sepolia run took about 35 minutes. An open artifact package supports deterministic offline replay. The protocol reduces reliance on operator-controlled logs and single custodians under explicit assumptions about faithful capture (A1--A2), pre-dispute pinning, authentic readback, and independent verification (A3--A4).}
+\abstract{Delegated multi-agent systems (MAS) extend the classic principal-agent problem across autonomous agents and external services, creating an accountability gap when execution outcomes are disputed. Existing approaches predominantly focus on runtime observability and telemetry tracing; although recent studies explore verifiable execution receipts and transparency logs, they still retain centralized trust points---relying on operator-controlled trace export or a single log custodian vulnerable to selective omission and same-key equivocation---whereas recording raw interaction payloads directly on a blockchain compromises confidentiality and inflates on-chain costs. In this paper, we propose a blockchain-anchored hierarchical execution-evidence architecture for trust-minimized auditing in delegated MAS. Our method structures signed agent and service boundary observations into per-scope Merkle directed acyclic graphs (Merkle-DAGs) linked by explicit parent declarations and execution seals, retains private payloads off-chain behind salted cryptographic commitments, and anchors compact cumulative checkpoints on a shared blockchain at user-specified boundaries. During a dispute, an isolated third-party verifier evaluates three orthogonal axes---claim consistency against counterpart observations, history integrity against anchored checkpoints, and selective commitment opening of received response bytes---under fail-closed semantics. In a controlled travel-delegation case study with simulated seller and inbox services, the verifier flagged runtime outcome substitution and candidate injection even when the Merkle-DAG histories remained intact. We timed off-chain evidence processing separately from calls to local and cloud large language model selectors. Using checkpoints from local Anvil and the public Ethereum Sepolia testnet, policy-compatible verifiers detected same-key full-history rewrites that the unanchored signed-log baseline accepted. Under explicit assumptions about faithful boundary capture and independently authenticated references, decoupling off-chain hierarchical commitments from on-chain prefix anchoring reduces reliance on operator-controlled logs and centralized custodians for post-hoc history preservation without exposing raw payloads on-chain.}
 
 \keyword{Multi-agent systems; execution evidence; blockchain; Merkle-DAG; selective disclosure; trust minimization; verifiability}
 
@@ -94,77 +94,30 @@
 
 \authorcontributions{The authors confirm contribution to the paper as follows: Conceptualization, Hoyun Kim and Heeyoul Kim; methodology, Hoyun Kim; software, Hoyun Kim; validation, Hoyun Kim and Heeyoul Kim; formal analysis, Hoyun Kim; investigation, Hoyun Kim; data curation, Hoyun Kim; writing---original draft preparation, Hoyun Kim; writing---review and editing, Hoyun Kim and Heeyoul Kim; visualization, Hoyun Kim; supervision, Heeyoul Kim; project administration, Heeyoul Kim; funding acquisition, Heeyoul Kim. All authors reviewed and approved the final version of the manuscript.}
 
-\availabilityofdataandmaterials{The open artifact package provides the source code, Solidity registry contract, verifier test suite, sanitized execution logs, frozen metric summary, and deterministic offline replay archive under the MIT license. The archive contains 30 verified evidence pairs across 114 SHA-256-indexed files. Verification reproduces the expected verdicts and exit codes, including those for disputed cases. The package will be permanently hosted in a public repository. The repository URL will be finalized at the camera-ready stage.}
+\availabilityofdataandmaterials{The package for independent reproduction includes MIT-licensed source code, the smart contract (\texttt{IntegrityRegistry.sol}), automated security tests, sanitized execution logs, frozen metrics (\texttt{cmc\_metrics\_frozen.json}), and the offline replay script (\texttt{./scripts/\allowbreak{}reproduce\_paper.sh -{}-offline}). The permanent public repository URL will be finalized at camera-ready publication.}
 
 \ethicsapproval{Not applicable.}
 
 \conflictsofinterest{The authors declare no conflicts of interest.}
 
-\abbreviations{Abbreviations}{%
-\setlength{\tabcolsep}{3pt}%
-\tablesize{\footnotesize}%
-\renewcommand{\tabularxcolumn}[1]{p{#1}}%
-\noindent\begin{minipage}[t]{0.49\linewidth}
-\begin{tabularx}{\linewidth}[t]{@{}lL@{}}
+\abbreviations{Abbreviations}{\indent The following abbreviations are used in this manuscript:\par\smallskip
+\noindent
+\begin{tabular}{@{}ll}
 A2A & Agent2Agent\\
-AI & Artificial intelligence\\
-API & Application programming interface\\
-ASCII & American Standard Code for Information Interchange\\
-ASGI & Asynchronous Server Gateway Interface\\
-AWS & Amazon Web Services\\
-CLI & Command-line interface\\
-CRL & Certificate revocation list\\
-CSPRNG & Cryptographically secure pseudorandom number generator\\
-CT & Certificate Transparency\\
-DAG & Directed acyclic graph\\
-DDR5 & Double data rate 5\\
-ETH & Ether\\
-EUF-CMA & Existential unforgeability under chosen-message attacks\\
 EVM & Ethereum Virtual Machine\\
-GPU & Graphics processing unit\\
-HMAC & Keyed-hash message authentication code\\
-HSM & Hardware security module\\
-HTML & Hypertext Markup Language\\
-HTTP & Hypertext Transfer Protocol\\
-HTTPS & Hypertext Transfer Protocol Secure\\
-ID & Identifier\\
-IEEE & Institute of Electrical and Electronics Engineers\\
-IPC & Interprocess communication\\
-IQR & Interquartile range
-\end{tabularx}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}
-\begin{tabularx}{\linewidth}[t]{@{}lL@{}}
+IPFS & InterPlanetary File System\\
+IQR & Interquartile Range\\
 JCS & JSON Canonicalization Scheme\\
-JSON & JavaScript Object Notation\\
-KRW & South Korean won\\
-L1 & Layer 1\\
-L2 & Layer 2\\
-LLM & Large language model\\
-LTS & Long-term support\\
-MAS & Multi-agent system\\
+MAS & Multi-Agent System\\
 MCP & Model Context Protocol\\
-OCSP & Online Certificate Status Protocol\\
 OTel & OpenTelemetry\\
-PKI & Public key infrastructure\\
-PPT & Probabilistic polynomial time\\
 PROV-DM & Provenance Data Model\\
-RFC & Request for Comments\\
-RPC & Remote procedure call\\
+RPC & Remote Procedure Call\\
 SCITT & Supply Chain Integrity, Transparency, and Trust\\
-SD & Standard deviation\\
-SHA-256 & Secure Hash Algorithm (256 bits)\\
-TCP & Transmission Control Protocol\\
-TEE & Trusted execution environment\\
-TLS & Transport Layer Security\\
-URL & Uniform resource locator\\
-UTF-16 & Unicode Transformation Format (16 bits)\\
-UTF-8 & Unicode Transformation Format (8 bits)\\
-W3C & World Wide Web Consortium\\
-zkTLS & Zero-knowledge Transport Layer Security\\
-zkVM & Zero-knowledge virtual machine
-\end{tabularx}
-\end{minipage}}
+SD & Standard Deviation\\
+zkTLS & Zero-Knowledge Transport Layer Security\\
+zkVM & Zero-Knowledge Virtual Machine
+\end{tabular}}
 
 {\raggedright
 \reftitle{References}
