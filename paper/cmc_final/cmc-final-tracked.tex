@@ -731,7 +731,7 @@ Private opening & Off-chain & Exact payload bytes $m_{e_i}$ and 32-byte salt $r_
 
 Vertically, the root scope $s_0$ opens at sequence 1 with an execution-open statement. Before a parent scope invokes a subordinate scope, it records a child declaration and registers the resulting checkpoint. The child's descriptor carries that parent scope ID and declaration checkpoint digest \DIFaddbegin \DIFadd{(or the parent's declaration event digest under }\texttt{\DIFadd{scope\_close}} \DIFadd{without that checkpoint) }\DIFaddend before recording its invocation-open event. A retry also links to the prior scope ID. Recursive traversal from $s_0$ therefore yields the set of declared subordinate scopes independently of which scope proofs the operator later submits. When an invocation completes, it records its outgoing raw response event, references that event's commitment in a result binding, and closes its recorded stream. Once all declared descendants have closed, $s_0$ records an execution seal listing every non-root scope's actor and terminal checkpoint digest together with the selected result binding from the user-facing scope, followed immediately by $s_0$'s closure.
 
-Horizontally, a peer call produces separate events in the caller and callee scopes. On a request, the caller records a raw send event with commitment $C_{\mathrm{req}}$ under a fresh 32-byte opening $r_{\mathrm{req}}$ and conveys $r_{\mathrm{req}}$ across the call boundary. The callee records its own raw receive event under a local event salt and recomputes the message commitment over its received bytes using $r_{\mathrm{req}}$. Each endpoint also records a separate normalized send or receive event that commits to an exchange statement carrying $C_{\mathrm{req}}$ as its payload commitment. The endpoint publicly discloses the statement with its opening. On a response, the callee's raw send event produces commitment $C_{\mathrm{out}}$ under $r_{\mathrm{out}}$. The callee references that commitment in its result binding and shares the opening with the caller so both endpoints' response exchange statements carry $C_{\mathrm{out}}$, while the caller's raw receive event retains its own event commitment. Grouping exchange statements by exchange ID and phase lets the verifier check endpoint agreement, send-before-receive ordering, and consistency with the callee's result binding without opening raw request or response payloads.
+Horizontally, a peer call produces separate events in the caller and callee scopes. On a request, the caller records a raw send event with commitment $C_{\mathrm{req}}$ under a fresh 32-byte opening $r_{\mathrm{req}}$ and conveys $r_{\mathrm{req}}$ across the call boundary. The callee records its own raw receive event under \DIFdelbegin \DIFdel{a local event salt and recomputes }\DIFdelend \DIFaddbegin \DIFadd{$C_{\mathrm{req}}$ after recomputing }\DIFaddend the message commitment over its received bytes using $r_{\mathrm{req}}$ \DIFaddbegin \DIFadd{for verification (an independent local salt could isolate the raw commitment)}\DIFaddend . Each endpoint also records a separate normalized send or receive event that commits to an exchange statement carrying $C_{\mathrm{req}}$ as its payload commitment. The endpoint publicly discloses the statement with its opening. On a response, the callee's raw send event produces commitment $C_{\mathrm{out}}$ under $r_{\mathrm{out}}$. The callee references that commitment in its result binding and shares the opening with the caller so both endpoints' response exchange statements carry $C_{\mathrm{out}}$, while the caller \DIFdelbegin \DIFdel{'s }\DIFdelend \DIFaddbegin \DIFadd{verifies the received bytes against $C_{\mathrm{out}}$ using $r_{\mathrm{out}}$ and binds its }\DIFaddend raw receive event \DIFdelbegin \DIFdel{retains its own event commitment }\DIFdelend \DIFaddbegin \DIFadd{to the same commitment (again separable with a local salt)}\DIFaddend . Grouping exchange statements by exchange ID and phase lets the verifier check endpoint agreement, send-before-receive ordering, and consistency with the callee's result binding without opening raw request or response payloads.
 
 \subsubsection{Scope Closure and Merkle-DAG}
 
@@ -741,7 +741,24 @@ A complete closure event at sequence $N$ verifies that no in-flight capture rema
 
 Achieving independent third-party verifiability over the hierarchical observations in Section~\ref{sec:arch-dag} requires more than retaining private endpoint records: the architecture must bind heterogeneous multi-agent dependencies off-chain without exposing confidential payloads, and anchor verifiable execution structure on-chain at user-specified boundaries so that neither an adversarial operator nor a disputing client can silently rewrite or withhold prior history.
 
-\subsubsection{Payload Commitments}
+\DIFaddbegin \setcounter{secnumdepth}{3}
+\paragraph{\DIFadd{Cryptographic Primitives.}}
+\setcounter{secnumdepth}{4}
+\DIFadd{Although LLM inference remains stochastic and opaque, recorders can deterministically intercept inter-agent messages, lifecycle transitions and external tool calls at instrumented boundaries. Our architecture composes standard cryptographic primitives over these observations without proving the underlying inference.
+}
+
+\DIFadd{We instantiate the collision-resistant hash $\hashfn$ with SHA-256 and use explicit domain-separation tags. We require salted hash commitments~\mbox{%DIFAUXCMD
+\cite{ref-halevi-commit} }\hskip0pt%DIFAUXCMD
+to bind length-framed payload bytes and to hide them computationally while the random salt remains secret. Digital signatures $\mathrm{Sig}$ (Ed25519, RFC~8032~\mbox{%DIFAUXCMD
+\cite{ref-rfc8032}}\hskip0pt%DIFAUXCMD
+) must be existentially unforgeable under chosen-message attacks (EUF-CMA). The deterministic canonical encoding $\canonfn$ matches RFC~8785 JCS on the subset with ASCII keys and safe integers. Over these encoded records, Merkle-DAGs~\mbox{%DIFAUXCMD
+\cite{ref-merkle,ref-ipfs-dag} }\hskip0pt%DIFAUXCMD
+bind explicit dependencies and RFC~9162 binary Merkle prefix trees~\mbox{%DIFAUXCMD
+\cite{ref-ct} }\hskip0pt%DIFAUXCMD
+bind ordered event prefixes.
+}
+
+\DIFaddend \subsubsection{Payload Commitments}
 Hashing raw event payloads directly allows dictionary guessing over narrow value domains such as fares, status codes, or option identifiers, whereas recording raw payloads on-chain exposes task parameters and user data. For each boundary event $e$, Eq.~(\ref{eq:commitment}) binds the payload bytes $m_e$ using an independent random salt $r_e$ and domain tag $D_c$~\cite{ref-halevi-commit}:
 \begin{equation}
 C_e = \hashfn\bigl(D_c \,\|\, r_e \,\|\, \DIFdelbegin \DIFdel{\mathrm{frame}}\DIFdelend \DIFaddbegin \DIFadd{\mathrm{uint64}_{\mathrm{BE}}}\DIFaddend (\DIFaddbegin \DIFadd{|}\DIFaddend m_e\DIFaddbegin \DIFadd{|}\DIFaddend ) \DIFaddbegin \DIFadd{\,\|\, m_e}\DIFaddend \bigr)
@@ -860,7 +877,7 @@ While the off-chain Merkle-DAG binds explicit predecessor structure and closure 
 Before execution or at an approval gate, the user-side controller fixes the audit profile, including the set of user-specified checkpoint boundaries $K_s \subseteq \{1,\dots,N\}$ for each scope $s$. At each boundary $n \in K_s$, the runtime orders the public pairs $1,\dots,n$ by sequence, encodes each pair as a leaf $\ell_i = \canonfn(e_i,\rho_i)$, and computes a cumulative RFC~9162 binary Merkle root $R_{s,n}$~\cite{ref-ct} so that a single checkpoint commits to the entire preceding prefix without posting individual events on-chain. The choice of $K_s$ sets the security--cost trade-off: anchoring only at scope closure ($K_s=\{N\}$) reduces transaction count but leaves pre-closure history unanchored; anchoring at delegation and control transitions (scope open, child declaration, approval or aggregation gates, and closure) prevents silent omission of declared subagent scopes; and anchoring at every boundary event ($K_s=\{1,\dots,N\}$, the strict profile implemented in our prototype) eliminates intermediate unanchored windows. Under the fail-closed rule, an operator that skips a required checkpoint cannot obtain a \texttt{VERIFIED} history verdict.
 
 \DIFaddbegin \endgroup
-\DIFadd{Following RFC~9162, Section~2.1, we use $\text{SHA-256}(\epsilon)$ for the empty tree and single-byte prefixes }\texttt{\DIFadd{0x00}} \DIFadd{for leaves and }\texttt{\DIFadd{0x01}} \DIFadd{for child digest pairs. The ledger reveals declarations under }\texttt{\DIFadd{per\_event}} \DIFadd{(every event) and }\texttt{\DIFadd{transition}} \DIFadd{(openings, statements, normalized exchanges and closures with RFC~9162 consistency proofs). Under }\texttt{\DIFadd{scope\_close}}\DIFadd{, terminal roots bind the declarations and intermediate ordering checks rely on off-chain evidence.
+\DIFadd{Following RFC~9162, Section~2.1, we use $\text{SHA-256}(\epsilon)$ for the empty tree and single-byte prefixes }\texttt{\DIFadd{0x00}} \DIFadd{for leaves and }\texttt{\DIFadd{0x01}} \DIFadd{for child digest pairs. Our implementation instantiates $K_s$ through three fixed policies. The ledger reveals child declarations under }\texttt{\DIFadd{per\_event}} \DIFadd{(every event) and }\texttt{\DIFadd{transition}} \DIFadd{(openings, statements, normalized exchanges and closures with RFC~9162 consistency proofs). Exchange checkpoints leave the header field $t_n$ empty and bind the publicly disclosed exchange statement through $R_{s,n}$. Under }\texttt{\DIFadd{scope\_close}}\DIFadd{, the verifier discovers child declarations in $P_{\mathrm{pub}}$ authenticated by terminal roots and skips intermediate ledger ordering checks.
 }
 
 \DIFaddend Each observer signs a compact checkpoint header, given by Eq.~(\ref{eq:checkpoint-header}):
@@ -949,7 +966,8 @@ Eq.~(\ref{eq:v-bind}) binds the raw response bytes $m$ received by the user to t
 \end{cases}
 \label{eq:v-bind}
 \end{equation}
-Algorithm~\ref{alg:offline-audit} summarizes the three-axis verification flow.
+\DIFaddbegin \DIFadd{If $\vH=\texttt{VERIFIED}$ and any extra event opening disclosed with $m$ fails its commitment check, $\vbind=\texttt{FALSIFIED}$ (}{\footnotesize\texttt{\DIFadd{invalid\_event\_opening}}}\DIFadd{).
+}\DIFaddend Algorithm~\ref{alg:offline-audit} summarizes the three-axis verification flow.
 \par\medskip
 \noindent\begin{minipage}{\linewidth}
 \hrule height 0.8pt
@@ -1052,7 +1070,7 @@ This section describes our prototype implementation and baseline travel-delegati
 
 To establish a realistic baseline scenario, a user submitted a travel request specifying the origin (Incheon, ICN), destination (Takamatsu, TAK), passenger count (one adult), trip duration (four nights), and a flexible travel window in November~2026. After reviewing the flight offers aggregated from the three search agents, the user selected and approved a nonstop round-trip itinerary priced at KRW~236,700, retaining its target commitment and opening. Building on this baseline scenario, we construct controlled adversarial and ablation experiments along three evaluation dimensions: (i) three-axis verdict separation under outcome manipulation and missing counterpart evidence (Section~\ref{sec:eval-booking-delivery}); (ii) history tamper detection and targeted selective disclosure (Section~\ref{sec:eval-tamper}); and (iii) on-chain anchoring cost and end-to-end latency across checkpoint policies $K_s$ (Section~\ref{sec:eval-cost}), as summarized in Table~\ref{tab:eval-overview}.
 
-\DIFaddbegin \DIFadd{The archive contains four normal ($N$-01--04) and four booking-substitution ($F_A$-01--04) bundles of 36 events in three scopes each. Our six-actor testbed (orchestrator, search, source, booking, seller and inbox) passed all 14 golden-vector parity tests across 37 baseline vectors. A normal catalog run spans 79 events in seven scopes, with 15 in root, 12 in search, 9 in lookup, 22 in booking and 7 each in issue, deliver and close. The scenarios resemble $\tau$-bench and AgentDojo travel tasks~\mbox{%DIFAUXCMD
+\DIFaddbegin \DIFadd{The archive contains four normal ($N$-01--04) and four booking-substitution ($F_A$-01--04) bundles of 36 events in three scopes each. We retain the initial study's live Firecrawl run with three search agents, four-format comparison and logs for 0.035\% disclosure and 14.4~ms unrecorded replay latency, while the public repository reproduces the six-actor testbed, eight-bundle report, three-model Anvil evaluation ($n=10$ per model and policy) and Ethereum Sepolia evaluation (202~transactions). Our six-actor testbed (orchestrator, search, source, booking, seller and inbox) passed all 14 golden-vector parity tests across 37 baseline vectors. A normal catalog run spans 79 events in seven scopes, with 15 in root, 12 in search, 9 in lookup, 22 in booking and 7 each in issue, deliver and close. The scenarios resemble $\tau$-bench and AgentDojo travel tasks~\mbox{%DIFAUXCMD
 \cite{ref-tau-bench,ref-agentdojo} }\hskip0pt%DIFAUXCMD
 but assess execution evidence~\mbox{%DIFAUXCMD
 \cite{ref-wang-survey-2026}}\hskip0pt%DIFAUXCMD
@@ -1139,7 +1157,7 @@ Holding each baseline booking's pre-dispute ledger reference fixed, we evaluate 
 \DIFaddFL{Normal }& \DIFaddFL{V }& \DIFaddFL{V }& \DIFaddFL{V}\\
 \DIFaddFL{Same-key full rewrite }& \DIFaddFL{V }& \DIFaddFL{V }& \DIFaddFL{F}\\
 \DIFaddFL{Same-key single-event edit }& \DIFaddFL{V }& \DIFaddFL{V }& \DIFaddFL{F}\\
-\DIFaddFL{Declared scope omission }& \DIFaddFL{V }& \DIFaddFL{I }& \DIFaddFL{I}\\
+\DIFaddFL{Declared proof withheld (OTel retained) }& \DIFaddFL{V }& \DIFaddFL{I }& \DIFaddFL{I}\\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -1255,7 +1273,7 @@ We presented a trust-minimized, blockchain-anchored audit architecture for deleg
 }\DIFaddend 
 
 \DIFdelbegin \DIFdel{Future work includes deploying the registry on a public testnet across separately administered agent and service endpoints to measure real confirmation latency and live withholding recovery, extending the verifier to support transition-only boundary profiles (anchoring at scope open, child declarations, approval gates, and closure) alongside the strict per-event baseline, and pursuing software-only trust minimization that avoids dedicated hardware trust and remains accessible to individual users.
-Specifically, combining }\DIFdelend \DIFaddbegin \DIFadd{Future work includes user-controlled, non-custodial key lifecycle management, cross-domain admission plugins and batched or layer-2 anchoring. We will evaluate }\DIFaddend hardware-independent TLS provenance proofs (zkTLS) for capture-time input authenticity \DIFdelbegin \DIFdel{with zkVM-based verification for privacy-preserving selective disclosureand deterministic boundary checks---while accounting for practical proving overhead---offers a coherent path to reducing both residual trust assumptions and disclosure exposure, complemented by }\DIFdelend \DIFaddbegin \DIFadd{and zkVM proofs for private selective disclosure. We also plan mechanized }\DIFaddend formal verification of the three-axis verdict rules.
+Specifically, combining }\DIFdelend \DIFaddbegin \DIFadd{Future work includes user-controlled, non-custodial key lifecycle management, cross-domain admission plugins and batched or layer-2 anchoring. We will evaluate }\DIFaddend hardware-independent TLS provenance proofs (zkTLS) for capture-time input authenticity \DIFdelbegin \DIFdel{with zkVM-based verification for privacy-preserving selective disclosureand deterministic boundary checks---while accounting for practical proving overhead---offers a coherent path to reducing both residual trust assumptions and disclosure exposure, complemented by formal verification }\DIFdelend \DIFaddbegin \DIFadd{and zkVM proofs for private selective disclosure. We also plan mechanized formal verification (e.g., in Lean) }\DIFaddend of the three-axis verdict rules.
 
 
 % Per Tech Science Press / CMC guidelines, specific funding grant numbers appear only in the Funding Statement.

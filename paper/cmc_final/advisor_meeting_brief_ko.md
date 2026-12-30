@@ -1,12 +1,14 @@
 # CMC 1차 수정 교수님 보고·논의 브리핑 (Submission ID 98212)
 
-> **문서 용도:** Tracked Version 1차 초안(`cmc-final-tracked.pdf`, 29쪽)을 교수님께 공유드리기 전, **0→1→2→3→4→5 순서로 전체 맥락을 내 머릿속에 정리하고 교수님과 논의할 안건을 한눈에 짚기 위한 미팅 브리핑**입니다. (제출 마감: **2027-01-04**, *before 04 Jan 2027*)
+> **문서 용도:** Tracked Version 최종 초안(`cmc-final-tracked.pdf`, 30쪽)과 순수 CMC 공개 저장소 후보(`/Users/nooyom/agent/verifiable-mas-public/`)를 교수님께 공유드리기 전, **0→1→2→3→4→5 순서로 전체 맥락을 정리한 미팅 브리핑**입니다. (제출 마감: **2027-01-04**, *before 04 Jan 2027*)
 >
-> **함께 보는 파일:**
-> - 변경 표시본 초안 (Tracked, 29쪽): `/Users/nooyom/agent/paper/cmc_final/cmc-final-tracked.pdf`
-> - 수정본 초안 (Clean, 27쪽, 경고 0건): `/Users/nooyom/agent/paper/cmc_final/cmc-final.pdf`
+> **함께 보는 파일 (Step 2 최종 반영 완료):**
+> - 변경 표시본 (Tracked, **30쪽**, Abstract·Data Availability·Option C 포함): `/Users/nooyom/agent/paper/cmc_final/cmc-final-tracked.pdf`
+> - 수정본 (Clean, **28쪽**, 경고·Overfull 0건, 원문 529/563줄 94.0% 보존): `/Users/nooyom/agent/paper/cmc_final/cmc-final.pdf`
+> - 순수 CMC 공개 저장소 후보 (로컬 단일 커밋 `f50de675`, `36/36` 오프라인 재검증·`237` pytest·`7` Foundry 통과): `/Users/nooyom/agent/verifiable-mas-public/`
+> - 리뷰어용 영문 실험 로그·Sepolia 직접 검증 가이드: `/Users/nooyom/agent/verifiable-mas-public/reproducibility/EXPERIMENT_LOGS.md`
+> - 한국어 전체 실험 설명서: `/Users/nooyom/agent/paper/cmc_final/experiment_guide_ko.md`
 > - 19건 심사 의견 1:1 상세 매핑표: `/Users/nooyom/agent/paper/cmc_final/revision_changelog_ko.md`
-> - 실험 계획·커맨드·로그 경로 전체 문서: `/Users/nooyom/agent/paper/cmc_final/experiment_guide_ko.md`
 
 ---
 
@@ -69,10 +71,14 @@
 
 ---
 
-## 4. 지금 보내드리는 Tracked Version (초안) 안내
+## 4. 지금 보내드리는 Tracked Version (Step 2 완료본) 안내
 
-- **현재 상태:** 1차 초안 완료 — **Clean 27쪽 (경고·Overfull 0건)** / **Tracked 29쪽 (`latexdiff --flatten` FM 방식, Abstract·Data Availability 변경 표시 포함, 중복 앵커 0건)**.
-- **원본 보존율:** 초판 22쪽 대비 본문 **530/563줄(94.1%) 유지** (`cmc-final.tex` 98.3%, `front.tex` 87.3%, `architecture.tex` 98.5%, `evaluation.tex` 83.7%).
+- **현재 상태:** Step 2 완료 — **Clean 28쪽 (오류·경고·Overfull 0건)** / **Tracked 30쪽 (`latexdiff --flatten` FM 방식, Abstract·Data Availability 변경 표시 포함, 중복 앵커 0건)**.
+- **원본 보존율:** 초판 22쪽 대비 본문 **529/563줄(94.0%) 유지** (`cmc-final.tex` 98.3%, `front.tex` 87.3%, `architecture.tex` 98.1%, `evaluation.tex` 83.7%).
+- **Step 2에서 반영된 확정 사항:**
+  - **안 C 반영 (11쪽 §3.4 도입부):** `Cryptographic Primitives.` 2문단 신설 (확률적 LLM 내부 대신 결정론적 경계 관측 + 표준 암호 프리미티브 조합, 기존 `[21–25]`만 인용해 참고문헌 `1..51` 순서 불변).
+  - **포렌식 감사 정밀 보정 5건:** 수신 RAW salt 현 SDK 일치(10쪽), 3고정 정책·`t_n` 비움·`scope_close` 발견 경로(13쪽), Eq. (8) 추가 opening 오류 `FALSIFIED`(16쪽), Table 9 마지막 행명 `Declared proof withheld (OTel retained)`(21쪽), §4.1 초판/공개 저장소 경계(18쪽) + §6 `(e.g., in Lean)`(25쪽).
+  - **순수 CMC 공개 저장소 완료 (`/Users/nooyom/agent/verifiable-mas-public/`):** 구 J-KICS·내부 파일 51개 제거, `cli/main.py` 원서명 스냅샷 저장·`POLICY_GAS` 현실화·단위/Foundry 테스트 보강, `reproducibility/EXPERIMENT_LOGS.md`(Sepolia 직접 검증 커맨드 + 정제 로그 큐레이션) 추가, `138` 파일 SHA-256·`36/36` 오프라인 재현·`237` pytest·`7` Foundry·Anvil E2E 전수 통과.
 - **참고문헌:** 기존 44편 + 신규 peer-reviewed/RFC 7편 = **51편**, 첫 인용 순 `1..51` 완전 순차 정렬.
 - **Tracked PDF 핵심 변경 위치 내비게이션 (교수님 검토 가이드):**
   - **1쪽:** Abstract (과장 완화, 통제된 사례·라이브 모델 분리 계측·Sepolia 동일 키 검증 반영)

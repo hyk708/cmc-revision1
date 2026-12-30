@@ -199,13 +199,17 @@
 
 ---
 
-## 6. 한 줄 오프라인 재현 명령어 (누구나 CPU만으로 검증 가능)
+## 6. 한 줄 오프라인 재현 명령어 (순수 CMC Public Repo 기준)
 
+- **순수 CMC 공개 저장소 후보 (GitHub 업로드용, `f50de675`, 원격 없음):** `/Users/nooyom/agent/verifiable-mas-public/`
+  - 리뷰어용 영문 실험 로그 & Sepolia 직접 검증 가이드: `/Users/nooyom/agent/verifiable-mas-public/reproducibility/EXPERIMENT_LOGS.md`
+  - 실행 명령어 (CPU만 사용, 약 20초):
 ```bash
-cd /Users/nooyom/agent/verifiable-mas
+cd /Users/nooyom/agent/verifiable-mas-public
 uv sync --locked --all-extras
 ./scripts/reproduce_paper.sh --offline
 # 기대 출력:
-# SHA-256 verified for 182 files
-# Offline verification matched 48/48 evidence pairs
+# SHA-256 verified for 138 files
+# Offline verification matched 36/36 evidence pairs
 ```
+- **로컬 전체 아카이브 원본 (무수정 보존, 48쌍·182파일):** `/Users/nooyom/agent/verifiable-mas/` (`commit 19849ed`)
