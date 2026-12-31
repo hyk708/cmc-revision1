@@ -1,20 +1,106 @@
 import subprocess
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 from statistics import mean, median, stdev
 
+import httpx
+import pytest
 from pytest import CaptureFixture
 
 from verifiable_mas.anchor import CheckpointPolicy
 from verifiable_mas.core import Verdict
 from verifiable_mas.verify import EvidenceBundle, VerifierTrust, verify_all
 
+from .. import bench
+from ..attacks import Scenario
 from ..bench import Range, Results
 from ..plugin import build_plugin
+from ..runner import Run, run_case
+from ..timings import Stage, StageTimings
 
 
 def test_single_measurement() -> None:
     assert Range.from_values([7]) == Range(n=1, mean=7, std=0, iqr=0, min=7, median=7, max=7)
+
+
+def test_retry_discards_failed_timings_and_cools_down_between_runs(
+    monkeypatch: pytest.MonkeyPatch, capsys: CaptureFixture[str]
+) -> None:
+    sleeps: list[float] = []
+    attempts: list[StageTimings] = []
+
+    async def flaky(
+        scenario: Scenario, *, policy: CheckpointPolicy, timings: StageTimings, **_kwargs: object
+    ) -> Run:
+        attempts.append(timings)
+        if len(attempts) == 1:
+            timings.nanoseconds[Stage.LLM] = 10**12
+            raise httpx.ReadTimeout("sensitive details")
+        return await run_case(scenario, policy=policy)
+
+    def no_costs(*_args: object) -> list[bench.PublicationCost]:
+        return []
+
+    argv = ["bench", "--policies=scope_close", "--repetitions=2"]
+    argv.extend(["--max-transient-retries=1", "--cooldown-seconds=0.5"])
+    monkeypatch.setattr(sys, "argv", argv)
+    monkeypatch.setattr(bench, "sleep", sleeps.append)
+    monkeypatch.setattr(bench, "anvil_registry", nullcontext)
+    monkeypatch.setattr(bench, "run_case", flaky)
+    monkeypatch.setattr(bench, "publication_costs", no_costs)
+    bench.main()
+    output = capsys.readouterr()
+    assert output.err == "retry repetition=1 policy=scope_close attempt=1 status=transport\n"
+    runs = Results.model_validate_json(output.out).policies[CheckpointPolicy.SCOPE_CLOSE].runs
+    assert [r.repetition for r in runs] == [1, 2]
+    assert [r.llm_ms for r in runs] == [t.milliseconds(Stage.LLM) for t in attempts[1:]]
+    assert len(set(attempts)) == 3
+    assert sleeps == [2.0, 0.5]
+
+
+@pytest.mark.parametrize(
+    "status,limit,expected",
+    [
+        (503, 2, [2.0, 4.0]),
+        (500, 1, [2.0]),
+        (502, 1, [2.0]),
+        (504, 1, [2.0]),
+        (429, 6, [2.0, 4.0, 8.0, 16.0, 30.0, 30.0]),
+        (429, 0, []),
+        (401, 2, []),
+    ],
+)
+def test_retry_exhaustion_and_fail_fast(
+    status: int,
+    limit: int,
+    expected: list[float],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: CaptureFixture[str],
+) -> None:
+    sleeps: list[float] = []
+    calls = 0
+
+    def unavailable() -> None:
+        nonlocal calls
+        calls += 1
+        request = httpx.Request("POST", "https://example.invalid/private")
+        _ = httpx.Response(status, request=request).raise_for_status()
+
+    argv = ["bench", "--policies", "per_event"]
+    if limit:
+        argv.extend(["--max-transient-retries", str(limit)])
+    monkeypatch.setattr(sys, "argv", argv)
+    monkeypatch.setattr(bench, "anvil_registry", unavailable)
+    monkeypatch.setattr(bench, "sleep", sleeps.append)
+    with pytest.raises(httpx.HTTPStatusError) as exc:
+        bench.main()
+    assert exc.value.response.status_code == status
+    assert calls == 1 + len(expected)
+    assert sleeps == expected
+    assert capsys.readouterr().err.splitlines() == [
+        f"retry repetition=1 policy=per_event attempt={i} status={status}" for i in range(1, calls)
+    ]
 
 
 def test_policy_costs(tmp_path: Path, capsys: CaptureFixture[str]) -> None:

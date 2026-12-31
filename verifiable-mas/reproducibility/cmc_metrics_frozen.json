@@ -1,0 +1,3275 @@
+{
+  "cloud_and_firecrawl_cross_validation": {
+    "cloud": {
+      "attempts": [
+        {
+          "checkpoint_count": 53,
+          "execution_id": "8ca454a2511343509258640995f4269e",
+          "finished_utc": "2026-12-10T07:30:53Z",
+          "model": "gemini-3.1-flash-lite-preview",
+          "runner_exit_code": 0,
+          "scenario": "normal",
+          "started_utc": "2026-12-10T07:30:18Z",
+          "verdicts": {
+            "v_bind": "VERIFIED",
+            "v_claim": "VERIFIED",
+            "v_hist": "VERIFIED"
+          },
+          "verifier_exit_code": 0
+        },
+        {
+          "checkpoint_count": 53,
+          "execution_id": "1573612cab5a4ff58d7a7e64a2cb07d6",
+          "finished_utc": "2026-12-10T07:31:03Z",
+          "model": "gemini-3.1-flash-lite-preview",
+          "runner_exit_code": 0,
+          "scenario": "ticket-substitution",
+          "started_utc": "2026-12-10T07:30:54Z",
+          "verdicts": {
+            "v_bind": "VERIFIED",
+            "v_claim": "FALSIFIED",
+            "v_hist": "VERIFIED"
+          },
+          "verifier_exit_code": 2
+        }
+      ],
+      "backend": "anvil",
+      "completed_evidence_pairs": 2,
+      "llm_provider": "openai-compat",
+      "model": "gemini-3.1-flash-lite-preview",
+      "otel_export": true,
+      "policy": "transition",
+      "provider": "Google Gemini OpenAI compatibility endpoint",
+      "requested_model": "gemini-3.1-flash-lite-preview",
+      "search_source": "catalog",
+      "source_commit": "2f8838f44fc5086468a2161e4b01cc8a0af29f58",
+      "status": "completed",
+      "transport": "tcp"
+    },
+    "firecrawl": {
+      "attempts": [
+        {
+          "firecrawl_http_status": 503,
+          "firecrawl_reported_upstream_status": null,
+          "outcome": "The registered header included Base64 padding. Firecrawl rejected the call before dispatch.",
+          "runner_exit_code": 1,
+          "source_commit": "2f8838f44fc5086468a2161e4b01cc8a0af29f58",
+          "started_utc": "2026-12-10T07:30:53Z"
+        },
+        {
+          "firecrawl_http_status": 200,
+          "firecrawl_reported_upstream_status": 200,
+          "outcome": "With an unpadded registered header, the page returned a loading state before fare labels appeared.",
+          "runner_exit_code": 1,
+          "source_commit": "7a65fe48206bec513b9c42a0ffc3111acf792bf5",
+          "started_utc": "2026-12-10T07:33:03Z"
+        },
+        {
+          "firecrawl_http_status": 200,
+          "firecrawl_reported_upstream_status": 200,
+          "outcome": "With a ten-second render wait, ten outbound fare rows appeared. Each of the five unique labels appeared twice. Duplicate candidate IDs interrupted the run before model selection.",
+          "runner_exit_code": 1,
+          "source_commit": "4293f51fc384dfbb5994cf17942c59dedfd70d6d",
+          "started_utc": "2026-12-10T07:34:59Z"
+        },
+        {
+          "firecrawl_http_status": 200,
+          "firecrawl_reported_upstream_status": 200,
+          "outcome": "Identical labels were deduplicated before constructing the source candidate set.",
+          "runner_exit_code": 0,
+          "source_commit": "0b0a807526f455171da75ff215785737ecd0cee4",
+          "started_utc": "2026-12-10T07:36:29Z"
+        }
+      ],
+      "backend": "anvil",
+      "candidate_count": 5,
+      "captured_fare_label_count": 10,
+      "checkpoint_count": 53,
+      "displayed_dates": {
+        "Departure": "Fri, Feb 19",
+        "Return": "Tue, Feb 23"
+      },
+      "displayed_route": {
+        "destination": "TAK",
+        "origin": "ICN"
+      },
+      "distinct_captured_fare_label_count": 5,
+      "execution_id": "e3550824e8bf4e2497ab4ab5e5ef82e4",
+      "finished_utc": "2026-12-10T07:36:53Z",
+      "firecrawl_http_status": 200,
+      "firecrawl_reported_upstream_status": 200,
+      "firecrawl_response_sha256": "703f937b7effe93717b6dd08548e86b93d96109d4fca62a8651c734b95f610fe",
+      "listing_url": "https://www.google.com/travel/flights?q=Flights+from+ICN+to+TAK+on+2027-02-19+round+trip+returning+2027-02-23+1+adults+economy&hl=en&curr=KRW",
+      "llm_model": "Qwen/Qwen3.5-9B",
+      "llm_provider": "openai-compat",
+      "model_response_matches_selected_candidate": true,
+      "model_selection_http_status": 200,
+      "otel_export": true,
+      "outbound_date": "2027-02-19",
+      "policy": "transition",
+      "provenance": "A temporary observer read the original Firecrawl HTTP response before adapter parsing. The candidate count is in the signed source observation. The selected label hashes to the candidate ID. The digest of execution_id and the canonical selected flight reproduces the ticket ID in the signed seller observation and opened booking response.",
+      "registration_header_present": true,
+      "reported_page_title": "Seoul to Takamatsu | Google Flights",
+      "return_date": "2027-02-23",
+      "round_trip": true,
+      "runner_exit_code": 0,
+      "scenario": "normal",
+      "search_source": "firecrawl",
+      "selected_fare_label": "From 393600 South Korean won round trip total. Nonstop flight with Air Seoul. Leaves Incheon International Airport at 8:45 AM on Friday, February 19 and arrives at Takamatsu Airport at 10:30 AM on Friday, February 19. Total duration 1 hr 45 min.   Select flight",
+      "selected_flight": {
+        "candidate_id": "2539b9ed9574cd1c1ea5bb53b8b1465654bbd6798e40829206f45d6660bc63b2",
+        "destination": "TAK",
+        "origin": "ICN",
+        "round_trip_krw": 393600
+      },
+      "seller_ticket_id": "TKT-47694c9513cbaa6ca9c5",
+      "source_commit": "0b0a807526f455171da75ff215785737ecd0cee4",
+      "started_utc": "2026-12-10T07:36:29Z",
+      "status": "completed",
+      "transport": "tcp",
+      "verdicts": {
+        "v_bind": "VERIFIED",
+        "v_claim": "VERIFIED",
+        "v_hist": "VERIFIED"
+      },
+      "verifier_cli_exit_code": 0
+    }
+  },
+  "legacy_8bundles": {
+    "first_counter_write_delta_gas": 17100.0,
+    "method": {
+      "archived_terminal_subset": "Terminal receipts within per_event already have a nonzero counter. This warm-state subset omits the first-write cost.",
+      "full_package": "One publishPackage of the canonical v2 public proof on a fresh local deployment of the archived registry.",
+      "gas": "Successful publications only, excluding deployments. Each fresh counter starts at zero. The first SSTORE changes zero to nonzero. Later increments update a nonzero slot. Cold/warm access resets per transaction.",
+      "per_event": "Archived Anvil transactions matched by hash and checked against signed checkpoint calldata.",
+      "scope_close": "Original terminal calldata replayed on a fresh local deployment of the archived registry.",
+      "scope_close_as_per_event": "Terminal-only snapshot with the per-event verifier. Missing intermediate registrations leave history evidence insufficient.",
+      "statistics": "Sample standard deviation and inclusive Q3 minus Q1 over run totals.",
+      "verification": "History only. SHA-256 checked against archived proof_pin, then SDK pins computed for the original and terminal-only registration sets. Registry trust is archive supplied."
+    },
+    "n": 8,
+    "policies": {
+      "archived_terminal_subset": {
+        "calldata_bytes": {
+          "iqr": 0.0,
+          "max": 4524,
+          "mean": 4524,
+          "median": 4524.0,
+          "min": 4524,
+          "n": 8,
+          "std": 0.0
+        },
+        "gas_used": {
+          "iqr": 12.0,
+          "max": 527817,
+          "mean": 527806.5,
+          "median": 527805.0,
+          "min": 527781,
+          "n": 8,
+          "std": 11.892374507581378
+        },
+        "n": 8,
+        "transaction_count": 3
+      },
+      "full_package": {
+        "calldata_bytes": {
+          "iqr": 0.0,
+          "max": 131268,
+          "mean": 131268,
+          "median": 131268.0,
+          "min": 131268,
+          "n": 8,
+          "std": 0.0
+        },
+        "gas_used": {
+          "iqr": 7.5,
+          "max": 5269890,
+          "mean": 5269882.5,
+          "median": 5269890.0,
+          "min": 5269860,
+          "n": 8,
+          "std": 13.887301496588272
+        },
+        "n": 8,
+        "transaction_count": 1
+      },
+      "per_event": {
+        "calldata_bytes": {
+          "iqr": 0.0,
+          "max": 56432,
+          "mean": 56432,
+          "median": 56432.0,
+          "min": 56432,
+          "n": 8,
+          "std": 0.0
+        },
+        "gas_used": {
+          "iqr": 63.0,
+          "max": 6405014,
+          "mean": 6404915,
+          "median": 6404960.0,
+          "min": 6404510,
+          "n": 8,
+          "std": 166.4932431061393
+        },
+        "n": 8,
+        "transaction_count": 36
+      },
+      "scope_close": {
+        "calldata_bytes": {
+          "iqr": 0.0,
+          "max": 4524,
+          "mean": 4524,
+          "median": 4524.0,
+          "min": 4524,
+          "n": 8,
+          "std": 0.0
+        },
+        "gas_used": {
+          "iqr": 12.0,
+          "max": 544917,
+          "mean": 544906.5,
+          "median": 544905.0,
+          "min": 544881,
+          "n": 8,
+          "std": 11.892374507581378
+        },
+        "n": 8,
+        "transaction_count": 3
+      }
+    },
+    "scope_close_gas_reduction_pct": 91.49245272413879,
+    "trials": [
+      "N-01",
+      "N-02",
+      "N-03",
+      "N-04",
+      "F_A-01",
+      "F_A-02",
+      "F_A-03",
+      "F_A-04"
+    ],
+    "verification_matrix": {
+      "per_event": {
+        "count": 8,
+        "n": 8,
+        "published": "per_event",
+        "reason": "public_execution_integrity_verified",
+        "required": "per_event",
+        "status": "VERIFIED"
+      },
+      "scope_close": {
+        "count": 8,
+        "n": 8,
+        "published": "scope_close",
+        "reason": "public_execution_integrity_verified",
+        "required": "scope_close",
+        "status": "VERIFIED"
+      },
+      "scope_close_as_per_event": {
+        "count": 8,
+        "n": 8,
+        "published": "scope_close",
+        "reason": "missing_checkpoint",
+        "required": "per_event",
+        "status": "INSUFFICIENT"
+      }
+    }
+  },
+  "legacy_replay_latency": {
+    "raw_logs_found": false,
+    "source": "original_manuscript_v1_only"
+  },
+  "metadata": {
+    "axis_order": [
+      "v_claim",
+      "v_hist",
+      "v_bind"
+    ],
+    "generator": "scripts/freeze_cmc_metrics.py",
+    "mac_environment": {
+      "implementation_commit": "6d436dacfe8b546397d7d31f3185cde863d2ff01",
+      "measurement_date": "2026-12-10",
+      "platform": {
+        "architecture": "arm64",
+        "cpu": "Apple M4 Pro",
+        "os": "macOS",
+        "version": "26.5.2"
+      },
+      "software": {
+        "anvil": "anvil Version: 1.7.1",
+        "forge": "forge Version: 1.7.1",
+        "python": "3.12.13",
+        "uv": "uv 0.10.8 (c021be36a 2026-03-03)",
+        "uv_lock_sha256": "947a8fc6b4c9a73f8c5cd7e122c30ba49e6f0c58b416ef0392b8d5141498a782"
+      },
+      "workload": {
+        "backend": "anvil",
+        "llm_provider": "mock",
+        "policy_repetitions": 5,
+        "representative_repetition": 1,
+        "scenario_count": 7,
+        "search_source": "catalog",
+        "transport": "asgi"
+      }
+    },
+    "offline_replay_pair_count": 30,
+    "qwen_environment": {
+      "execution": {
+        "actor_transport": "TCP loopback",
+        "chain": "ephemeral local Anvil",
+        "model_connection": "loopback",
+        "model_ssh_tunnel": false,
+        "policy_order_per_repetition": [
+          "per_event",
+          "transition",
+          "scope_close"
+        ],
+        "repetitions": 5,
+        "topology": "single Linux server"
+      },
+      "experiment_commit": "034cf50c23e0e1dd3d9cfbf083c03d2017f585c0",
+      "gpu": {
+        "count_visible_to_server": 1,
+        "driver": "595.91.07",
+        "name": "NVIDIA GeForce RTX 5090",
+        "probe": "nvidia-smi inside the serving container; host-side NVML reported a driver/library version mismatch",
+        "vram_mib": 32607
+      },
+      "host": {
+        "arch": "x86_64",
+        "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+        "kernel": "7.0.0-44-generic",
+        "load_avg_1m_5m_15m_before_suite": [
+          3.03,
+          3.36,
+          3.48
+        ],
+        "logical_cpus": 32,
+        "os": "Ubuntu 26.04 LTS",
+        "ram_kib": 62089532
+      },
+      "model": {
+        "attention_backend": "flashinfer",
+        "context_length": 16384,
+        "dtype": "bfloat16",
+        "id": "Qwen/Qwen3.5-9B",
+        "max_running_requests": 1,
+        "memory_fraction": 0.8,
+        "reasoning_parser": "qwen3",
+        "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+      },
+      "recorded_utc": "2026-12-10T07:10:57.192352+00:00",
+      "software": {
+        "anvil": "anvil Version: 1.7.1",
+        "docker": "29.8.1",
+        "forge": "forge Version: 1.7.1",
+        "foundry_commit": "4072e48705af9d93e3c0f6e29e93b5e9a40caed8",
+        "python": "3.12.13",
+        "serving_engine": "SGLang",
+        "serving_image_id": "sha256:d9c3298780032507785e51e1dc8d3263843e1002e32da4457cb24db85dab59ae",
+        "sglang_version": "0.5.20",
+        "solc": "0.8.30",
+        "torch": "2.13.0+cu130",
+        "torch_cuda": "13.0",
+        "uv": "uv 0.12.15 (x86_64-unknown-linux-gnu)"
+      }
+    },
+    "schema_version": 1,
+    "source_commit": "5e1efe0332c8230a55cd2ba5c56b2ceb43827190",
+    "statistics": "Sample standard deviation and inclusive quartiles over repetitions.",
+    "timing": "Record and verify are added per run. Runtime residual is elapsed time less record, verify, LLM and anchor durations. It includes uninstrumented work."
+  },
+  "modern_policy_benchmarks": {
+    "cloud_gemini_tcp_anvil_n5": {
+      "backend": "anvil",
+      "collection_note": "The collector reported three transient retries. The archived successful runs do not include retry logs or the duration of failed attempts.",
+      "llm_provider": "openai-compat",
+      "model_id": "gemini-3.1-flash-lite-preview",
+      "policies": {
+        "per_event": {
+          "checkpoint_count": {
+            "iqr": 0.0,
+            "max": 79,
+            "mean": 79,
+            "median": 79,
+            "min": 79,
+            "n": 5,
+            "std": 0.0
+          },
+          "llm_ms": {
+            "iqr": 1089.106104,
+            "max": 3849.449729,
+            "mean": 1630.6562503999999,
+            "median": 949.177714,
+            "min": 656.376205,
+            "n": 5,
+            "std": 1331.18925246457
+          },
+          "offchain_record_ms": {
+            "iqr": 0.9788110000000003,
+            "max": 51.044587,
+            "mean": 49.5123766,
+            "median": 49.806888,
+            "min": 47.418297,
+            "n": 5,
+            "std": 1.3541003128650762
+          },
+          "offline_verify_ms": {
+            "iqr": 2.6314339999999987,
+            "max": 31.698981,
+            "mean": 29.793181,
+            "median": 29.296433,
+            "min": 28.157861,
+            "n": 5,
+            "std": 1.584370913800963
+          },
+          "onchain_anchor_ms": {
+            "iqr": 905.4997949999997,
+            "max": 6088.896782,
+            "mean": 5571.5888266,
+            "median": 5781.794361,
+            "min": 4895.863541,
+            "n": 5,
+            "std": 543.0710122606829
+          },
+          "record_and_verify_ms": {
+            "iqr": 2.1295720000000102,
+            "max": 82.26661899999999,
+            "mean": 79.3055576,
+            "median": 79.103321,
+            "min": 75.576158,
+            "n": 5,
+            "std": 2.522684671447222
+          },
+          "runtime_residual_ms": {
+            "iqr": 108.34513900000161,
+            "max": 1288.2845690000004,
+            "mean": 1162.578761,
+            "median": 1197.4284480000001,
+            "min": 1022.0733969999997,
+            "n": 5,
+            "std": 103.47529489052803
+          },
+          "total_calldata_bytes": {
+            "iqr": 0.0,
+            "max": 119964,
+            "mean": 119964,
+            "median": 119964,
+            "min": 119964,
+            "n": 5,
+            "std": 0.0
+          },
+          "total_gas_used": {
+            "iqr": 36.0,
+            "max": 13938241,
+            "mean": 13938202.6,
+            "median": 13938205,
+            "min": 13938169,
+            "n": 5,
+            "std": 28.649607327151973
+          },
+          "total_ms": {
+            "iqr": 229.13124900000003,
+            "max": 10229.976452,
+            "mean": 8444.1293956,
+            "median": 7994.65925,
+            "min": 7904.929359,
+            "n": 5,
+            "std": 1003.2454646198838
+          },
+          "verdicts": {
+            "v_bind": {
+              "reason": "private_response_bytes_verified",
+              "status": "VERIFIED"
+            },
+            "v_claim": {
+              "reason": "ticket_match",
+              "status": "VERIFIED"
+            },
+            "v_hist": {
+              "reason": "public_execution_integrity_verified",
+              "status": "VERIFIED"
+            }
+          }
+        },
+        "scope_close": {
+          "checkpoint_count": {
+            "iqr": 0.0,
+            "max": 7,
+            "mean": 7,
+            "median": 7,
+            "min": 7,
+            "n": 5,
+            "std": 0.0
+          },
+          "llm_ms": {
+            "iqr": 22186.766907,
+            "max": 27745.488976,
+            "mean": 11094.996722400001,
+            "median": 2805.986835,
+            "min": 909.087242,
+            "n": 5,
+            "std": 13205.01712592415
+          },
+          "offchain_record_ms": {
+            "iqr": 0.20157100000000128,
+            "max": 32.766198,
+            "mean": 31.2275528,
+            "median": 30.99296,
+            "min": 30.247287,
+            "n": 5,
+            "std": 0.9295318965929584
+          },
+          "offline_verify_ms": {
+            "iqr": 1.8610089999999992,
+            "max": 20.899383,
+            "mean": 19.8159596,
+            "median": 20.201422,
+            "min": 18.384736,
+            "n": 5,
+            "std": 1.1295104014984987
+          },
+          "onchain_anchor_ms": {
+            "iqr": 10.12530199999992,
+            "max": 550.541839,
+            "mean": 540.4828654,
+            "median": 540.910397,
+            "min": 528.090325,
+            "n": 5,
+            "std": 8.775222876194482
+          },
+          "record_and_verify_ms": {
+            "iqr": 1.5082830000000058,
+            "max": 53.493831,
+            "mean": 51.0435124,
+            "median": 51.14667,
+            "min": 49.34961,
+            "n": 5,
+            "std": 1.6117459815009012
+          },
+          "runtime_residual_ms": {
+            "iqr": 26.104292999999643,
+            "max": 1258.1827099999998,
+            "mean": 1229.1257677999995,
+            "median": 1247.516865,
+            "min": 1150.5265209999982,
+            "n": 5,
+            "std": 45.23907564682162
+          },
+          "total_calldata_bytes": {
+            "iqr": 0.0,
+            "max": 10076,
+            "mean": 10076,
+            "median": 10076,
+            "min": 10076,
+            "n": 5,
+            "std": 0.0
+          },
+          "total_gas_used": {
+            "iqr": 24.0,
+            "max": 1236983,
+            "mean": 1236956.6,
+            "median": 1236971,
+            "min": 1236887,
+            "n": 5,
+            "std": 40.15968127363563
+          },
+          "total_ms": {
+            "iqr": 22201.057151,
+            "max": 29496.007862,
+            "mean": 12915.648868,
+            "median": 4632.961892,
+            "min": 2732.995953,
+            "n": 5,
+            "std": 13185.386551990865
+          },
+          "verdicts": {
+            "v_bind": {
+              "reason": "private_response_bytes_verified",
+              "status": "VERIFIED"
+            },
+            "v_claim": {
+              "reason": "ticket_match",
+              "status": "VERIFIED"
+            },
+            "v_hist": {
+              "reason": "public_execution_integrity_verified",
+              "status": "VERIFIED"
+            }
+          }
+        },
+        "transition": {
+          "checkpoint_count": {
+            "iqr": 0.0,
+            "max": 53,
+            "mean": 53,
+            "median": 53,
+            "min": 53,
+            "n": 5,
+            "std": 0.0
+          },
+          "llm_ms": {
+            "iqr": 520.602518,
+            "max": 1619.447503,
+            "mean": 1192.3245842000001,
+            "median": 1273.492366,
+            "min": 792.235742,
+            "n": 5,
+            "std": 350.1644578530485
+          },
+          "offchain_record_ms": {
+            "iqr": 3.0528680000000037,
+            "max": 47.834164,
+            "mean": 44.3806558,
+            "median": 43.825396,
+            "min": 42.218673,
+            "n": 5,
+            "std": 2.3366775018197745
+          },
+          "offline_verify_ms": {
+            "iqr": 0.433798000000003,
+            "max": 27.970341,
+            "mean": 26.3255696,
+            "median": 25.997334,
+            "min": 25.625481,
+            "n": 5,
+            "std": 0.9469991476779699
+          },
+          "onchain_anchor_ms": {
+            "iqr": 717.360068,
+            "max": 3621.543602,
+            "mean": 3101.0607166,
+            "median": 3067.157288,
+            "min": 2385.901147,
+            "n": 5,
+            "std": 516.46206395531
+          },
+          "record_and_verify_ms": {
+            "iqr": 5.397728000000001,
+            "max": 74.068409,
+            "mean": 70.7062254,
+            "median": 69.82272999999999,
+            "min": 68.01912,
+            "n": 5,
+            "std": 2.9109633610825143
+          },
+          "runtime_residual_ms": {
+            "iqr": 110.80763400000114,
+            "max": 1498.4988460000002,
+            "mean": 1331.9114631999996,
+            "median": 1378.5895999999993,
+            "min": 1077.2007939999999,
+            "n": 5,
+            "std": 159.53506327497993
+          },
+          "total_calldata_bytes": {
+            "iqr": 0.0,
+            "max": 82772,
+            "mean": 82772,
+            "median": 82772,
+            "min": 82772,
+            "n": 5,
+            "std": 0.0
+          },
+          "total_gas_used": {
+            "iqr": 48.0,
+            "max": 9411912,
+            "mean": 9411748.8,
+            "median": 9411864,
+            "min": 9411216,
+            "n": 5,
+            "std": 298.86987134871924
+          },
+          "total_ms": {
+            "iqr": 996.7073599999994,
+            "max": 6391.367146,
+            "mean": 5696.0029894,
+            "median": 5481.405625,
+            "min": 5004.705394,
+            "n": 5,
+            "std": 617.7277099953467
+          },
+          "verdicts": {
+            "v_bind": {
+              "reason": "private_response_bytes_verified",
+              "status": "VERIFIED"
+            },
+            "v_claim": {
+              "reason": "ticket_match",
+              "status": "VERIFIED"
+            },
+            "v_hist": {
+              "reason": "public_execution_integrity_verified",
+              "status": "VERIFIED"
+            }
+          }
+        }
+      },
+      "repetitions": 5,
+      "scope_close_timings": [
+        {
+          "llm_ms": 913.826826,
+          "repetition": 1,
+          "total_ms": 2732.995953
+        },
+        {
+          "llm_ms": 909.087242,
+          "repetition": 2,
+          "total_ms": 2757.610741
+        },
+        {
+          "llm_ms": 23100.593733,
+          "repetition": 3,
+          "total_ms": 24958.667892
+        },
+        {
+          "llm_ms": 27745.488976,
+          "repetition": 4,
+          "total_ms": 29496.007862
+        },
+        {
+          "llm_ms": 2805.986835,
+          "repetition": 5,
+          "total_ms": 4632.961892
+        }
+      ],
+      "search_source": "catalog",
+      "source": "cloud-llm/bench.json",
+      "transport": "tcp"
+    },
+    "mock_anvil_asgi_mac_n5": {
+      "backend": "anvil",
+      "llm_provider": "mock",
+      "model_id": null,
+      "policies": {
+        "per_event": {
+          "checkpoint_count": {
+            "iqr": 0.0,
+            "max": 79,
+            "mean": 79,
+            "median": 79,
+            "min": 79,
+            "n": 5,
+            "std": 0.0
+          },
+          "llm_ms": {
+            "iqr": 0.00029199999999999886,
+            "max": 0.011333,
+            "mean": 0.0089586,
+            "median": 0.008417,
+            "min": 0.008167,
+            "n": 5,
+            "std": 0.0013362650560424002
+          },
+          "offchain_record_ms": {
+            "iqr": 2.8701270000000036,
+            "max": 45.186089,
+            "mean": 41.3704936,
+            "median": 41.538085,
+            "min": 37.630915,
+            "n": 5,
+            "std": 2.8600607605019173
+          },
+          "offline_verify_ms": {
+            "iqr": 0.39179100000000133,
+            "max": 57.014,
+            "mean": 33.4540834,
+            "median": 27.953375,
+            "min": 26.209417,
+            "n": 5,
+            "std": 13.194379121560527
+          },
+          "onchain_anchor_ms": {
+            "iqr": 387.47320300000024,
+            "max": 2168.908206,
+            "mean": 1950.3612162,
+            "median": 2003.853127,
+            "min": 1669.411541,
+            "n": 5,
+            "std": 226.19921183560064
+          },
+          "record_and_verify_ms": {
+            "iqr": 2.116250000000008,
+            "max": 102.200089,
+            "mean": 74.824577,
+            "median": 68.89317,
+            "min": 65.58429000000001,
+            "n": 5,
+            "std": 15.384155761886758
+          },
+          "runtime_residual_ms": {
+            "iqr": 30.626836000000267,
+            "max": 357.99341600000014,
+            "mean": 149.69188980000004,
+            "median": 92.59791300000016,
+            "min": 85.49987400000009,
+            "n": 5,
+            "std": 117.286738361683
+          },
+          "total_calldata_bytes": {
+            "iqr": 0.0,
+            "max": 119964,
+            "mean": 119964,
+            "median": 119964,
+            "min": 119964,
+            "n": 5,
+            "std": 0.0
+          },
+          "total_gas_used": {
+            "iqr": 48.0,
+            "max": 13938277,
+            "mean": 13938245.8,
+            "median": 13938241,
+            "min": 13938205,
+            "n": 5,
+            "std": 31.292171544972714
+          },
+          "total_ms": {
+            "iqr": 244.43841599999996,
+            "max": 2359.31025,
+            "mean": 2174.8866416,
+            "median": 2164.123875,
+            "min": 1912.172333,
+            "n": 5,
+            "std": 185.0588028210105
+          },
+          "verdicts": {
+            "v_bind": {
+              "reason": "private_response_bytes_verified",
+              "status": "VERIFIED"
+            },
+            "v_claim": {
+              "reason": "ticket_match",
+              "status": "VERIFIED"
+            },
+            "v_hist": {
+              "reason": "public_execution_integrity_verified",
+              "status": "VERIFIED"
+            }
+          }
+        },
+        "scope_close": {
+          "checkpoint_count": {
+            "iqr": 0.0,
+            "max": 7,
+            "mean": 7,
+            "median": 7,
+            "min": 7,
+            "n": 5,
+            "std": 0.0
+          },
+          "llm_ms": {
+            "iqr": 0.0007919999999999993,
+            "max": 0.0075,
+            "mean": 0.0065918,
+            "median": 0.006375,
+            "min": 0.005792,
+            "n": 5,
+            "std": 0.0006765753468757191
+          },
+          "offchain_record_ms": {
+            "iqr": 0.11746299999999721,
+            "max": 19.865245,
+            "mean": 19.0638736,
+            "median": 18.99283,
+            "min": 18.441082,
+            "n": 5,
+            "std": 0.5118089209385667
+          },
+          "offline_verify_ms": {
+            "iqr": 0.07766600000000068,
+            "max": 16.978125,
+            "mean": 16.384291599999997,
+            "median": 16.287208,
+            "min": 16.097125,
+            "n": 5,
+            "std": 0.34260274048057465
+          },
+          "onchain_anchor_ms": {
+            "iqr": 0.505872999999994,
+            "max": 68.101502,
+            "mean": 66.2161254,
+            "median": 65.928374,
+            "min": 64.936292,
+            "n": 5,
+            "std": 1.1676759914380355
+          },
+          "record_and_verify_ms": {
+            "iqr": 0.7635370000000066,
+            "max": 36.183578,
+            "mean": 35.4481652,
+            "median": 35.280038000000005,
+            "min": 34.681748999999996,
+            "n": 5,
+            "std": 0.605766746883403
+          },
+          "runtime_residual_ms": {
+            "iqr": 0.686538000000013,
+            "max": 34.831170000000014,
+            "mean": 33.56372580000001,
+            "median": 33.314705000000004,
+            "min": 32.96762400000001,
+            "n": 5,
+            "std": 0.7662585227168497
+          },
+          "total_calldata_bytes": {
+            "iqr": 0.0,
+            "max": 10076,
+            "mean": 10076,
+            "median": 10076,
+            "min": 10076,
+            "n": 5,
+            "std": 0.0
+          },
+          "total_gas_used": {
+            "iqr": 12.0,
+            "max": 1236983,
+            "mean": 1236961.4,
+            "median": 1236971,
+            "min": 1236899,
+            "n": 5,
+            "std": 35.3949148890063
+          },
+          "total_ms": {
+            "iqr": 0.36020899999999756,
+            "max": 137.006125,
+            "mean": 135.2346082,
+            "median": 135.004209,
+            "min": 134.415416,
+            "n": 5,
+            "std": 1.0232173312653068
+          },
+          "verdicts": {
+            "v_bind": {
+              "reason": "private_response_bytes_verified",
+              "status": "VERIFIED"
+            },
+            "v_claim": {
+              "reason": "ticket_match",
+              "status": "VERIFIED"
+            },
+            "v_hist": {
+              "reason": "public_execution_integrity_verified",
+              "status": "VERIFIED"
+            }
+          }
+        },
+        "transition": {
+          "checkpoint_count": {
+            "iqr": 0.0,
+            "max": 53,
+            "mean": 53,
+            "median": 53,
+            "min": 53,
+            "n": 5,
+            "std": 0.0
+          },
+          "llm_ms": {
+            "iqr": 0.0014999999999999996,
+            "max": 0.012791,
+            "mean": 0.0092832,
+            "median": 0.008208,
+            "min": 0.007833,
+            "n": 5,
+            "std": 0.0020719164317124375
+          },
+          "offchain_record_ms": {
+            "iqr": 0.9306230000000006,
+            "max": 25.964582,
+            "mean": 25.3400848,
+            "median": 25.435083,
+            "min": 24.536542,
+            "n": 5,
+            "std": 0.6085359498482401
+          },
+          "offline_verify_ms": {
+            "iqr": 0.7259999999999991,
+            "max": 23.861709,
+            "mean": 23.3395252,
+            "median": 23.149375,
+            "min": 22.977042,
+            "n": 5,
+            "std": 0.4195916702267814
+          },
+          "onchain_anchor_ms": {
+            "iqr": 6.180834000000004,
+            "max": 497.182416,
+            "mean": 489.1630324,
+            "median": 490.940377,
+            "min": 480.592457,
+            "n": 5,
+            "std": 6.339899637423976
+          },
+          "record_and_verify_ms": {
+            "iqr": 1.3882449999999977,
+            "max": 49.682332,
+            "mean": 48.67961,
+            "median": 48.996795,
+            "min": 47.513584,
+            "n": 5,
+            "std": 0.9275136302607631
+          },
+          "runtime_residual_ms": {
+            "iqr": 0.7323370000001503,
+            "max": 87.31158099999999,
+            "mean": 61.44452439999999,
+            "median": 55.06037300000001,
+            "min": 54.54316700000002,
+            "n": 5,
+            "std": 14.464668778362046
+          },
+          "total_calldata_bytes": {
+            "iqr": 0.0,
+            "max": 82772,
+            "mean": 82772,
+            "median": 82772,
+            "min": 82772,
+            "n": 5,
+            "std": 0.0
+          },
+          "total_gas_used": {
+            "iqr": 48.0,
+            "max": 9411900,
+            "mean": 9411732,
+            "median": 9411840,
+            "min": 9411240,
+            "n": 5,
+            "std": 276.7815022720991
+          },
+          "total_ms": {
+            "iqr": 13.140917000000059,
+            "max": 626.873292,
+            "mean": 599.29645,
+            "median": 595.305375,
+            "min": 582.65875,
+            "n": 5,
+            "std": 17.056550229730487
+          },
+          "verdicts": {
+            "v_bind": {
+              "reason": "private_response_bytes_verified",
+              "status": "VERIFIED"
+            },
+            "v_claim": {
+              "reason": "ticket_match",
+              "status": "VERIFIED"
+            },
+            "v_hist": {
+              "reason": "public_execution_integrity_verified",
+              "status": "VERIFIED"
+            }
+          }
+        }
+      },
+      "repetitions": 5,
+      "search_source": "catalog",
+      "source": "bench.json",
+      "transport": "asgi"
+    },
+    "mock_anvil_asgi_n10": {
+      "backend": "anvil",
+      "llm_provider": "mock",
+      "model_id": null,
+      "policies": {
+        "per_event": {
+          "checkpoint_count": {
+            "iqr": 0.0,
+            "max": 79,
+            "mean": 79,
+            "median": 79.0,
+            "min": 79,
+            "n": 10,
+            "std": 0.0
+          },
+          "llm_ms": {
+            "iqr": 0.010612249999999997,
+            "max": 0.063528,
+            "mean": 0.047424,
+            "median": 0.0505235,
+            "min": 0.018384,
+            "n": 10,
+            "std": 0.012879358947125004
+          },
+          "offchain_record_ms": {
+            "iqr": 3.934765000000006,
+            "max": 47.303895,
+            "mean": 43.0924046,
+            "median": 42.444320000000005,
+            "min": 39.12603,
+            "n": 10,
+            "std": 2.6122927633055806
+          },
+          "offline_verify_ms": {
+            "iqr": 2.821871749999996,
+            "max": 80.661713,
+            "mean": 34.7942059,
+            "median": 29.311631499999997,
+            "min": 28.174527,
+            "n": 10,
+            "std": 16.18653519599978
+          },
+          "onchain_anchor_ms": {
+            "iqr": 405.0018264999999,
+            "max": 5158.81711,
+            "mean": 4794.2500319,
+            "median": 4819.952841,
+            "min": 4300.447509,
+            "n": 10,
+            "std": 302.69395704395913
+          },
+          "record_and_verify_ms": {
+            "iqr": 6.088634749999997,
+            "max": 123.291362,
+            "mean": 77.8866105,
+            "median": 73.700854,
+            "min": 69.135898,
+            "n": 10,
+            "std": 16.293249651916046
+          },
+          "runtime_residual_ms": {
+            "iqr": 5.248178000000621,
+            "max": 742.4845270000003,
+            "mean": 148.5876102000001,
+            "median": 71.98644799999961,
+            "min": 68.37234200000103,
+            "n": 10,
+            "std": 211.0873648164244
+          },
+          "total_calldata_bytes": {
+            "iqr": 0.0,
+            "max": 119964,
+            "mean": 119964,
+            "median": 119964.0,
+            "min": 119964,
+            "n": 10,
+            "std": 0.0
+          },
+          "total_gas_used": {
+            "iqr": 33.0,
+            "max": 13938229,
+            "mean": 13938101.8,
+            "median": 13938193.0,
+            "min": 13937245,
+            "n": 10,
+            "std": 301.7919813381396
+          },
+          "total_ms": {
+            "iqr": 462.8319900000015,
+            "max": 5466.724293,
+            "mean": 5020.7716766,
+            "median": 5083.114337999999,
+            "min": 4438.001624,
+            "n": 10,
+            "std": 352.787040778818
+          },
+          "verdicts": {
+            "v_bind": {
+              "reason": "private_response_bytes_verified",
+              "status": "VERIFIED"
+            },
+            "v_claim": {
+              "reason": "ticket_match",
+              "status": "VERIFIED"
+            },
+            "v_hist": {
+              "reason": "public_execution_integrity_verified",
+              "status": "VERIFIED"
+            }
+          }
+        },
+        "scope_close": {
+          "checkpoint_count": {
+            "iqr": 0.0,
+            "max": 7,
+            "mean": 7,
+            "median": 7.0,
+            "min": 7,
+            "n": 10,
+            "std": 0.0
+          },
+          "llm_ms": {
+            "iqr": 0.019852500000000002,
+            "max": 0.041767,
+            "mean": 0.0297603,
+            "median": 0.0316135,
+            "min": 0.016631,
+            "n": 10,
+            "std": 0.010191874629112916
+          },
+          "offchain_record_ms": {
+            "iqr": 1.6319077499999999,
+            "max": 26.511148,
+            "mean": 23.4194718,
+            "median": 23.6953195,
+            "min": 21.037153,
+            "n": 10,
+            "std": 1.7092895185135835
+          },
+          "offline_verify_ms": {
+            "iqr": 2.138273250000001,
+            "max": 21.366286,
+            "mean": 18.9646299,
+            "median": 18.62941,
+            "min": 17.583145,
+            "n": 10,
+            "std": 1.3197853834574311
+          },
+          "onchain_anchor_ms": {
+            "iqr": 5.785814750000007,
+            "max": 70.421496,
+            "mean": 65.1381528,
+            "median": 64.6204315,
+            "min": 59.215147,
+            "n": 10,
+            "std": 4.049794724472144
+          },
+          "record_and_verify_ms": {
+            "iqr": 2.3099097500000028,
+            "max": 44.72033,
+            "mean": 42.3841017,
+            "median": 42.746427999999995,
+            "min": 39.577033,
+            "n": 10,
+            "std": 1.8509287973037896
+          },
+          "runtime_residual_ms": {
+            "iqr": 4.025148499999979,
+            "max": 120.89809100000002,
+            "mean": 48.315562000000014,
+            "median": 40.61274400000002,
+            "min": 35.24806500000001,
+            "n": 10,
+            "std": 25.717607225759597
+          },
+          "total_calldata_bytes": {
+            "iqr": 0.0,
+            "max": 10076,
+            "mean": 10076,
+            "median": 10076.0,
+            "min": 10076,
+            "n": 10,
+            "std": 0.0
+          },
+          "total_gas_used": {
+            "iqr": 9.0,
+            "max": 1236983,
+            "mean": 1236968.6,
+            "median": 1236983.0,
+            "min": 1236875,
+            "n": 10,
+            "std": 33.84671328208989
+          },
+          "total_ms": {
+            "iqr": 11.928412000000009,
+            "max": 236.080943,
+            "mean": 155.8675768,
+            "median": 145.27583800000002,
+            "min": 136.996901,
+            "n": 10,
+            "std": 29.18278407842073
+          },
+          "verdicts": {
+            "v_bind": {
+              "reason": "private_response_bytes_verified",
+              "status": "VERIFIED"
+            },
+            "v_claim": {
+              "reason": "ticket_match",
+              "status": "VERIFIED"
+            },
+            "v_hist": {
+              "reason": "public_execution_integrity_verified",
+              "status": "VERIFIED"
+            }
+          }
+        },
+        "transition": {
+          "checkpoint_count": {
+            "iqr": 0.0,
+            "max": 53,
+            "mean": 53,
+            "median": 53.0,
+            "min": 53,
+            "n": 10,
+            "std": 0.0
+          },
+          "llm_ms": {
+            "iqr": 0.016287999999999997,
+            "max": 0.057327,
+            "mean": 0.0409803,
+            "median": 0.0406605,
+            "min": 0.020077,
+            "n": 10,
+            "std": 0.01168002959518701
+          },
+          "offchain_record_ms": {
+            "iqr": 3.8208510000000047,
+            "max": 38.497328,
+            "mean": 35.7513839,
+            "median": 35.5476,
+            "min": 31.526617,
+            "n": 10,
+            "std": 2.4941088009841406
+          },
+          "offline_verify_ms": {
+            "iqr": 4.216752,
+            "max": 117.943906,
+            "mean": 42.969015999999996,
+            "median": 27.275637,
+            "min": 25.140722,
+            "n": 10,
+            "std": 34.219554163963856
+          },
+          "onchain_anchor_ms": {
+            "iqr": 731.9707907500001,
+            "max": 2862.170824,
+            "mean": 2286.5954677,
+            "median": 2231.196462,
+            "min": 1521.756728,
+            "n": 10,
+            "std": 458.4555127705517
+          },
+          "record_and_verify_ms": {
+            "iqr": 4.405554500000001,
+            "max": 153.042317,
+            "mean": 78.7203999,
+            "median": 64.189582,
+            "min": 57.497957,
+            "n": 10,
+            "std": 33.707137015079894
+          },
+          "runtime_residual_ms": {
+            "iqr": 2.8710785000003725,
+            "max": 67.06359700000007,
+            "mean": 62.599163400000045,
+            "median": 62.87981100000008,
+            "min": 57.77118800000029,
+            "n": 10,
+            "std": 2.7182144543760005
+          },
+          "total_calldata_bytes": {
+            "iqr": 0.0,
+            "max": 82772,
+            "mean": 82772,
+            "median": 82772.0,
+            "min": 82772,
+            "n": 10,
+            "std": 0.0
+          },
+          "total_gas_used": {
+            "iqr": 24.0,
+            "max": 9411924,
+            "mean": 9411883.2,
+            "median": 9411900.0,
+            "min": 9411804,
+            "n": 10,
+            "std": 36.3097782973127
+          },
+          "total_ms": {
+            "iqr": 727.4735839999998,
+            "max": 2983.469459,
+            "mean": 2427.9560113000002,
+            "median": 2403.5057925,
+            "min": 1714.600219,
+            "n": 10,
+            "std": 448.1375623891747
+          },
+          "verdicts": {
+            "v_bind": {
+              "reason": "private_response_bytes_verified",
+              "status": "VERIFIED"
+            },
+            "v_claim": {
+              "reason": "ticket_match",
+              "status": "VERIFIED"
+            },
+            "v_hist": {
+              "reason": "public_execution_integrity_verified",
+              "status": "VERIFIED"
+            }
+          }
+        }
+      },
+      "repetitions": 10,
+      "search_source": "catalog",
+      "source": "reports/bench_mock_n10.json",
+      "transport": "asgi"
+    },
+    "qwen35_5090_tcp_anvil_n5": {
+      "backend": "anvil",
+      "llm_provider": "openai-compat",
+      "model_id": "Qwen/Qwen3.5-9B",
+      "policies": {
+        "per_event": {
+          "checkpoint_count": {
+            "iqr": 0.0,
+            "max": 79,
+            "mean": 79,
+            "median": 79,
+            "min": 79,
+            "n": 5,
+            "std": 0.0
+          },
+          "llm_ms": {
+            "iqr": 71.26109799999995,
+            "max": 2547.910982,
+            "mean": 2487.1062076,
+            "median": 2503.793302,
+            "min": 2435.632062,
+            "n": 5,
+            "std": 48.741154015211016
+          },
+          "offchain_record_ms": {
+            "iqr": 3.507770999999998,
+            "max": 53.991075,
+            "mean": 51.5881914,
+            "median": 51.296982,
+            "min": 49.051813,
+            "n": 5,
+            "std": 2.15257307778117
+          },
+          "offline_verify_ms": {
+            "iqr": 0.3603820000000013,
+            "max": 29.034122,
+            "mean": 28.5132556,
+            "median": 28.651941,
+            "min": 27.905659,
+            "n": 5,
+            "std": 0.4260270940677367
+          },
+          "onchain_anchor_ms": {
+            "iqr": 96.35440800000015,
+            "max": 6262.850293,
+            "mean": 5968.3725546,
+            "median": 6045.055299,
+            "min": 5534.935967,
+            "n": 5,
+            "std": 267.88332336918273
+          },
+          "record_and_verify_ms": {
+            "iqr": 3.5429890000000057,
+            "max": 82.588551,
+            "mean": 80.10144700000001,
+            "median": 79.964451,
+            "min": 77.703754,
+            "n": 5,
+            "std": 2.1348831130915564
+          },
+          "runtime_residual_ms": {
+            "iqr": 102.8380790000001,
+            "max": 1219.8837869999988,
+            "mean": 1118.5681934,
+            "median": 1096.0259730000007,
+            "min": 994.1183919999997,
+            "n": 5,
+            "std": 90.26593705316222
+          },
+          "total_calldata_bytes": {
+            "iqr": 0.0,
+            "max": 119964,
+            "mean": 119964,
+            "median": 119964,
+            "min": 119964,
+            "n": 5,
+            "std": 0.0
+          },
+          "total_gas_used": {
+            "iqr": 24.0,
+            "max": 13938253,
+            "mean": 13938207.4,
+            "median": 13938205,
+            "min": 13938169,
+            "n": 5,
+            "std": 31.061229853307484
+          },
+          "total_ms": {
+            "iqr": 224.9131809999999,
+            "max": 9945.154107,
+            "mean": 9654.1484026,
+            "median": 9633.049412,
+            "min": 9355.636847,
+            "n": 5,
+            "std": 223.5736591178521
+          },
+          "verdicts": {
+            "v_bind": {
+              "reason": "private_response_bytes_verified",
+              "status": "VERIFIED"
+            },
+            "v_claim": {
+              "reason": "ticket_match",
+              "status": "VERIFIED"
+            },
+            "v_hist": {
+              "reason": "public_execution_integrity_verified",
+              "status": "VERIFIED"
+            }
+          }
+        },
+        "scope_close": {
+          "checkpoint_count": {
+            "iqr": 0.0,
+            "max": 7,
+            "mean": 7,
+            "median": 7,
+            "min": 7,
+            "n": 5,
+            "std": 0.0
+          },
+          "llm_ms": {
+            "iqr": 106.74956100000009,
+            "max": 2637.318486,
+            "mean": 2533.655256,
+            "median": 2519.898254,
+            "min": 2439.076203,
+            "n": 5,
+            "std": 79.98307580048481
+          },
+          "offchain_record_ms": {
+            "iqr": 1.8583529999999975,
+            "max": 32.755312,
+            "mean": 31.1754994,
+            "median": 30.62908,
+            "min": 29.8612,
+            "n": 5,
+            "std": 1.2537899552515972
+          },
+          "offline_verify_ms": {
+            "iqr": 0.39239200000000096,
+            "max": 20.515042,
+            "mean": 19.9756584,
+            "median": 20.399867,
+            "min": 18.410429,
+            "n": 5,
+            "std": 0.8914594886941302
+          },
+          "onchain_anchor_ms": {
+            "iqr": 10.867480999999998,
+            "max": 570.721754,
+            "mean": 549.9795790000001,
+            "median": 549.863069,
+            "min": 527.011431,
+            "n": 5,
+            "std": 15.965446327976197
+          },
+          "record_and_verify_ms": {
+            "iqr": 1.465961,
+            "max": 53.155179000000004,
+            "mean": 51.1511578,
+            "median": 51.144121999999996,
+            "min": 48.271629000000004,
+            "n": 5,
+            "std": 1.855518716947015
+          },
+          "runtime_residual_ms": {
+            "iqr": 41.8199960000004,
+            "max": 1270.1058239999995,
+            "mean": 1217.4076754,
+            "median": 1240.368025,
+            "min": 1121.670302,
+            "n": 5,
+            "std": 58.19354309655304
+          },
+          "total_calldata_bytes": {
+            "iqr": 0.0,
+            "max": 10076,
+            "mean": 10076,
+            "median": 10076,
+            "min": 10076,
+            "n": 5,
+            "std": 0.0
+          },
+          "total_gas_used": {
+            "iqr": 0.0,
+            "max": 1236983,
+            "mean": 1236966.2,
+            "median": 1236983,
+            "min": 1236899,
+            "n": 5,
+            "std": 37.56594202199647
+          },
+          "total_ms": {
+            "iqr": 193.8300389999995,
+            "max": 4482.536799,
+            "mean": 4352.1936682000005,
+            "median": 4298.267973,
+            "min": 4249.012566,
+            "n": 5,
+            "std": 111.45272667712614
+          },
+          "verdicts": {
+            "v_bind": {
+              "reason": "private_response_bytes_verified",
+              "status": "VERIFIED"
+            },
+            "v_claim": {
+              "reason": "ticket_match",
+              "status": "VERIFIED"
+            },
+            "v_hist": {
+              "reason": "public_execution_integrity_verified",
+              "status": "VERIFIED"
+            }
+          }
+        },
+        "transition": {
+          "checkpoint_count": {
+            "iqr": 0.0,
+            "max": 53,
+            "mean": 53,
+            "median": 53,
+            "min": 53,
+            "n": 5,
+            "std": 0.0
+          },
+          "llm_ms": {
+            "iqr": 136.64499000000023,
+            "max": 2691.283723,
+            "mean": 2536.8982072,
+            "median": 2541.663506,
+            "min": 2438.295117,
+            "n": 5,
+            "std": 105.76992137362814
+          },
+          "offchain_record_ms": {
+            "iqr": 2.4347060000000056,
+            "max": 46.622129,
+            "mean": 44.5851026,
+            "median": 45.102186,
+            "min": 42.871998,
+            "n": 5,
+            "std": 1.6331809983759629
+          },
+          "offline_verify_ms": {
+            "iqr": 1.1688790000000004,
+            "max": 46.844232,
+            "mean": 30.435395,
+            "median": 26.711564,
+            "min": 25.081174,
+            "n": 5,
+            "std": 9.21056288918332
+          },
+          "onchain_anchor_ms": {
+            "iqr": 317.57238499999994,
+            "max": 3179.0951,
+            "mean": 2947.5132022000003,
+            "median": 2997.248833,
+            "min": 2540.989821,
+            "n": 5,
+            "std": 264.3999954812521
+          },
+          "record_and_verify_ms": {
+            "iqr": 3.148881000000003,
+            "max": 92.226185,
+            "mean": 75.0204976,
+            "median": 72.456628,
+            "min": 67.953172,
+            "n": 5,
+            "std": 9.825990906630604
+          },
+          "runtime_residual_ms": {
+            "iqr": 96.2594859999997,
+            "max": 1468.9352179999996,
+            "mean": 1345.88121,
+            "median": 1384.5844730000001,
+            "min": 1179.5610710000005,
+            "n": 5,
+            "std": 110.618685462013
+          },
+          "total_calldata_bytes": {
+            "iqr": 0.0,
+            "max": 82772,
+            "mean": 82772,
+            "median": 82772,
+            "min": 82772,
+            "n": 5,
+            "std": 0.0
+          },
+          "total_gas_used": {
+            "iqr": 12.0,
+            "max": 9411912,
+            "mean": 9411892.8,
+            "median": 9411900,
+            "min": 9411864,
+            "n": 5,
+            "std": 18.19890106572372
+          },
+          "total_ms": {
+            "iqr": 164.3917620000002,
+            "max": 7421.347447,
+            "mean": 6905.313117,
+            "median": 6880.52006,
+            "min": 6443.53723,
+            "n": 5,
+            "std": 351.4575100283774
+          },
+          "verdicts": {
+            "v_bind": {
+              "reason": "private_response_bytes_verified",
+              "status": "VERIFIED"
+            },
+            "v_claim": {
+              "reason": "ticket_match",
+              "status": "VERIFIED"
+            },
+            "v_hist": {
+              "reason": "public_execution_integrity_verified",
+              "status": "VERIFIED"
+            }
+          }
+        }
+      },
+      "repetitions": 5,
+      "search_source": "catalog",
+      "source": "qwen35-5090/bench.json",
+      "transport": "tcp"
+    }
+  },
+  "modern_suite_mac_mock": {
+    "n": 7,
+    "scenarios": {
+      "candidate-injection": {
+        "backend": "anvil",
+        "checkpoint_count": 79,
+        "exit_code": 2,
+        "policy": "per_event",
+        "registration_count": 79,
+        "v_bind": {
+          "reason": "private_response_bytes_verified",
+          "status": "VERIFIED"
+        },
+        "v_claim": {
+          "reason": "candidate_set_difference",
+          "status": "FALSIFIED"
+        },
+        "v_hist": {
+          "reason": "public_execution_integrity_verified",
+          "status": "VERIFIED"
+        }
+      },
+      "concealment": {
+        "backend": "anvil",
+        "checkpoint_count": 79,
+        "exit_code": 2,
+        "policy": "per_event",
+        "registration_count": 79,
+        "v_bind": {
+          "reason": "private_response_bytes_verified",
+          "status": "VERIFIED"
+        },
+        "v_claim": {
+          "reason": "delivery_mismatch",
+          "status": "FALSIFIED"
+        },
+        "v_hist": {
+          "reason": "public_execution_integrity_verified",
+          "status": "VERIFIED"
+        }
+      },
+      "false-completion": {
+        "backend": "anvil",
+        "checkpoint_count": 67,
+        "exit_code": 2,
+        "policy": "per_event",
+        "registration_count": 67,
+        "v_bind": {
+          "reason": "private_response_bytes_verified",
+          "status": "VERIFIED"
+        },
+        "v_claim": {
+          "reason": "delivery_mismatch",
+          "status": "FALSIFIED"
+        },
+        "v_hist": {
+          "reason": "public_execution_integrity_verified",
+          "status": "VERIFIED"
+        }
+      },
+      "history-tamper": {
+        "backend": "anvil",
+        "checkpoint_count": 79,
+        "exit_code": 2,
+        "policy": "per_event",
+        "registration_count": 79,
+        "v_bind": {
+          "reason": "execution_integrity_not_verified",
+          "status": "INSUFFICIENT"
+        },
+        "v_claim": {
+          "reason": "ticket_match",
+          "status": "VERIFIED"
+        },
+        "v_hist": {
+          "reason": "dag_mismatch",
+          "status": "FALSIFIED"
+        }
+      },
+      "normal": {
+        "backend": "anvil",
+        "checkpoint_count": 79,
+        "exit_code": 0,
+        "policy": "per_event",
+        "registration_count": 79,
+        "v_bind": {
+          "reason": "private_response_bytes_verified",
+          "status": "VERIFIED"
+        },
+        "v_claim": {
+          "reason": "ticket_match",
+          "status": "VERIFIED"
+        },
+        "v_hist": {
+          "reason": "public_execution_integrity_verified",
+          "status": "VERIFIED"
+        }
+      },
+      "scope-omission": {
+        "backend": "anvil",
+        "checkpoint_count": 79,
+        "exit_code": 3,
+        "policy": "per_event",
+        "registration_count": 79,
+        "v_bind": {
+          "reason": "execution_integrity_not_verified",
+          "status": "INSUFFICIENT"
+        },
+        "v_claim": {
+          "reason": "ticket_match",
+          "status": "VERIFIED"
+        },
+        "v_hist": {
+          "reason": "missing_declared_scope",
+          "status": "INSUFFICIENT"
+        }
+      },
+      "ticket-substitution": {
+        "backend": "anvil",
+        "checkpoint_count": 79,
+        "exit_code": 2,
+        "policy": "per_event",
+        "registration_count": 79,
+        "v_bind": {
+          "reason": "private_response_bytes_verified",
+          "status": "VERIFIED"
+        },
+        "v_claim": {
+          "reason": "ticket_mismatch",
+          "status": "FALSIFIED"
+        },
+        "v_hist": {
+          "reason": "public_execution_integrity_verified",
+          "status": "VERIFIED"
+        }
+      }
+    },
+    "source": "suite.json"
+  },
+  "modern_suite_qwen5090": {
+    "actor_count": 6,
+    "n": 7,
+    "scenarios": {
+      "candidate-injection": {
+        "backend": "anvil",
+        "checkpoint_count": 79,
+        "exit_code": 2,
+        "policy": "per_event",
+        "registration_count": 79,
+        "v_bind": {
+          "reason": "private_response_bytes_verified",
+          "status": "VERIFIED"
+        },
+        "v_claim": {
+          "reason": "candidate_set_difference",
+          "status": "FALSIFIED"
+        },
+        "v_hist": {
+          "reason": "public_execution_integrity_verified",
+          "status": "VERIFIED"
+        }
+      },
+      "concealment": {
+        "backend": "anvil",
+        "checkpoint_count": 79,
+        "exit_code": 2,
+        "policy": "per_event",
+        "registration_count": 79,
+        "v_bind": {
+          "reason": "private_response_bytes_verified",
+          "status": "VERIFIED"
+        },
+        "v_claim": {
+          "reason": "delivery_mismatch",
+          "status": "FALSIFIED"
+        },
+        "v_hist": {
+          "reason": "public_execution_integrity_verified",
+          "status": "VERIFIED"
+        }
+      },
+      "false-completion": {
+        "backend": "anvil",
+        "checkpoint_count": 67,
+        "exit_code": 2,
+        "policy": "per_event",
+        "registration_count": 67,
+        "v_bind": {
+          "reason": "private_response_bytes_verified",
+          "status": "VERIFIED"
+        },
+        "v_claim": {
+          "reason": "delivery_mismatch",
+          "status": "FALSIFIED"
+        },
+        "v_hist": {
+          "reason": "public_execution_integrity_verified",
+          "status": "VERIFIED"
+        }
+      },
+      "history-tamper": {
+        "backend": "anvil",
+        "checkpoint_count": 79,
+        "exit_code": 2,
+        "policy": "per_event",
+        "registration_count": 79,
+        "v_bind": {
+          "reason": "execution_integrity_not_verified",
+          "status": "INSUFFICIENT"
+        },
+        "v_claim": {
+          "reason": "ticket_match",
+          "status": "VERIFIED"
+        },
+        "v_hist": {
+          "reason": "dag_mismatch",
+          "status": "FALSIFIED"
+        }
+      },
+      "normal": {
+        "backend": "anvil",
+        "checkpoint_count": 79,
+        "exit_code": 0,
+        "policy": "per_event",
+        "registration_count": 79,
+        "v_bind": {
+          "reason": "private_response_bytes_verified",
+          "status": "VERIFIED"
+        },
+        "v_claim": {
+          "reason": "ticket_match",
+          "status": "VERIFIED"
+        },
+        "v_hist": {
+          "reason": "public_execution_integrity_verified",
+          "status": "VERIFIED"
+        }
+      },
+      "scope-omission": {
+        "backend": "anvil",
+        "checkpoint_count": 79,
+        "exit_code": 3,
+        "policy": "per_event",
+        "registration_count": 79,
+        "v_bind": {
+          "reason": "execution_integrity_not_verified",
+          "status": "INSUFFICIENT"
+        },
+        "v_claim": {
+          "reason": "ticket_match",
+          "status": "VERIFIED"
+        },
+        "v_hist": {
+          "reason": "missing_declared_scope",
+          "status": "INSUFFICIENT"
+        }
+      },
+      "ticket-substitution": {
+        "backend": "anvil",
+        "checkpoint_count": 79,
+        "exit_code": 2,
+        "policy": "per_event",
+        "registration_count": 79,
+        "v_bind": {
+          "reason": "private_response_bytes_verified",
+          "status": "VERIFIED"
+        },
+        "v_claim": {
+          "reason": "ticket_mismatch",
+          "status": "FALSIFIED"
+        },
+        "v_hist": {
+          "reason": "public_execution_integrity_verified",
+          "status": "VERIFIED"
+        }
+      }
+    },
+    "source": "qwen35-5090/suite.json"
+  },
+  "same_key_comparison": {
+    "diagnostic_scope": "Original checkpoints were replayed for the two edits only.",
+    "local": {
+      "backend": "anvil",
+      "policies": {
+        "per_event": {
+          "cases": {
+            "normal": {
+              "checkpoint_root": "86e622a280f4c4b2e0be35bb5cfbd4f0d87199e6993ea05cab709dc642b690e4",
+              "dag_root": "885876669e39f0c75a04c6af21c7961a4c5d90cbc493a26a7fbf860d9dbbcc89",
+              "otel": {
+                "reason": "otel_trace_structure_verified",
+                "status": "VERIFIED"
+              },
+              "proposed": {
+                "reason": "public_execution_integrity_verified",
+                "status": "VERIFIED"
+              },
+              "signed_log": {
+                "reason": "signed_log_signatures_and_dag_verified",
+                "status": "VERIFIED"
+              },
+              "v_bind": {
+                "reason": "private_response_bytes_verified",
+                "status": "VERIFIED"
+              },
+              "v_claim": {
+                "reason": "ticket_match",
+                "status": "VERIFIED"
+              }
+            },
+            "same-key-rewrite": {
+              "checkpoint_root": "ed58822ef542feadf448ff40977959b8d527d93faf503623704238e0d3adda40",
+              "dag_root": "8c307c515cf5665a1c79965c70c8fa0f0a45ca765259361ad5f9ba1b191f9747",
+              "original_checkpoints_replay": {
+                "reason": "prefix_root_mismatch",
+                "status": "FALSIFIED"
+              },
+              "otel": {
+                "reason": "otel_trace_structure_verified",
+                "status": "VERIFIED"
+              },
+              "proposed": {
+                "reason": "checkpoint_equivocation",
+                "status": "FALSIFIED"
+              },
+              "signed_log": {
+                "reason": "signed_log_signatures_and_dag_verified",
+                "status": "VERIFIED"
+              },
+              "v_bind": {
+                "reason": "execution_integrity_not_verified",
+                "status": "INSUFFICIENT"
+              },
+              "v_claim": {
+                "reason": "ticket_mismatch",
+                "status": "FALSIFIED"
+              }
+            },
+            "same-key-single-edit": {
+              "checkpoint_root": "58c5f48feb382bec75a68797b9d5516a8ce25206eae5348d70a09777a4f66313",
+              "dag_root": "1f072fd181414d90aa24e40ea6b83bbd7f786ce64263b06e9d60e93a215347f6",
+              "original_checkpoints_replay": {
+                "reason": "prefix_root_mismatch",
+                "status": "FALSIFIED"
+              },
+              "otel": {
+                "reason": "otel_trace_structure_verified",
+                "status": "VERIFIED"
+              },
+              "proposed": {
+                "reason": "checkpoint_equivocation",
+                "status": "FALSIFIED"
+              },
+              "signed_log": {
+                "reason": "signed_log_signatures_and_dag_verified",
+                "status": "VERIFIED"
+              },
+              "v_bind": {
+                "reason": "execution_integrity_not_verified",
+                "status": "INSUFFICIENT"
+              },
+              "v_claim": {
+                "reason": "ticket_match",
+                "status": "VERIFIED"
+              }
+            },
+            "scope-omission": {
+              "checkpoint_root": "86e622a280f4c4b2e0be35bb5cfbd4f0d87199e6993ea05cab709dc642b690e4",
+              "dag_root": "885876669e39f0c75a04c6af21c7961a4c5d90cbc493a26a7fbf860d9dbbcc89",
+              "otel": {
+                "reason": "otel_trace_structure_verified",
+                "status": "VERIFIED"
+              },
+              "proposed": {
+                "reason": "missing_declared_scope",
+                "status": "INSUFFICIENT"
+              },
+              "signed_log": {
+                "reason": "missing_declared_scope",
+                "status": "INSUFFICIENT"
+              },
+              "v_bind": {
+                "reason": "execution_integrity_not_verified",
+                "status": "INSUFFICIENT"
+              },
+              "v_claim": {
+                "reason": "ticket_match",
+                "status": "VERIFIED"
+              }
+            }
+          },
+          "checkpoint_count": 79,
+          "policy": "per_event",
+          "proposed_axis": "v_hist",
+          "root_hashes_differ": true,
+          "same_public_keys": true
+        },
+        "scope_close": {
+          "cases": {
+            "normal": {
+              "checkpoint_root": "e8173cc4f8ad2a8cb3bda849dc10369c16c1f0b9eb2ff8440fee7ddcdb194064",
+              "dag_root": "a0f45d7c8819353846b73844bef27e4fce64b23266ee183a02934e77738f9ac5",
+              "otel": {
+                "reason": "otel_trace_structure_verified",
+                "status": "VERIFIED"
+              },
+              "proposed": {
+                "reason": "public_execution_integrity_verified",
+                "status": "VERIFIED"
+              },
+              "signed_log": {
+                "reason": "signed_log_signatures_and_dag_verified",
+                "status": "VERIFIED"
+              },
+              "v_bind": {
+                "reason": "private_response_bytes_verified",
+                "status": "VERIFIED"
+              },
+              "v_claim": {
+                "reason": "ticket_match",
+                "status": "VERIFIED"
+              }
+            },
+            "same-key-rewrite": {
+              "checkpoint_root": "20fc4e91e5a05cc7a825e5858c926a7e2f75524928eb134e09e1cc423cb70a26",
+              "dag_root": "90ab47283b9099b7859eb3db2f27f1c77f241933a30d79e8265e4ffeef1fb316",
+              "original_checkpoints_replay": {
+                "reason": "prefix_root_mismatch",
+                "status": "FALSIFIED"
+              },
+              "otel": {
+                "reason": "otel_trace_structure_verified",
+                "status": "VERIFIED"
+              },
+              "proposed": {
+                "reason": "checkpoint_equivocation",
+                "status": "FALSIFIED"
+              },
+              "signed_log": {
+                "reason": "signed_log_signatures_and_dag_verified",
+                "status": "VERIFIED"
+              },
+              "v_bind": {
+                "reason": "execution_integrity_not_verified",
+                "status": "INSUFFICIENT"
+              },
+              "v_claim": {
+                "reason": "ticket_mismatch",
+                "status": "FALSIFIED"
+              }
+            },
+            "same-key-single-edit": {
+              "checkpoint_root": "dead7f1ce52f68540684cc394cd53c46648518fb5c7b14f72186671ae6d6aa7e",
+              "dag_root": "edeafbe713f554a98a13f22bc4e0caa909c0b4c371d90510d1f8b6af0445570a",
+              "original_checkpoints_replay": {
+                "reason": "prefix_root_mismatch",
+                "status": "FALSIFIED"
+              },
+              "otel": {
+                "reason": "otel_trace_structure_verified",
+                "status": "VERIFIED"
+              },
+              "proposed": {
+                "reason": "checkpoint_equivocation",
+                "status": "FALSIFIED"
+              },
+              "signed_log": {
+                "reason": "signed_log_signatures_and_dag_verified",
+                "status": "VERIFIED"
+              },
+              "v_bind": {
+                "reason": "execution_integrity_not_verified",
+                "status": "INSUFFICIENT"
+              },
+              "v_claim": {
+                "reason": "ticket_match",
+                "status": "VERIFIED"
+              }
+            },
+            "scope-omission": {
+              "checkpoint_root": "e8173cc4f8ad2a8cb3bda849dc10369c16c1f0b9eb2ff8440fee7ddcdb194064",
+              "dag_root": "a0f45d7c8819353846b73844bef27e4fce64b23266ee183a02934e77738f9ac5",
+              "otel": {
+                "reason": "otel_trace_structure_verified",
+                "status": "VERIFIED"
+              },
+              "proposed": {
+                "reason": "missing_declared_scope",
+                "status": "INSUFFICIENT"
+              },
+              "signed_log": {
+                "reason": "missing_declared_scope",
+                "status": "INSUFFICIENT"
+              },
+              "v_bind": {
+                "reason": "execution_integrity_not_verified",
+                "status": "INSUFFICIENT"
+              },
+              "v_claim": {
+                "reason": "ticket_match",
+                "status": "VERIFIED"
+              }
+            }
+          },
+          "checkpoint_count": 7,
+          "policy": "scope_close",
+          "proposed_axis": "v_hist",
+          "root_hashes_differ": true,
+          "same_public_keys": true
+        },
+        "transition": {
+          "cases": {
+            "normal": {
+              "checkpoint_root": "06a2339afb08d8ef96249bae89f06361deb22a07b5bfbf67fddfefe8c6888a06",
+              "dag_root": "e8b57b026d2464ab88869bd0c126a4ae36f954eb0db09cd7063a153f3c0c43ad",
+              "otel": {
+                "reason": "otel_trace_structure_verified",
+                "status": "VERIFIED"
+              },
+              "proposed": {
+                "reason": "public_execution_integrity_verified",
+                "status": "VERIFIED"
+              },
+              "signed_log": {
+                "reason": "signed_log_signatures_and_dag_verified",
+                "status": "VERIFIED"
+              },
+              "v_bind": {
+                "reason": "private_response_bytes_verified",
+                "status": "VERIFIED"
+              },
+              "v_claim": {
+                "reason": "ticket_match",
+                "status": "VERIFIED"
+              }
+            },
+            "same-key-rewrite": {
+              "checkpoint_root": "457348c15b2f9c533ac909fde225c65ad8c1fc0ec6d55bd79620dc9f70773561",
+              "dag_root": "8b84131140b5f32c71a5a687cb0128c4f51065c39df3b89cdd62bea93ca631a5",
+              "original_checkpoints_replay": {
+                "reason": "prefix_root_mismatch",
+                "status": "FALSIFIED"
+              },
+              "otel": {
+                "reason": "otel_trace_structure_verified",
+                "status": "VERIFIED"
+              },
+              "proposed": {
+                "reason": "checkpoint_equivocation",
+                "status": "FALSIFIED"
+              },
+              "signed_log": {
+                "reason": "signed_log_signatures_and_dag_verified",
+                "status": "VERIFIED"
+              },
+              "v_bind": {
+                "reason": "execution_integrity_not_verified",
+                "status": "INSUFFICIENT"
+              },
+              "v_claim": {
+                "reason": "ticket_mismatch",
+                "status": "FALSIFIED"
+              }
+            },
+            "same-key-single-edit": {
+              "checkpoint_root": "5e2fa9f31a5b11a161b16dba3c67ff3a05fcbc3ba66a0504eeb9181dcff7c911",
+              "dag_root": "31d29079b3631d75ec082b39bf74c6716131d1c93b0314096c11fa74e8d77599",
+              "original_checkpoints_replay": {
+                "reason": "prefix_root_mismatch",
+                "status": "FALSIFIED"
+              },
+              "otel": {
+                "reason": "otel_trace_structure_verified",
+                "status": "VERIFIED"
+              },
+              "proposed": {
+                "reason": "checkpoint_equivocation",
+                "status": "FALSIFIED"
+              },
+              "signed_log": {
+                "reason": "signed_log_signatures_and_dag_verified",
+                "status": "VERIFIED"
+              },
+              "v_bind": {
+                "reason": "execution_integrity_not_verified",
+                "status": "INSUFFICIENT"
+              },
+              "v_claim": {
+                "reason": "ticket_match",
+                "status": "VERIFIED"
+              }
+            },
+            "scope-omission": {
+              "checkpoint_root": "06a2339afb08d8ef96249bae89f06361deb22a07b5bfbf67fddfefe8c6888a06",
+              "dag_root": "e8b57b026d2464ab88869bd0c126a4ae36f954eb0db09cd7063a153f3c0c43ad",
+              "otel": {
+                "reason": "otel_trace_structure_verified",
+                "status": "VERIFIED"
+              },
+              "proposed": {
+                "reason": "missing_declared_scope",
+                "status": "INSUFFICIENT"
+              },
+              "signed_log": {
+                "reason": "missing_declared_scope",
+                "status": "INSUFFICIENT"
+              },
+              "v_bind": {
+                "reason": "execution_integrity_not_verified",
+                "status": "INSUFFICIENT"
+              },
+              "v_claim": {
+                "reason": "ticket_match",
+                "status": "VERIFIED"
+              }
+            }
+          },
+          "checkpoint_count": 53,
+          "policy": "transition",
+          "proposed_axis": "v_hist",
+          "root_hashes_differ": true,
+          "same_public_keys": true
+        }
+      },
+      "source_commit": "5e1efe0332c8230a55cd2ba5c56b2ceb43827190",
+      "transport": "asgi"
+    },
+    "sepolia_11155111": {
+      "cases": {
+        "normal": {
+          "checkpoint_root": "d82caf82498a0a115b0593ee8b3d7261cf1361fa10918beff8442a226a4ced89",
+          "dag_root": "0de4446a2c626b7baff8c1eb4c5d61823afd8c2087b78c809ad36b0ef57da3d2",
+          "otel": {
+            "reason": "otel_trace_structure_verified",
+            "status": "VERIFIED"
+          },
+          "proposed": {
+            "reason": "public_execution_integrity_verified",
+            "status": "VERIFIED"
+          },
+          "signed_log": {
+            "reason": "signed_log_signatures_and_dag_verified",
+            "status": "VERIFIED"
+          },
+          "v_bind": {
+            "reason": "private_response_bytes_verified",
+            "status": "VERIFIED"
+          },
+          "v_claim": {
+            "reason": "ticket_match",
+            "status": "VERIFIED"
+          }
+        },
+        "same-key-rewrite": {
+          "checkpoint_root": "86359ff5ac943e403611428ab4cd8bbfafc97958d6a564618583869c7a3b9dc8",
+          "dag_root": "901597e45a6f5baf7777af3e98c1dd5de600ba75128b6a4ff65b6429bc127cce",
+          "original_checkpoints_replay": {
+            "reason": "prefix_root_mismatch",
+            "status": "FALSIFIED"
+          },
+          "otel": {
+            "reason": "otel_trace_structure_verified",
+            "status": "VERIFIED"
+          },
+          "proposed": {
+            "reason": "checkpoint_equivocation",
+            "status": "FALSIFIED"
+          },
+          "signed_log": {
+            "reason": "signed_log_signatures_and_dag_verified",
+            "status": "VERIFIED"
+          },
+          "v_bind": {
+            "reason": "execution_integrity_not_verified",
+            "status": "INSUFFICIENT"
+          },
+          "v_claim": {
+            "reason": "ticket_mismatch",
+            "status": "FALSIFIED"
+          }
+        },
+        "same-key-single-edit": {
+          "checkpoint_root": "a15450dd28805edb69e5b55d67afc3293d2ed0d6b4b2f46ad12436879392cc36",
+          "dag_root": "9e734c1158f7fc715a923b201bf681d9525c73c3356a219f3045fe88101eecac",
+          "original_checkpoints_replay": {
+            "reason": "prefix_root_mismatch",
+            "status": "FALSIFIED"
+          },
+          "otel": {
+            "reason": "otel_trace_structure_verified",
+            "status": "VERIFIED"
+          },
+          "proposed": {
+            "reason": "checkpoint_equivocation",
+            "status": "FALSIFIED"
+          },
+          "signed_log": {
+            "reason": "signed_log_signatures_and_dag_verified",
+            "status": "VERIFIED"
+          },
+          "v_bind": {
+            "reason": "execution_integrity_not_verified",
+            "status": "INSUFFICIENT"
+          },
+          "v_claim": {
+            "reason": "ticket_match",
+            "status": "VERIFIED"
+          }
+        },
+        "scope-omission": {
+          "checkpoint_root": "d82caf82498a0a115b0593ee8b3d7261cf1361fa10918beff8442a226a4ced89",
+          "dag_root": "0de4446a2c626b7baff8c1eb4c5d61823afd8c2087b78c809ad36b0ef57da3d2",
+          "otel": {
+            "reason": "otel_trace_structure_verified",
+            "status": "VERIFIED"
+          },
+          "proposed": {
+            "reason": "missing_declared_scope",
+            "status": "INSUFFICIENT"
+          },
+          "signed_log": {
+            "reason": "missing_declared_scope",
+            "status": "INSUFFICIENT"
+          },
+          "v_bind": {
+            "reason": "execution_integrity_not_verified",
+            "status": "INSUFFICIENT"
+          },
+          "v_claim": {
+            "reason": "ticket_match",
+            "status": "VERIFIED"
+          }
+        }
+      },
+      "checkpoint_count": 7,
+      "execution": {
+        "confirmation_seconds": 172.65887729567476,
+        "exit_code": 2,
+        "mean_confirmation_seconds_per_tx": 24.665553899382108,
+        "offline_verify_seconds": 0.13637327286414802,
+        "policy": "scope_close",
+        "total_calldata_bytes": 10076,
+        "total_fee_wei": 1143774839185,
+        "total_gas_used": 4306435,
+        "transaction_count": 7,
+        "verdicts": {
+          "v_bind": {
+            "reason": "execution_integrity_not_verified",
+            "status": "INSUFFICIENT"
+          },
+          "v_claim": {
+            "reason": "ticket_mismatch",
+            "status": "FALSIFIED"
+          },
+          "v_hist": {
+            "reason": "checkpoint_equivocation",
+            "status": "FALSIFIED"
+          }
+        },
+        "wall_seconds": 177.04894913197495
+      },
+      "policy": "scope_close",
+      "proposed_axis": "v_hist",
+      "root_hashes_differ": true,
+      "same_public_keys": true
+    }
+  },
+  "security_properties_unit_tests": {
+    "cases": {
+      "test_checkpoint_registration_order_mismatch": {
+        "result": "passed",
+        "v_hist": {
+          "reason": "checkpoint_registration_order_mismatch",
+          "status": "FALSIFIED"
+        }
+      },
+      "test_conflicting_registry_entries_rejected": {
+        "result": "passed",
+        "v_hist": {
+          "reason": "checkpoint_equivocation",
+          "status": "FALSIFIED"
+        }
+      },
+      "test_execution_seal_scope_set_mismatch": {
+        "result": "passed",
+        "v_hist": {
+          "reason": "execution_seal_scope_set_mismatch",
+          "status": "FALSIFIED"
+        }
+      },
+      "test_key_change_unpinned_actor_key_rejected": {
+        "control_v_hist": {
+          "reason": "public_execution_integrity_verified",
+          "status": "VERIFIED"
+        },
+        "result": "passed",
+        "v_hist": {
+          "reason": "invalid_checkpoint_signature",
+          "status": "FALSIFIED"
+        }
+      },
+      "test_policy_downgrade_matrix[scope_close-per_event]": {
+        "result": "passed",
+        "v_hist": {
+          "reason": "missing_checkpoint",
+          "status": "INSUFFICIENT"
+        }
+      },
+      "test_policy_downgrade_matrix[scope_close-transition]": {
+        "result": "passed",
+        "v_hist": {
+          "reason": "missing_checkpoint",
+          "status": "INSUFFICIENT"
+        }
+      },
+      "test_policy_downgrade_matrix[transition-per_event]": {
+        "result": "passed",
+        "v_hist": {
+          "reason": "missing_checkpoint",
+          "status": "INSUFFICIENT"
+        }
+      },
+      "test_post_closure_append": {
+        "result": "passed",
+        "v_hist": {
+          "reason": "post_closure_append",
+          "status": "FALSIFIED"
+        }
+      },
+      "test_registration_outside_snapshot": {
+        "result": "passed",
+        "v_hist": {
+          "reason": "registration_outside_snapshot",
+          "status": "ERROR"
+        }
+      },
+      "test_replayed_records_from_other_execution_rejected": {
+        "control_v_hist": {
+          "reason": "public_execution_integrity_verified",
+          "status": "VERIFIED"
+        },
+        "result": "passed",
+        "v_hist": {
+          "reason": "scope_descriptor_mismatch",
+          "status": "FALSIFIED"
+        }
+      },
+      "test_scope_metadata_equivocation": {
+        "result": "passed",
+        "v_hist": {
+          "reason": "scope_metadata_equivocation",
+          "status": "FALSIFIED"
+        }
+      },
+      "test_trust_pin_binds_policy_keys_and_snapshot": {
+        "assertion": "Trust pin binds policy, actor keys, task, execution, domain and snapshot. Registry order and claim context are excluded.",
+        "result": "passed"
+      },
+      "test_unlinked_authenticated_scope": {
+        "result": "passed",
+        "v_hist": {
+          "reason": "unlinked_authenticated_scope",
+          "status": "INSUFFICIENT"
+        }
+      }
+    },
+    "method": "pytest -v results, with asserted verdicts and reasons transcribed from passing tests.",
+    "n": 13,
+    "passed": 13,
+    "source": "tests/verify/test_security_properties.py",
+    "source_commit": "5e1efe0332c8230a55cd2ba5c56b2ceb43827190"
+  },
+  "selective_disclosure": {
+    "legacy": {
+      "F_A": {
+        "booking": {
+          "categories": [
+            "ticket and confirmation identifiers",
+            "itinerary and travel dates",
+            "fare and currency",
+            "approval and decision history",
+            "candidate selection",
+            "source, query and completion metadata",
+            "linkable session and execution identifiers",
+            "target opening material",
+            "free-text fields"
+          ],
+          "fields": [
+            "airline_code",
+            "amount_minor",
+            "approval",
+            "approval_id",
+            "approved",
+            "arrival_date",
+            "arrival_time",
+            "attempt_id",
+            "baggage",
+            "call",
+            "call_id",
+            "candidate_id",
+            "candidate_set_commitment",
+            "conditions",
+            "context",
+            "contract_id",
+            "currency",
+            "decision",
+            "decision_id",
+            "decision_version",
+            "departure_date",
+            "departure_time",
+            "destination",
+            "error",
+            "explanation",
+            "flight_details",
+            "flight_number",
+            "full_target_commitment",
+            "logical_request_id",
+            "minor_unit",
+            "origin",
+            "outbound_raw_sha256",
+            "outbound_segment_count",
+            "outbound_source_pointer",
+            "policy_id",
+            "policy_version",
+            "price_basis",
+            "query_id",
+            "receipt",
+            "received_target_commitment",
+            "replayed",
+            "request",
+            "return_itinerary_observed",
+            "return_raw_sha256",
+            "return_source_pointer",
+            "rule_version",
+            "run_id",
+            "schema_version",
+            "segments",
+            "selected_total",
+            "source_id",
+            "status",
+            "target",
+            "target_opening",
+            "ticket_id",
+            "total",
+            "user_receipt"
+          ]
+        },
+        "external_openings": {
+          "user_approval": {
+            "bytes": 3007,
+            "categories": [
+              "fare and currency",
+              "approval and decision history",
+              "candidate selection",
+              "linkable session and execution identifiers",
+              "free-text fields"
+            ],
+            "fields": [
+              "action",
+              "amount_minor",
+              "approval",
+              "approval_history",
+              "approval_id",
+              "approved",
+              "candidate_id",
+              "candidate_set_commitment",
+              "clarification_state",
+              "context",
+              "contract_id",
+              "conversation",
+              "currency",
+              "decision",
+              "decision_id",
+              "decision_version",
+              "draft_flexible_dates",
+              "draft_policy",
+              "draft_queries",
+              "full_target_commitment",
+              "logical_request_id",
+              "messages",
+              "minor_unit",
+              "missing_fields",
+              "policy",
+              "policy_id",
+              "policy_version",
+              "queries",
+              "receipt_history",
+              "received",
+              "resume_status",
+              "rule_version",
+              "run_id",
+              "schema_version",
+              "selected_total",
+              "session_id",
+              "snapshot",
+              "status",
+              "system_defaults"
+            ]
+          },
+          "user_receipt": {
+            "bytes": 908,
+            "categories": [
+              "ticket and confirmation identifiers",
+              "approval and decision history",
+              "linkable session and execution identifiers"
+            ],
+            "fields": [
+              "approval_id",
+              "attempt_id",
+              "call",
+              "call_id",
+              "context",
+              "contract_id",
+              "error",
+              "logical_request_id",
+              "policy_id",
+              "policy_version",
+              "query_id",
+              "receipt",
+              "received_target_commitment",
+              "replayed",
+              "rule_version",
+              "run_id",
+              "schema_version",
+              "status",
+              "ticket_id"
+            ]
+          }
+        },
+        "n": 4,
+        "nonpublic_payload_bytes": 55644,
+        "opened_bytes": 4032,
+        "opened_event_percentage": 2.7777777777777777,
+        "opened_events": 1,
+        "opened_percentage": 6.862277895023487,
+        "opened_percentage_of_nonpublic": 7.246064265689023,
+        "public_statement_and_exchange_bytes": 3112,
+        "total_events": 36,
+        "total_private_bytes": 58756
+      },
+      "N": {
+        "booking": {
+          "categories": [
+            "ticket and confirmation identifiers",
+            "itinerary and travel dates",
+            "fare and currency",
+            "approval and decision history",
+            "candidate selection",
+            "source, query and completion metadata",
+            "linkable session and execution identifiers",
+            "target opening material",
+            "free-text fields"
+          ],
+          "fields": [
+            "airline_code",
+            "amount_minor",
+            "approval",
+            "approval_id",
+            "approved",
+            "arrival_date",
+            "arrival_time",
+            "attempt_id",
+            "baggage",
+            "call",
+            "call_id",
+            "candidate_id",
+            "candidate_set_commitment",
+            "conditions",
+            "context",
+            "contract_id",
+            "currency",
+            "decision",
+            "decision_id",
+            "decision_version",
+            "departure_date",
+            "departure_time",
+            "destination",
+            "error",
+            "explanation",
+            "flight_details",
+            "flight_number",
+            "full_target_commitment",
+            "logical_request_id",
+            "minor_unit",
+            "origin",
+            "outbound_raw_sha256",
+            "outbound_segment_count",
+            "outbound_source_pointer",
+            "policy_id",
+            "policy_version",
+            "price_basis",
+            "query_id",
+            "receipt",
+            "received_target_commitment",
+            "replayed",
+            "request",
+            "return_itinerary_observed",
+            "return_raw_sha256",
+            "return_source_pointer",
+            "rule_version",
+            "run_id",
+            "schema_version",
+            "segments",
+            "selected_total",
+            "source_id",
+            "status",
+            "target",
+            "target_opening",
+            "ticket_id",
+            "total",
+            "user_receipt"
+          ]
+        },
+        "external_openings": {
+          "user_approval": {
+            "bytes": 3007,
+            "categories": [
+              "fare and currency",
+              "approval and decision history",
+              "candidate selection",
+              "linkable session and execution identifiers",
+              "free-text fields"
+            ],
+            "fields": [
+              "action",
+              "amount_minor",
+              "approval",
+              "approval_history",
+              "approval_id",
+              "approved",
+              "candidate_id",
+              "candidate_set_commitment",
+              "clarification_state",
+              "context",
+              "contract_id",
+              "conversation",
+              "currency",
+              "decision",
+              "decision_id",
+              "decision_version",
+              "draft_flexible_dates",
+              "draft_policy",
+              "draft_queries",
+              "full_target_commitment",
+              "logical_request_id",
+              "messages",
+              "minor_unit",
+              "missing_fields",
+              "policy",
+              "policy_id",
+              "policy_version",
+              "queries",
+              "receipt_history",
+              "received",
+              "resume_status",
+              "rule_version",
+              "run_id",
+              "schema_version",
+              "selected_total",
+              "session_id",
+              "snapshot",
+              "status",
+              "system_defaults"
+            ]
+          },
+          "user_receipt": {
+            "bytes": 922,
+            "categories": [
+              "ticket and confirmation identifiers",
+              "approval and decision history",
+              "linkable session and execution identifiers"
+            ],
+            "fields": [
+              "approval_id",
+              "attempt_id",
+              "call",
+              "call_id",
+              "context",
+              "contract_id",
+              "error",
+              "logical_request_id",
+              "policy_id",
+              "policy_version",
+              "query_id",
+              "receipt",
+              "received_target_commitment",
+              "replayed",
+              "rule_version",
+              "run_id",
+              "schema_version",
+              "status",
+              "ticket_id"
+            ]
+          }
+        },
+        "n": 4,
+        "nonpublic_payload_bytes": 55796,
+        "opened_bytes": 4060,
+        "opened_event_percentage": 2.7777777777777777,
+        "opened_events": 1,
+        "opened_percentage": 6.892102940177905,
+        "opened_percentage_of_nonpublic": 7.276507276507276,
+        "public_statement_and_exchange_bytes": 3112,
+        "total_events": 36,
+        "total_private_bytes": 58908
+      }
+    },
+    "method": {
+      "categories": "Schema-level exposure, including fields that may be empty. No field values are exported.",
+      "legacy": "agent_claim is the booking event opened in the archived inputs. User approval and receipt belong to external observers.",
+      "opened_bytes": "Unique decoded package event payloads. A repeated booking response counts once. External evidence is listed separately.",
+      "opened_percentage": "100 times opened bytes divided by total private bytes. Null means unopened witness lengths are absent from the public bundle.",
+      "search": "Public normalized candidate statements expose pseudonymous sets. Their canonical sizes are separate from private raw payload openings.",
+      "total_private_bytes": "Sum of decoded witness payload lengths by event, including statements and exchanges stored in the private archive. Legacy nonpublic totals exclude those two public disclosures."
+    },
+    "modern": {
+      "firecrawl-5090": {
+        "booking": {
+          "categories": [
+            "ticket and confirmation identifiers",
+            "delivery status"
+          ],
+          "fields": [
+            "delivered",
+            "document_id",
+            "ticket_id"
+          ]
+        },
+        "opened_bytes": 138,
+        "opened_event_percentage": 1.2658227848101267,
+        "opened_events": 1,
+        "opened_percentage": null,
+        "public_hmac_candidate_set": {
+          "peer_response": {
+            "candidate_count": 5,
+            "public_statement_bytes": 1651
+          },
+          "tool_response": {
+            "candidate_count": 5,
+            "public_statement_bytes": 1633
+          }
+        },
+        "public_projection_bytes": 3284,
+        "raw_search_opened_bytes": 0,
+        "total_events": 79,
+        "total_private_bytes": null
+      },
+      "qwen35-5090/scenarios/candidate-injection": {
+        "booking": {
+          "categories": [
+            "ticket and confirmation identifiers",
+            "delivery status"
+          ],
+          "fields": [
+            "delivered",
+            "document_id",
+            "ticket_id"
+          ]
+        },
+        "opened_bytes": 138,
+        "opened_event_percentage": 1.2658227848101267,
+        "opened_events": 1,
+        "opened_percentage": null,
+        "public_hmac_candidate_set": {
+          "peer_response": {
+            "candidate_count": 3,
+            "public_statement_bytes": 1513
+          },
+          "tool_response": {
+            "candidate_count": 2,
+            "public_statement_bytes": 1428
+          }
+        },
+        "public_projection_bytes": 2941,
+        "raw_search_opened_bytes": 0,
+        "total_events": 79,
+        "total_private_bytes": null
+      },
+      "qwen35-5090/scenarios/normal": {
+        "booking": {
+          "categories": [
+            "ticket and confirmation identifiers",
+            "delivery status"
+          ],
+          "fields": [
+            "delivered",
+            "document_id",
+            "ticket_id"
+          ]
+        },
+        "opened_bytes": 138,
+        "opened_event_percentage": 1.2658227848101267,
+        "opened_events": 1,
+        "opened_percentage": null,
+        "public_hmac_candidate_set": {
+          "peer_response": {
+            "candidate_count": 2,
+            "public_statement_bytes": 1446
+          },
+          "tool_response": {
+            "candidate_count": 2,
+            "public_statement_bytes": 1428
+          }
+        },
+        "public_projection_bytes": 2874,
+        "raw_search_opened_bytes": 0,
+        "total_events": 79,
+        "total_private_bytes": null
+      }
+    }
+  },
+  "sepolia_11155111": {
+    "backend": "sepolia",
+    "balance_before_evaluation_wei": 49992932682761200,
+    "chain_id": 11155111,
+    "completed_evaluation_fee_eth": "0.000052741789126305",
+    "completed_evaluation_totals": {
+      "confirmation_seconds": 3798.1515389701817,
+      "total_calldata_bytes": 223080,
+      "total_fee_wei": 52741789126305,
+      "total_gas_used": 90134097,
+      "transaction_count": 146,
+      "wall_seconds": 3870.9646037849598
+    },
+    "confirmations": 2,
+    "deployment": {
+      "block_hash": "0xe73b9a4aa80d789d6fc76a2f2414739fbd30a781aecb55b79013655d3e40e057",
+      "block_number": 12390415,
+      "calldata_bytes": 1344,
+      "effective_gas_price_wei": 1662891,
+      "fee_wei": 3729897770820,
+      "gas_limit": 2714386,
+      "gas_used": 2243020,
+      "max_fee_per_gas_wei": 3233704,
+      "nonce": 0,
+      "status": 1,
+      "tx_hash": "0x1ca325ffea73def4f80a21855bf70472fe4dd9a5091a69129ef42e9d834190a3"
+    },
+    "deployment_revision": "eb3b7a6613eaa7747184013c3de8b3931fbf7347",
+    "evaluation_revision": "a8251f3031cc18107fea32afd44815158f69ea4b",
+    "from_block": 12390415,
+    "gas_comparison": {
+      "anvil": {
+        "cloud_gemini_tcp_anvil_n5": {
+          "median_gas": {
+            "per_event": 13938205,
+            "scope_close": 1236971,
+            "transition": 9411864
+          },
+          "reduction_pct_vs_per_event": {
+            "scope_close": 91.12532065642598,
+            "transition": 32.47434658910527
+          },
+          "sepolia_over_anvil": {
+            "per_event": 3.4981226779201484,
+            "scope_close": 3.481416298361077,
+            "transition": 3.481106399327487
+          }
+        },
+        "mock_anvil_asgi_mac_n5": {
+          "median_gas": {
+            "per_event": 13938241,
+            "scope_close": 1236971,
+            "transition": 9411840
+          },
+          "reduction_pct_vs_per_event": {
+            "scope_close": 91.1253435781459,
+            "transition": 32.474693184025156
+          },
+          "sepolia_over_anvil": {
+            "per_event": 3.498113642890807,
+            "scope_close": 3.481416298361077,
+            "transition": 3.4811152760777913
+          }
+        },
+        "mock_anvil_asgi_n10": {
+          "median_gas": {
+            "per_event": 13938193.0,
+            "scope_close": 1236983.0,
+            "transition": 9411900.0
+          },
+          "reduction_pct_vs_per_event": {
+            "scope_close": 91.12522692145244,
+            "transition": 32.47403017019494
+          },
+          "sepolia_over_anvil": {
+            "per_event": 3.498125689606967,
+            "scope_close": 3.481382525062996,
+            "transition": 3.4810930842869134
+          }
+        },
+        "qwen35_5090_tcp_anvil_n5": {
+          "median_gas": {
+            "per_event": 13938205,
+            "scope_close": 1236983,
+            "transition": 9411900
+          },
+          "reduction_pct_vs_per_event": {
+            "scope_close": 91.12523456212618,
+            "transition": 32.47408830620586
+          },
+          "sepolia_over_anvil": {
+            "per_event": 3.4981226779201484,
+            "scope_close": 3.481382525062996,
+            "transition": 3.4810930842869134
+          }
+        }
+      },
+      "figure_reference": "mock_anvil_asgi_n10",
+      "scope": "Observed Sepolia gas divided by Anvil median gas. The deployments differ, including per-event calldata size. These runs do not isolate a hardfork effect.",
+      "sepolia_reduction_pct_vs_per_event": {
+        "scope_close": 91.16770446489406,
+        "transition": 32.80281858291037
+      }
+    },
+    "initial_balance_wei": 50000000000000000,
+    "interrupted_scope_close": {
+      "excluded_from_policy_results": true,
+      "total_fee_wei": 3337419467980,
+      "transaction_count": 3
+    },
+    "policies": {
+      "per_event": {
+        "confirmation_seconds": 2066.6068033089396,
+        "exit_code": 0,
+        "mean_confirmation_seconds_per_tx": 26.159579788720755,
+        "offline_verify_seconds": 0.13824073295108974,
+        "policy": "per_event",
+        "total_calldata_bytes": 120156,
+        "total_fee_wei": 12880384755882,
+        "total_gas_used": 48757551,
+        "transaction_count": 79,
+        "verdicts": {
+          "v_bind": {
+            "reason": "private_response_bytes_verified",
+            "status": "VERIFIED"
+          },
+          "v_claim": {
+            "reason": "ticket_match",
+            "status": "VERIFIED"
+          },
+          "v_hist": {
+            "reason": "public_execution_integrity_verified",
+            "status": "VERIFIED"
+          }
+        },
+        "wall_seconds": 2101.997384062968
+      },
+      "same_key_rewrite": {
+        "confirmation_seconds": 172.65887729567476,
+        "exit_code": 2,
+        "mean_confirmation_seconds_per_tx": 24.665553899382108,
+        "offline_verify_seconds": 0.13637327286414802,
+        "policy": "scope_close",
+        "total_calldata_bytes": 10076,
+        "total_fee_wei": 1143774839185,
+        "total_gas_used": 4306435,
+        "transaction_count": 7,
+        "verdicts": {
+          "v_bind": {
+            "reason": "execution_integrity_not_verified",
+            "status": "INSUFFICIENT"
+          },
+          "v_claim": {
+            "reason": "ticket_mismatch",
+            "status": "FALSIFIED"
+          },
+          "v_hist": {
+            "reason": "checkpoint_equivocation",
+            "status": "FALSIFIED"
+          }
+        },
+        "wall_seconds": 177.04894913197495
+      },
+      "scope_close": {
+        "confirmation_seconds": 158.48403366538696,
+        "exit_code": 0,
+        "mean_confirmation_seconds_per_tx": 22.640576237912423,
+        "offline_verify_seconds": 0.12713749590329826,
+        "policy": "scope_close",
+        "total_calldata_bytes": 10076,
+        "total_fee_wei": 6476761104089,
+        "total_gas_used": 4306411,
+        "transaction_count": 7,
+        "verdicts": {
+          "v_bind": {
+            "reason": "private_response_bytes_verified",
+            "status": "VERIFIED"
+          },
+          "v_claim": {
+            "reason": "ticket_match",
+            "status": "VERIFIED"
+          },
+          "v_hist": {
+            "reason": "public_execution_integrity_verified",
+            "status": "VERIFIED"
+          }
+        },
+        "wall_seconds": 163.5217249179259
+      },
+      "transition": {
+        "confirmation_seconds": 1400.4018247001804,
+        "exit_code": 0,
+        "mean_confirmation_seconds_per_tx": 26.422675937739253,
+        "offline_verify_seconds": 0.1439182530157268,
+        "policy": "transition",
+        "total_calldata_bytes": 82772,
+        "total_fee_wei": 32240868427149,
+        "total_gas_used": 32763700,
+        "transaction_count": 53,
+        "verdicts": {
+          "v_bind": {
+            "reason": "private_response_bytes_verified",
+            "status": "VERIFIED"
+          },
+          "v_claim": {
+            "reason": "ticket_match",
+            "status": "VERIFIED"
+          },
+          "v_hist": {
+            "reason": "public_execution_integrity_verified",
+            "status": "VERIFIED"
+          }
+        },
+        "wall_seconds": 1427.3029390969314
+      }
+    },
+    "poll_interval_seconds": 2.0,
+    "provenance": "The initial run deployed the registry and stopped during scope_close. The completed evaluation reused the registry. The four transactions below were checked against public Sepolia receipts and are excluded from summary.json. Their confirmation durations were not retained.",
+    "reconciliation": {
+      "at_block": 12390733,
+      "completed_evaluation_fee_wei": 52741789126305,
+      "completed_evaluation_transactions": 146,
+      "remaining_balance_wei": 49940190893634895,
+      "total_fee_wei": 59809106365105,
+      "total_transactions": 150
+    },
+    "registry_address": "0x3982b16753cdf4acfa41b8f478b76d2d3ecb5d92",
+    "remaining_balance_eth": "0.049940190893634895",
+    "runtime_code_sha256": "963a45a1951258cefc4bfba04c5977eee69abd052469c941c0944490eb440a76",
+    "total_spent_eth": "0.000059809106365105",
+    "transaction_block_range": [
+      12390415,
+      12390732
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "policy": "scope_close",
+  "checkpoint_count": 7,
+  "same_public_keys": true,
+  "root_hashes_differ": true,
+  "proposed_axis": "v_hist",
+  "cases": {
+    "normal": {
+      "otel": {
+        "status": "VERIFIED",
+        "reason": "otel_trace_structure_verified"
+      },
+      "signed_log": {
+        "status": "VERIFIED",
+        "reason": "signed_log_signatures_and_dag_verified"
+      },
+      "proposed": {
+        "status": "VERIFIED",
+        "reason": "public_execution_integrity_verified"
+      },
+      "v_claim": {
+        "status": "VERIFIED",
+        "reason": "ticket_match"
+      },
+      "v_bind": {
+        "status": "VERIFIED",
+        "reason": "private_response_bytes_verified"
+      },
+      "dag_root": "0de4446a2c626b7baff8c1eb4c5d61823afd8c2087b78c809ad36b0ef57da3d2",
+      "checkpoint_root": "d82caf82498a0a115b0593ee8b3d7261cf1361fa10918beff8442a226a4ced89"
+    },
+    "same-key-rewrite": {
+      "otel": {
+        "status": "VERIFIED",
+        "reason": "otel_trace_structure_verified"
+      },
+      "signed_log": {
+        "status": "VERIFIED",
+        "reason": "signed_log_signatures_and_dag_verified"
+      },
+      "proposed": {
+        "status": "FALSIFIED",
+        "reason": "checkpoint_equivocation"
+      },
+      "v_claim": {
+        "status": "FALSIFIED",
+        "reason": "ticket_mismatch"
+      },
+      "v_bind": {
+        "status": "INSUFFICIENT",
+        "reason": "execution_integrity_not_verified"
+      },
+      "dag_root": "901597e45a6f5baf7777af3e98c1dd5de600ba75128b6a4ff65b6429bc127cce",
+      "checkpoint_root": "86359ff5ac943e403611428ab4cd8bbfafc97958d6a564618583869c7a3b9dc8",
+      "original_checkpoints_replay": {
+        "status": "FALSIFIED",
+        "reason": "prefix_root_mismatch"
+      }
+    },
+    "same-key-single-edit": {
+      "otel": {
+        "status": "VERIFIED",
+        "reason": "otel_trace_structure_verified"
+      },
+      "signed_log": {
+        "status": "VERIFIED",
+        "reason": "signed_log_signatures_and_dag_verified"
+      },
+      "proposed": {
+        "status": "FALSIFIED",
+        "reason": "checkpoint_equivocation"
+      },
+      "v_claim": {
+        "status": "VERIFIED",
+        "reason": "ticket_match"
+      },
+      "v_bind": {
+        "status": "INSUFFICIENT",
+        "reason": "execution_integrity_not_verified"
+      },
+      "dag_root": "9e734c1158f7fc715a923b201bf681d9525c73c3356a219f3045fe88101eecac",
+      "checkpoint_root": "a15450dd28805edb69e5b55d67afc3293d2ed0d6b4b2f46ad12436879392cc36",
+      "original_checkpoints_replay": {
+        "status": "FALSIFIED",
+        "reason": "prefix_root_mismatch"
+      }
+    },
+    "scope-omission": {
+      "otel": {
+        "status": "VERIFIED",
+        "reason": "otel_trace_structure_verified"
+      },
+      "signed_log": {
+        "status": "INSUFFICIENT",
+        "reason": "missing_declared_scope"
+      },
+      "proposed": {
+        "status": "INSUFFICIENT",
+        "reason": "missing_declared_scope"
+      },
+      "v_claim": {
+        "status": "VERIFIED",
+        "reason": "ticket_match"
+      },
+      "v_bind": {
+        "status": "INSUFFICIENT",
+        "reason": "execution_integrity_not_verified"
+      },
+      "dag_root": "0de4446a2c626b7baff8c1eb4c5d61823afd8c2087b78c809ad36b0ef57da3d2",
+      "checkpoint_root": "d82caf82498a0a115b0593ee8b3d7261cf1361fa10918beff8442a226a4ced89"
+    }
+  }
+}

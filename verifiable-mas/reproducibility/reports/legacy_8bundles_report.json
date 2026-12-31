@@ -1,0 +1,600 @@
+{
+  "method": {
+    "verification": "History only. SHA-256 checked against archived proof_pin, then SDK pins computed for the original and terminal-only registration sets. Registry trust is archive supplied.",
+    "scope_close_as_per_event": "Terminal-only snapshot with the per-event verifier. Missing intermediate registrations leave history evidence insufficient.",
+    "per_event": "Archived Anvil transactions matched by hash and checked against signed checkpoint calldata.",
+    "scope_close": "Original terminal calldata replayed on a fresh local deployment of the archived registry.",
+    "full_package": "One publishPackage of the canonical v2 public proof on a fresh local deployment of the archived registry.",
+    "gas": "Successful publications only, excluding deployments. Each fresh counter starts at zero. The first SSTORE changes zero to nonzero. Later increments update a nonzero slot. Cold/warm access resets per transaction.",
+    "archived_terminal_subset": "Terminal receipts within per_event already have a nonzero counter. This warm-state subset omits the first-write cost.",
+    "statistics": "Sample standard deviation and inclusive Q3 minus Q1 over run totals."
+  },
+  "runs": [
+    {
+      "trial": "N-01",
+      "condition": "N",
+      "package_digest": "cc00c0e91263b8d678737d0dd4158ca3f3626909ebfd1bb81328b725a1062576",
+      "snapshot_sha256": "b509a9a87f3faddb874d549a9228875e95f10539193acf46d2451221a6c73d73",
+      "verdicts": {
+        "per_event": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership"
+          ],
+          "details": {}
+        },
+        "scope_close": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership",
+            "ordering_mode:offchain_fallback"
+          ],
+          "details": {}
+        },
+        "scope_close_as_per_event": {
+          "status": "INSUFFICIENT",
+          "reason": "missing_checkpoint",
+          "checks": [],
+          "details": {}
+        }
+      },
+      "costs": {
+        "full_package": {
+          "transactions": 1,
+          "gas_used": 5269860,
+          "calldata_bytes": 131268
+        },
+        "per_event": {
+          "transactions": 36,
+          "gas_used": 6405002,
+          "calldata_bytes": 56432
+        },
+        "scope_close": {
+          "transactions": 3,
+          "gas_used": 544917,
+          "calldata_bytes": 4524
+        },
+        "archived_terminal_subset": {
+          "transactions": 3,
+          "gas_used": 527817,
+          "calldata_bytes": 4524
+        }
+      }
+    },
+    {
+      "trial": "N-02",
+      "condition": "N",
+      "package_digest": "88ea1369c7dd89e95e1feac4ed53f519652081d5852f46ab99752ca6b1a04663",
+      "snapshot_sha256": "4e460f1f84692ea3b7c2bc85e59dd784d70d09cffa6d244bed22f011fd6c4edd",
+      "verdicts": {
+        "per_event": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership"
+          ],
+          "details": {}
+        },
+        "scope_close": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership",
+            "ordering_mode:offchain_fallback"
+          ],
+          "details": {}
+        },
+        "scope_close_as_per_event": {
+          "status": "INSUFFICIENT",
+          "reason": "missing_checkpoint",
+          "checks": [],
+          "details": {}
+        }
+      },
+      "costs": {
+        "full_package": {
+          "transactions": 1,
+          "gas_used": 5269890,
+          "calldata_bytes": 131268
+        },
+        "per_event": {
+          "transactions": 36,
+          "gas_used": 6405014,
+          "calldata_bytes": 56432
+        },
+        "scope_close": {
+          "transactions": 3,
+          "gas_used": 544905,
+          "calldata_bytes": 4524
+        },
+        "archived_terminal_subset": {
+          "transactions": 3,
+          "gas_used": 527805,
+          "calldata_bytes": 4524
+        }
+      }
+    },
+    {
+      "trial": "N-03",
+      "condition": "N",
+      "package_digest": "52464b64dbd1eedf2b8bdc274d4622e58118354965bb40aa9c5d69b27c3aa7ea",
+      "snapshot_sha256": "4586b934fa0c1ded9d925832bc956812706989410e695f0a647850351c8dfe34",
+      "verdicts": {
+        "per_event": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership"
+          ],
+          "details": {}
+        },
+        "scope_close": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership",
+            "ordering_mode:offchain_fallback"
+          ],
+          "details": {}
+        },
+        "scope_close_as_per_event": {
+          "status": "INSUFFICIENT",
+          "reason": "missing_checkpoint",
+          "checks": [],
+          "details": {}
+        }
+      },
+      "costs": {
+        "full_package": {
+          "transactions": 1,
+          "gas_used": 5269860,
+          "calldata_bytes": 131268
+        },
+        "per_event": {
+          "transactions": 36,
+          "gas_used": 6404510,
+          "calldata_bytes": 56432
+        },
+        "scope_close": {
+          "transactions": 3,
+          "gas_used": 544881,
+          "calldata_bytes": 4524
+        },
+        "archived_terminal_subset": {
+          "transactions": 3,
+          "gas_used": 527781,
+          "calldata_bytes": 4524
+        }
+      }
+    },
+    {
+      "trial": "N-04",
+      "condition": "N",
+      "package_digest": "b9b2f5c50505b00b3fbc486dd3cb1011d17b17a328d00483bb4e285584a7fde0",
+      "snapshot_sha256": "efb1d5ede891bbfd364b912810bd1ca3786ad7ef1dbbf7a55c5df9d9f3642154",
+      "verdicts": {
+        "per_event": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership"
+          ],
+          "details": {}
+        },
+        "scope_close": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership",
+            "ordering_mode:offchain_fallback"
+          ],
+          "details": {}
+        },
+        "scope_close_as_per_event": {
+          "status": "INSUFFICIENT",
+          "reason": "missing_checkpoint",
+          "checks": [],
+          "details": {}
+        }
+      },
+      "costs": {
+        "full_package": {
+          "transactions": 1,
+          "gas_used": 5269890,
+          "calldata_bytes": 131268
+        },
+        "per_event": {
+          "transactions": 36,
+          "gas_used": 6404942,
+          "calldata_bytes": 56432
+        },
+        "scope_close": {
+          "transactions": 3,
+          "gas_used": 544905,
+          "calldata_bytes": 4524
+        },
+        "archived_terminal_subset": {
+          "transactions": 3,
+          "gas_used": 527805,
+          "calldata_bytes": 4524
+        }
+      }
+    },
+    {
+      "trial": "F_A-01",
+      "condition": "F_A",
+      "package_digest": "55c0a65f6f6c8654471650ec579f11f025971dbbd413cc5b536ec0d44d473409",
+      "snapshot_sha256": "bf2256bfea107bb84d1046cc6bee1df412d16cb2f7b1bffa9667c6853b100b5d",
+      "verdicts": {
+        "per_event": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership"
+          ],
+          "details": {}
+        },
+        "scope_close": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership",
+            "ordering_mode:offchain_fallback"
+          ],
+          "details": {}
+        },
+        "scope_close_as_per_event": {
+          "status": "INSUFFICIENT",
+          "reason": "missing_checkpoint",
+          "checks": [],
+          "details": {}
+        }
+      },
+      "costs": {
+        "full_package": {
+          "transactions": 1,
+          "gas_used": 5269890,
+          "calldata_bytes": 131268
+        },
+        "per_event": {
+          "transactions": 36,
+          "gas_used": 6404966,
+          "calldata_bytes": 56432
+        },
+        "scope_close": {
+          "transactions": 3,
+          "gas_used": 544917,
+          "calldata_bytes": 4524
+        },
+        "archived_terminal_subset": {
+          "transactions": 3,
+          "gas_used": 527817,
+          "calldata_bytes": 4524
+        }
+      }
+    },
+    {
+      "trial": "F_A-02",
+      "condition": "F_A",
+      "package_digest": "f524cfd7bf4a2ef5fd1ccb884046ea0bb62d113b93990183cb1090da5813cfff",
+      "snapshot_sha256": "a00522c000d9c0a387464cb17877af837776b97a1a5257d92f8145ed514009de",
+      "verdicts": {
+        "per_event": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership"
+          ],
+          "details": {}
+        },
+        "scope_close": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership",
+            "ordering_mode:offchain_fallback"
+          ],
+          "details": {}
+        },
+        "scope_close_as_per_event": {
+          "status": "INSUFFICIENT",
+          "reason": "missing_checkpoint",
+          "checks": [],
+          "details": {}
+        }
+      },
+      "costs": {
+        "full_package": {
+          "transactions": 1,
+          "gas_used": 5269890,
+          "calldata_bytes": 131268
+        },
+        "per_event": {
+          "transactions": 36,
+          "gas_used": 6405002,
+          "calldata_bytes": 56432
+        },
+        "scope_close": {
+          "transactions": 3,
+          "gas_used": 544905,
+          "calldata_bytes": 4524
+        },
+        "archived_terminal_subset": {
+          "transactions": 3,
+          "gas_used": 527805,
+          "calldata_bytes": 4524
+        }
+      }
+    },
+    {
+      "trial": "F_A-03",
+      "condition": "F_A",
+      "package_digest": "99f6ccd6e981fa08f7d22165d7d17530701032185e83550cc9e52ecf211ee55c",
+      "snapshot_sha256": "0c41d0d10230277884e0f3b3d18407e76b5a57d729daa61b1e3578eee44edf6d",
+      "verdicts": {
+        "per_event": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership"
+          ],
+          "details": {}
+        },
+        "scope_close": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership",
+            "ordering_mode:offchain_fallback"
+          ],
+          "details": {}
+        },
+        "scope_close_as_per_event": {
+          "status": "INSUFFICIENT",
+          "reason": "missing_checkpoint",
+          "checks": [],
+          "details": {}
+        }
+      },
+      "costs": {
+        "full_package": {
+          "transactions": 1,
+          "gas_used": 5269890,
+          "calldata_bytes": 131268
+        },
+        "per_event": {
+          "transactions": 36,
+          "gas_used": 6404954,
+          "calldata_bytes": 56432
+        },
+        "scope_close": {
+          "transactions": 3,
+          "gas_used": 544905,
+          "calldata_bytes": 4524
+        },
+        "archived_terminal_subset": {
+          "transactions": 3,
+          "gas_used": 527805,
+          "calldata_bytes": 4524
+        }
+      }
+    },
+    {
+      "trial": "F_A-04",
+      "condition": "F_A",
+      "package_digest": "4a16426a068f59bd11f51fc4eedcd33635b67b9d57f28e38cd5925645af271b3",
+      "snapshot_sha256": "f41cbb3eeb5bf2f4b03cf958f71a731a8e63b2d7553f49e5582f8f61d32b1879",
+      "verdicts": {
+        "per_event": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership"
+          ],
+          "details": {}
+        },
+        "scope_close": {
+          "status": "VERIFIED",
+          "reason": "public_execution_integrity_verified",
+          "checks": [
+            "actor_signatures",
+            "registered_prefixes",
+            "declared_scope_closure",
+            "reciprocal_exchanges",
+            "execution_seal",
+            "result_membership",
+            "ordering_mode:offchain_fallback"
+          ],
+          "details": {}
+        },
+        "scope_close_as_per_event": {
+          "status": "INSUFFICIENT",
+          "reason": "missing_checkpoint",
+          "checks": [],
+          "details": {}
+        }
+      },
+      "costs": {
+        "full_package": {
+          "transactions": 1,
+          "gas_used": 5269890,
+          "calldata_bytes": 131268
+        },
+        "per_event": {
+          "transactions": 36,
+          "gas_used": 6404930,
+          "calldata_bytes": 56432
+        },
+        "scope_close": {
+          "transactions": 3,
+          "gas_used": 544917,
+          "calldata_bytes": 4524
+        },
+        "archived_terminal_subset": {
+          "transactions": 3,
+          "gas_used": 527817,
+          "calldata_bytes": 4524
+        }
+      }
+    }
+  ],
+  "dispersion": {
+    "full_package": {
+      "gas_used": {
+        "n": 8,
+        "mean": 5269882.5,
+        "std": 13.887301496588272,
+        "iqr": 7.5,
+        "min": 5269860,
+        "median": 5269890.0,
+        "max": 5269890
+      },
+      "calldata_bytes": {
+        "n": 8,
+        "mean": 131268.0,
+        "std": 0.0,
+        "iqr": 0.0,
+        "min": 131268,
+        "median": 131268.0,
+        "max": 131268
+      }
+    },
+    "per_event": {
+      "gas_used": {
+        "n": 8,
+        "mean": 6404915.0,
+        "std": 166.4932431061393,
+        "iqr": 63.0,
+        "min": 6404510,
+        "median": 6404960.0,
+        "max": 6405014
+      },
+      "calldata_bytes": {
+        "n": 8,
+        "mean": 56432.0,
+        "std": 0.0,
+        "iqr": 0.0,
+        "min": 56432,
+        "median": 56432.0,
+        "max": 56432
+      }
+    },
+    "scope_close": {
+      "gas_used": {
+        "n": 8,
+        "mean": 544906.5,
+        "std": 11.892374507581378,
+        "iqr": 12.0,
+        "min": 544881,
+        "median": 544905.0,
+        "max": 544917
+      },
+      "calldata_bytes": {
+        "n": 8,
+        "mean": 4524.0,
+        "std": 0.0,
+        "iqr": 0.0,
+        "min": 4524,
+        "median": 4524.0,
+        "max": 4524
+      }
+    },
+    "archived_terminal_subset": {
+      "gas_used": {
+        "n": 8,
+        "mean": 527806.5,
+        "std": 11.892374507581378,
+        "iqr": 12.0,
+        "min": 527781,
+        "median": 527805.0,
+        "max": 527817
+      },
+      "calldata_bytes": {
+        "n": 8,
+        "mean": 4524.0,
+        "std": 0.0,
+        "iqr": 0.0,
+        "min": 4524,
+        "median": 4524.0,
+        "max": 4524
+      }
+    }
+  }
+}

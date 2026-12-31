@@ -197,10 +197,12 @@ async def run_case(
     forge_candidate: bool = False,
     honest_non_delivery: bool = False,
     timings: StageTimings | None = None,
+    allow_remote_registry: bool = False,
 ) -> Run:
     rewrite = scenario == Scenario.SAME_KEY_REWRITE
     if rewrite:
-        _require_local_registry(evm)
+        if not allow_remote_registry:
+            _require_local_registry(evm)
         if search_source != "catalog" or (llm is not None and not isinstance(llm, MockLLMClient)):
             raise ValueError("same-key rewrite requires the mock LLM and local catalog")
     original, flow, actors = await _anchored_case(
@@ -222,10 +224,15 @@ async def run_case(
 
 
 async def run_same_key_cases(
-    *, policy: CheckpointPolicy, evm: EvmConfig | None, tcp: bool
+    *,
+    policy: CheckpointPolicy,
+    evm: EvmConfig | None,
+    tcp: bool,
+    allow_remote_registry: bool = False,
 ) -> dict[str, Run]:
     """Derive all submissions from one honest execution, keeping signing keys local."""
-    _require_local_registry(evm)
+    if not allow_remote_registry:
+        _require_local_registry(evm)
     original, flow, actors = await _anchored_case(
         Scenario.NORMAL, policy=policy, evm=evm, tcp=tcp, otel=True
     )

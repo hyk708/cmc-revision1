@@ -1,0 +1,126 @@
+% !TeX program = pdflatex
+% Tech Science Press / Computers, Materials & Continua (CMC)
+% Build: latexmk -pdf -interaction=nonstopmode -halt-on-error cmc-final.tex
+
+\documentclass[cmc,article,submit,moreauthors,pdftex]{Definitions/tsp}
+\input{Definitions/package}
+\input{Definitions/unicode}
+
+% Journal production metadata (assigned by the Editorial Office upon acceptance).
+\continuouspages{}
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{0}
+\issuenum{0}
+\elocationid{0}
+\articlenumber{0}
+\pubyear{2026}
+\doiyear{2026}
+\copyrightyear{2026}
+\datereceived{Day Month Year}
+\dateaccepted{Day Month Year}
+\dateonlinefirst{}
+\datepublished{Day Month Year}
+
+\usepackage[OT1,OT2,T2A,T2B,T2C,T3,T5,T1]{fontenc}
+\usepackage[russian,english]{babel}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{algpseudocode}
+\algrenewcommand\algorithmicindent{2.4em}
+\algrenewcommand\textproc{\textnormal}
+% Reserve room for the publisher's first-page logo without shifting the text block.
+\setlength{\headheight}{38.3pt}
+\addtolength{\headsep}{-26.3pt}
+\AddToHookNext{shipout/after}{\global\headheight=12pt\global\advance\headsep by 26.3pt}
+\emergencystretch=1.5em
+
+% Shared mathematical and formatting macros
+\newcommand{\hashfn}{\mathcal{H}}
+\newcommand{\canonfn}{\mathrm{Enc}}
+\newcommand{\canonsnap}{\mathrm{Enc}_{\mathrm{snap}}}
+\newcommand{\vG}{v_{\mathrm{claim}}}
+\newcommand{\vH}{v_{\mathrm{hist}}}
+\newcommand{\vbind}{v_{\mathrm{bind}}}
+\newcommand{\cmark}{\ensuremath{\bigcirc}}
+\newcommand{\pmark}{\ensuremath{\triangle}}
+\newcommand{\xmark}{\ensuremath{\times}}
+
+% Full title of the paper (Capitalized)
+\Title{Blockchain-Anchored Hierarchical Execution Evidence for Trust-Minimized Multi-Agent AI Systems}
+%\TitleCitation{Blockchain-Anchored Hierarchical Execution Evidence for Trust-Minimized Multi-Agent AI Systems}
+
+% Author ORCID ID: enter ID or remove command
+%\newcommand{\orcidauthorA}{0000-0000-0000-000X} % Add \orcidA{} behind the author's name
+%\newcommand{\orcidauthorB}{0000-0000-0000-000X} % Add \orcidB{} behind the author's name
+
+% Authors, for the paper (add full first names)
+\Author{Hoyun Kim\textsuperscript{1} and Heeyoul Kim\textsuperscript{2,*}}
+%\AuthorCitation{Kim H, Kim H}
+
+% Authors, for metadata in PDF
+\AuthorNames{Hoyun Kim and Heeyoul Kim}
+
+% Affiliations / Addresses (Add [1] after \address if there is only one affiliation.)
+\address{%
+\textsuperscript{1}Department of SW Safety and Cyber Security, Kyonggi University, Suwon-si, Gyeonggi-do, Republic of Korea
+
+\textsuperscript{2}Division of Computer Science and Engineering, Kyonggi University, Suwon-si, Gyeonggi-do, Republic of Korea
+}%
+
+% Contact information of the corresponding author
+\corres{Corresponding Author: Heeyoul Kim. Email: heeyoul.kim@kyonggi.ac.kr}
+
+% Abstract (Single continuous paragraph, 200--400 words, no blank lines or \\, no citations; define abbreviations on first use)
+\abstract{Delegated multi-agent systems (MAS) extend the classic principal-agent problem across autonomous agents and external services, creating an accountability gap when execution outcomes are disputed. Existing approaches predominantly focus on runtime observability and telemetry tracing; although recent studies explore verifiable execution receipts and transparency logs, they still retain centralized trust points---relying on operator-controlled trace export or a single log custodian vulnerable to selective omission and same-key equivocation---whereas recording raw interaction payloads directly on a blockchain compromises confidentiality and inflates on-chain costs. In this paper, we propose a blockchain-anchored hierarchical execution-evidence architecture for trust-minimized auditing in delegated MAS. Our method structures signed agent and service boundary observations into per-scope Merkle directed acyclic graphs (Merkle-DAGs) linked by explicit parent declarations and execution seals, retains private payloads off-chain behind salted cryptographic commitments, and anchors compact cumulative checkpoints on a shared blockchain at user-specified boundaries. During a dispute, an isolated third-party verifier evaluates three orthogonal axes---claim consistency against counterpart observations, history integrity against anchored checkpoints, and selective commitment opening of received response bytes---under fail-closed semantics. In a controlled travel-delegation case study with simulated seller and inbox services, the verifier flagged runtime outcome substitution and candidate injection even when the Merkle-DAG histories remained intact. We timed off-chain evidence processing separately from calls to local and cloud large language model selectors. Using checkpoints from local Anvil and the public Ethereum Sepolia testnet, policy-compatible verifiers detected same-key full-history rewrites that the unanchored signed-log baseline accepted. Under explicit assumptions about faithful boundary capture and independently authenticated references, decoupling off-chain hierarchical commitments from on-chain prefix anchoring reduces reliance on operator-controlled logs and centralized custodians for post-hoc history preservation without exposing raw payloads on-chain.}
+
+\keyword{Multi-agent systems; execution evidence; blockchain; Merkle-DAG; selective disclosure; trust minimization; verifiability}
+
+\makeatletter
+\ifdefined\CMCSubmissionLayout\else\@fleqnfalse\fi
+\makeatother
+\begin{document}
+
+\input{sections/front}
+\input{sections/architecture}
+\input{sections/evaluation}
+
+% Per Tech Science Press / CMC guidelines, specific funding grant numbers appear only in the Funding Statement.
+\acknowledgement{During the preparation of this manuscript, the authors used Google Gemini for language editing and stylistic refinement. The authors subsequently reviewed and revised the relevant content and accept full responsibility for the article.}
+
+\funding{This research was supported by Basic Science Research Program through the National Research Foundation of Korea (NRF) funded by the Ministry of Education (RS-2020-NR049579). This work was supported by Kyonggi University's Graduate Research Assistantship 2026.}
+
+\authorcontributions{The authors confirm contribution to the paper as follows: Conceptualization, Hoyun Kim and Heeyoul Kim; methodology, Hoyun Kim; software, Hoyun Kim; validation, Hoyun Kim and Heeyoul Kim; formal analysis, Hoyun Kim; investigation, Hoyun Kim; data curation, Hoyun Kim; writing---original draft preparation, Hoyun Kim; writing---review and editing, Hoyun Kim and Heeyoul Kim; visualization, Hoyun Kim; supervision, Heeyoul Kim; project administration, Heeyoul Kim; funding acquisition, Heeyoul Kim. All authors reviewed and approved the final version of the manuscript.}
+
+\availabilityofdataandmaterials{The package for independent reproduction includes MIT-licensed source code, the smart contract (\texttt{IntegrityRegistry.sol}), automated security tests, sanitized execution logs, frozen metrics (\texttt{cmc\_metrics\_frozen.json}), and the offline replay script (\texttt{./scripts/\allowbreak{}reproduce\_paper.sh -{}-offline}). The permanent public repository URL will be finalized at camera-ready publication.}
+
+\ethicsapproval{Not applicable.}
+
+\conflictsofinterest{The authors declare no conflicts of interest.}
+
+\abbreviations{Abbreviations}{\indent The following abbreviations are used in this manuscript:\par\smallskip
+\noindent
+\begin{tabular}{@{}ll}
+A2A & Agent2Agent\\
+EVM & Ethereum Virtual Machine\\
+IPFS & InterPlanetary File System\\
+IQR & Interquartile Range\\
+JCS & JSON Canonicalization Scheme\\
+MAS & Multi-Agent System\\
+MCP & Model Context Protocol\\
+OTel & OpenTelemetry\\
+PROV-DM & Provenance Data Model\\
+RPC & Remote Procedure Call\\
+SCITT & Supply Chain Integrity, Transparency, and Trust\\
+SD & Standard Deviation\\
+zkTLS & Zero-Knowledge Transport Layer Security\\
+zkVM & Zero-Knowledge Virtual Machine
+\end{tabular}}
+
+{\raggedright
+\reftitle{References}
+\input{sections/references}
+}
+\end{document}

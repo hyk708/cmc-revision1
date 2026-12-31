@@ -378,9 +378,12 @@ async def run_same_key_comparison_async(
     evm: EvmConfig | None = None,
     tcp: bool = False,
     export_dir: Path | None = None,
+    allow_remote_registry: bool = False,
 ) -> dict[str, JsonValue]:
     """Compare trace presence, signed-log consistency and anchored execution history."""
-    runs = await run_same_key_cases(policy=policy, evm=evm, tcp=tcp)
+    runs = await run_same_key_cases(
+        policy=policy, evm=evm, tcp=tcp, allow_remote_registry=allow_remote_registry
+    )
     original = runs[Scenario.NORMAL.value]
     rewrite = runs[Scenario.SAME_KEY_REWRITE.value]
     snapshot = original.bundle.snapshot
@@ -425,7 +428,14 @@ def run_same_key_comparison(
     evm: EvmConfig | None = None,
     tcp: bool = False,
     export_dir: Path | None = None,
+    allow_remote_registry: bool = False,
 ) -> dict[str, JsonValue]:
     return asyncio.run(
-        run_same_key_comparison_async(policy=policy, evm=evm, tcp=tcp, export_dir=export_dir)
+        run_same_key_comparison_async(
+            policy=policy,
+            evm=evm,
+            tcp=tcp,
+            export_dir=export_dir,
+            allow_remote_registry=allow_remote_registry,
+        )
     )

@@ -1,0 +1,1539 @@
+% !TeX program = pdflatex
+%DIF LATEXDIFF DIFFERENCE FILE
+%DIF DEL /Users/nooyom/agent/paper/cmc_r1_original/cmc-final.tex   Wed Dec 23 00:01:52 2026
+%DIF ADD /Users/nooyom/agent/paper/cmc_final/cmc-final.tex         Wed Dec 30 14:43:50 2026
+% Tech Science Press / Computers, Materials & Continua (CMC)
+% Build: latexmk -pdf -interaction=nonstopmode -halt-on-error cmc-final.tex
+
+\documentclass[cmc,article,submit,moreauthors,pdftex]{Definitions/tsp}
+%%%%Update on 30 November 2023%%%
+\usepackage[normalem]{ulem} % For using the command \uuline{} in the \abstract 
+\usepackage{amsfonts} % Use for some special math mark
+%%\usepackage{pxfonts} % Use for some special math mark 
+%\usepackage{wasysym} % Use for some special mark
+%\usepackage{subfigure} % For some paper the use \subfigure
+\usepackage{mathcomp} % For permille mark
+\usepackage{CJKutf8} % For Chinese font
+\usepackage{pifont} % For some special mark 
+\usepackage{bm} % Forr math enviroment bold format
+\usepackage{bbm} % For some math fancy characters
+\graphicspath{{./Definitions/}} % Use for import path the figures paper used
+
+\makeatletter
+\def\T@n@@nc@d@ngM@cr@M@d{}
+\def\LY@n@@nc@d@ngM@cr@M@d{}
+\makeatother
+
+\let\orignewcommand\newcommand  % Store the original \newcommand
+\let\newcommand\providecommand  % Make \newcommand behave like \providecommand
+\usepackage{verse}
+\let\newcommand\orignewcommand  % Use the original `\newcommand` in future
+\makeatletter
+\renewcommand*{\theHpoemline}{\arabic{verse@envctr}.\arabic{poemline}} % Use the original definition from verse.sty
+\makeatother
+
+% Define a matrix envrioment
+\newsavebox\foobox
+\newcommand{\slantbox}[2][.2]{\mbox{%
+        \sbox{\foobox}{#2}%
+        \hskip\wd\foobox
+        \pdfsave
+        \pdfsetmatrix{1 0 #1 1}%
+        \llap{\usebox{\foobox}}%
+        \pdfrestore
+}}
+
+%\setlength{\fboxsep}{0cm}
+
+% Define triangledown mark
+\let\oldblacktriangledown\blacktriangledown
+
+% Define italic In, Max
+\newcommand{\mmathit}[1]{
+  \ifthenelse{\equal{#1}{\ln}}{\mathit{ln}}{
+    \ifthenelse{\equal{#1}{\max}}{\mathit{max}}{\mathit{#1}}
+  }
+}
+\makeatother
+\robustify{\footnote}
+
+\DeclareUnicodeCharacter{1E45}{\.{n}}
+\DeclareUnicodeCharacter{1E41}{\.{m}}
+\DeclareUnicodeCharacter{2003}{\quad}
+%\DeclareUnicodeCharacter{0177}{\^{y}}
+%\DeclareUnicodeCharacter{101}{\={a}}
+\DeclareUnicodeCharacter{2009}{\thinspace}
+\DeclareUnicodeCharacter{2002}{\enspace{}}
+\DeclareUnicodeCharacter{2005}{\thinspace}
+\DeclareUnicodeCharacter{0263}{\textipa{G}}
+%\DeclareUnicodeCharacter{117}{\.{e}}
+\DeclareUnicodeCharacter{A0}{~}
+\DeclareUnicodeCharacter{2460}{\textcircled{\scriptsize{1}}}
+\DeclareUnicodeCharacter{2461}{\textcircled{\scriptsize{2}}}
+\DeclareUnicodeCharacter{2462}{\textcircled{\scriptsize{3}}}
+\DeclareUnicodeCharacter{2463}{\textcircled{\scriptsize{4}}}
+\DeclareUnicodeCharacter{2464}{\textcircled{\scriptsize{5}}}
+\DeclareUnicodeCharacter{2465}{\textcircled{\scriptsize{6}}}
+\DeclareUnicodeCharacter{2466}{\textcircled{\scriptsize{7}}}
+\DeclareUnicodeCharacter{2467}{\textcircled{\scriptsize{8}}}
+\DeclareUnicodeCharacter{2468}{\textcircled{\scriptsize{9}}}
+\DeclareUnicodeCharacter{2070}{\textsuperscript{0}}
+\DeclareUnicodeCharacter{2074}{\textsuperscript{4}}
+\DeclareUnicodeCharacter{2075}{\textsuperscript{5}}
+\DeclareUnicodeCharacter{2076}{\textsuperscript{6}}
+\DeclareUnicodeCharacter{2077}{\textsuperscript{7}}
+\DeclareUnicodeCharacter{2078}{\textsuperscript{8}}
+\DeclareUnicodeCharacter{2079}{\textsuperscript{9}}
+\DeclareUnicodeCharacter{02C2}{<}
+\DeclareUnicodeCharacter{2033}{\relax\ifmmode '' \else $''$\fi}
+\DeclareUnicodeCharacter{2034}{\relax\ifmmode ''' \else $'''$\fi}
+\DeclareUnicodeCharacter{2026}{\relax\ifmmode … \else $\ldots$\fi}
+\DeclareUnicodeCharacter{0229}{\c{e}}
+\DeclareUnicodeCharacter{016F}{\r{u}}
+%\DeclareUnicodeCharacter{0218}{\cb{S}}
+%\DeclareUnicodeCharacter{0219}{\cb{s}}
+%\DeclareUnicodeCharacter{021B}{\cb{t}}
+\DeclareUnicodeCharacter{127}{\relax\ifmmode\rm\hbar\else $\rm\hbar$\fi}
+\DeclareUnicodeCharacter{3AC}{\relax\ifmmode\acute{\alpha}\else $\acute{\alpha}$\fi}
+\DeclareUnicodeCharacter{3AD}{\relax\ifmmode\acute{\varepsilon}\else $\acute{\varepsilon}$\fi}
+\DeclareUnicodeCharacter{3AE}{\relax\ifmmode\acute{\eta}\else $\acute{\eta}$\fi}
+\DeclareUnicodeCharacter{3AF}{\relax\ifmmode\acute{\iota}\else $\acute{\iota}$\fi}
+\DeclareUnicodeCharacter{3CC}{\relax\ifmmode\acute{o}\else $\acute{o}$\fi}
+\DeclareUnicodeCharacter{3CD}{\relax\ifmmode\acute{\upsilon}\else $\acute{\upsilon}$\fi}
+\DeclareUnicodeCharacter{3CE}{\relax\ifmmode\acute{\omega}\else $\acute{\omega}$\fi}
+\DeclareUnicodeCharacter{391}{A}
+\DeclareUnicodeCharacter{392}{B}
+\DeclareUnicodeCharacter{395}{E}
+\DeclareUnicodeCharacter{396}{Z}
+\DeclareUnicodeCharacter{397}{H}
+\DeclareUnicodeCharacter{399}{I}
+\DeclareUnicodeCharacter{39A}{K}
+\DeclareUnicodeCharacter{39C}{M}
+\DeclareUnicodeCharacter{39D}{N}
+\DeclareUnicodeCharacter{39F}{O}
+\DeclareUnicodeCharacter{3A1}{P}
+\DeclareUnicodeCharacter{3A4}{T}
+\DeclareUnicodeCharacter{3A7}{X}
+
+\DeclareUnicodeCharacter{27E6}{\relax\ifmmode \llbracket \else $\llbracket$\fi}
+\DeclareUnicodeCharacter{27E7}{\relax\ifmmode \rrbracket \else $\rrbracket$\fi}
+\DeclareUnicodeCharacter{00B5}{\relax\ifmmode \mu{} \else $\mu$\fi}
+\DeclareUnicodeCharacter{1D434}{\relax\ifmmode A \else $A$\fi}
+\DeclareUnicodeCharacter{1D435}{\relax\ifmmode B \else $B$\fi}
+\DeclareUnicodeCharacter{1D436}{\relax\ifmmode C \else $C$\fi}
+\DeclareUnicodeCharacter{1D437}{\relax\ifmmode D \else $D$\fi}
+\DeclareUnicodeCharacter{1D438}{\relax\ifmmode E \else $E$\fi}
+\DeclareUnicodeCharacter{1D439}{\relax\ifmmode F \else $F$\fi}
+\DeclareUnicodeCharacter{1D43A}{\relax\ifmmode G \else $G$\fi}
+\DeclareUnicodeCharacter{1D43B}{\relax\ifmmode H \else $H$\fi}
+\DeclareUnicodeCharacter{1D43C}{\relax\ifmmode I \else $I$\fi}
+\DeclareUnicodeCharacter{1D43D}{\relax\ifmmode J \else $J$\fi}
+\DeclareUnicodeCharacter{1D43E}{\relax\ifmmode K \else $K$\fi}
+\DeclareUnicodeCharacter{1D43F}{\relax\ifmmode L \else $L$\fi}
+\DeclareUnicodeCharacter{1D440}{\relax\ifmmode M \else $M$\fi}
+\DeclareUnicodeCharacter{1D441}{\relax\ifmmode N \else $N$\fi}
+\DeclareUnicodeCharacter{1D442}{\relax\ifmmode O \else $O$\fi}
+\DeclareUnicodeCharacter{1D443}{\relax\ifmmode P \else $P$\fi}
+\DeclareUnicodeCharacter{1D444}{\relax\ifmmode Q \else $Q$\fi}
+\DeclareUnicodeCharacter{1D445}{\relax\ifmmode R \else $R$\fi}
+\DeclareUnicodeCharacter{1D446}{\relax\ifmmode S \else $S$\fi}
+\DeclareUnicodeCharacter{1D447}{\relax\ifmmode T \else $T$\fi}
+\DeclareUnicodeCharacter{1D448}{\relax\ifmmode U \else $U$\fi}
+\DeclareUnicodeCharacter{1D449}{\relax\ifmmode V \else $V$\fi}
+\DeclareUnicodeCharacter{1D44A}{\relax\ifmmode W \else $W$\fi}
+\DeclareUnicodeCharacter{1D44B}{\relax\ifmmode X \else $X$\fi}
+\DeclareUnicodeCharacter{1D44C}{\relax\ifmmode Y \else $Y$\fi}
+\DeclareUnicodeCharacter{1D44D}{\relax\ifmmode Z \else $Z$\fi}
+\DeclareUnicodeCharacter{1D44E}{\relax\ifmmode a \else $a$\fi}
+\DeclareUnicodeCharacter{1D44F}{\relax\ifmmode b \else $b$\fi}
+\DeclareUnicodeCharacter{1D450}{\relax\ifmmode c \else $c$\fi}
+\DeclareUnicodeCharacter{1D451}{\relax\ifmmode d \else $d$\fi}
+\DeclareUnicodeCharacter{1D452}{\relax\ifmmode e \else $e$\fi}
+\DeclareUnicodeCharacter{1D453}{\relax\ifmmode f \else $f$\fi}
+\DeclareUnicodeCharacter{1D454}{\relax\ifmmode g \else $g$\fi}
+\DeclareUnicodeCharacter{1D456}{\relax\ifmmode i \else $i$\fi}
+\DeclareUnicodeCharacter{1D457}{\relax\ifmmode j \else $j$\fi}
+\DeclareUnicodeCharacter{1D458}{\relax\ifmmode k \else $k$\fi}
+\DeclareUnicodeCharacter{1D459}{\relax\ifmmode l \else $l$\fi}
+\DeclareUnicodeCharacter{1D45A}{\relax\ifmmode m \else $m$\fi}
+\DeclareUnicodeCharacter{1D45B}{\relax\ifmmode n \else $n$\fi}
+\DeclareUnicodeCharacter{1D45C}{\relax\ifmmode o \else $o$\fi}
+\DeclareUnicodeCharacter{1D45D}{\relax\ifmmode p \else $p$\fi}
+\DeclareUnicodeCharacter{1D45E}{\relax\ifmmode q \else $q$\fi}
+\DeclareUnicodeCharacter{1D45F}{\relax\ifmmode r \else $r$\fi}
+\DeclareUnicodeCharacter{1D460}{\relax\ifmmode s \else $s$\fi}
+\DeclareUnicodeCharacter{1D461}{\relax\ifmmode t \else $t$\fi}
+\DeclareUnicodeCharacter{1D462}{\relax\ifmmode u \else $u$\fi}
+\DeclareUnicodeCharacter{1D463}{\relax\ifmmode v \else $v$\fi}
+\DeclareUnicodeCharacter{1D464}{\relax\ifmmode w \else $w$\fi}
+\DeclareUnicodeCharacter{1D465}{\relax\ifmmode x \else $x$\fi}
+\DeclareUnicodeCharacter{1D466}{\relax\ifmmode y \else $y$\fi}
+\DeclareUnicodeCharacter{1D467}{\relax\ifmmode z \else $z$\fi}
+
+\DeclareUnicodeCharacter{1E67}{\.{\v s}}
+\DeclareUnicodeCharacter{1E11}{\relax\ifmmode \c{d} \else $\c{d}$\fi}
+\DeclareUnicodeCharacter{1ECB}{\relax\ifmmode \d{i} \else $\d{i}$\fi}
+\DeclareUnicodeCharacter{1D8D}{\relax\ifmmode \textlhookx \else $\textlhookx$\fi}
+\DeclareUnicodeCharacter{104}{\relax\ifmmode \k{A} \else $\k{A}$\fi}
+\DeclareUnicodeCharacter{211E}{\relax\ifmmode \textrecipe \else $\textrecipe$\fi}
+\DeclareUnicodeCharacter{29D}{\relax\ifmmode \textctj \else $\textctj$\fi}
+
+\DeclareUnicodeCharacter{1E2E}{\'{\"I}}
+\DeclareUnicodeCharacter{23F}{\textrts}
+
+\DeclareUnicodeCharacter{2C73}{\varw}
+
+\DeclareUnicodeCharacter{2127}{\mho}
+
+\DeclareUnicodeCharacter{28C}{\textturnv}
+\DeclareUnicodeCharacter{252}{\textturnscripta}
+\DeclareUnicodeCharacter{259}{\schwa}
+\DeclareUnicodeCharacter{25B}{\m{e}}
+\DeclareUnicodeCharacter{266}{\m{h}}
+\DeclareUnicodeCharacter{127}{\B{h}}
+\DeclareUnicodeCharacter{27E}{\textfishhookr}
+\DeclareUnicodeCharacter{281}{\textinvscr}
+
+
+
+% Journal production metadata (assigned by the Editorial Office upon acceptance).
+\continuouspages{}
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{0}
+\issuenum{0}
+\elocationid{0}
+\articlenumber{0}
+\pubyear{2026}
+\doiyear{2026}
+\copyrightyear{2026}
+\datereceived{Day Month Year}
+\dateaccepted{Day Month Year}
+\dateonlinefirst{}
+\datepublished{Day Month Year}
+
+\usepackage[OT1,OT2,T2A,T2B,T2C,T3,T5,T1]{fontenc}
+\usepackage[russian,english]{babel}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{algpseudocode}
+\algrenewcommand\algorithmicindent{2.4em}
+\algrenewcommand\textproc{\textnormal}
+% Reserve room for the publisher's first-page logo without shifting the text block.
+\setlength{\headheight}{38.3pt}
+\addtolength{\headsep}{-26.3pt}
+\AddToHookNext{shipout/after}{\global\headheight=12pt\global\advance\headsep by 26.3pt}
+\emergencystretch=1.5em
+
+% Shared mathematical and formatting macros
+\newcommand{\hashfn}{\mathcal{H}}
+\newcommand{\canonfn}{\mathrm{Enc}}
+\newcommand{\canonsnap}{\mathrm{Enc}_{\mathrm{snap}}}
+\newcommand{\vG}{v_{\mathrm{claim}}}
+\newcommand{\vH}{v_{\mathrm{hist}}}
+\newcommand{\vbind}{v_{\mathrm{bind}}}
+\newcommand{\cmark}{\ensuremath{\bigcirc}}
+\newcommand{\pmark}{\ensuremath{\triangle}}
+\newcommand{\xmark}{\ensuremath{\times}}
+
+% Full title of the paper (Capitalized)
+\Title{Blockchain-Anchored Hierarchical Execution Evidence for Trust-Minimized Multi-Agent AI Systems}
+%\TitleCitation{Blockchain-Anchored Hierarchical Execution Evidence for Trust-Minimized Multi-Agent AI Systems}
+
+% Author ORCID ID: enter ID or remove command
+%\newcommand{\orcidauthorA}{0000-0000-0000-000X} % Add \orcidA{} behind the author's name
+%\newcommand{\orcidauthorB}{0000-0000-0000-000X} % Add \orcidB{} behind the author's name
+
+% Authors, for the paper (add full first names)
+\Author{Hoyun Kim\textsuperscript{1} and Heeyoul Kim\textsuperscript{2,*}}
+%\AuthorCitation{Kim H, Kim H}
+
+% Authors, for metadata in PDF
+\AuthorNames{Hoyun Kim and Heeyoul Kim}
+
+% Affiliations / Addresses (Add [1] after \address if there is only one affiliation.)
+\address{%
+\textsuperscript{1}Department of SW Safety and Cyber Security, Kyonggi University, Suwon-si, Gyeonggi-do, Republic of Korea
+
+\textsuperscript{2}Division of Computer Science and Engineering, Kyonggi University, Suwon-si, Gyeonggi-do, Republic of Korea
+}%
+
+% Contact information of the corresponding author
+\corres{Corresponding Author: Heeyoul Kim. Email: heeyoul.kim@kyonggi.ac.kr}
+
+% Abstract (Single continuous paragraph, 200--400 words, no blank lines or \\, no citations; define abbreviations on first use)
+%DIF 264c264
+%DIF -------
+\abstract{Delegated multi-agent systems (MAS) extend the classic principal-agent problem across autonomous agents and external services, creating an accountability gap when execution outcomes are disputed. Existing approaches predominantly focus on runtime observability and telemetry tracing; although recent studies explore verifiable execution receipts and transparency logs, they still retain centralized trust points---relying on operator-controlled trace export or a single log custodian vulnerable to selective omission and same-key equivocation---whereas recording raw interaction payloads directly on a blockchain compromises confidentiality and inflates on-chain costs. In this paper, we propose a blockchain-anchored hierarchical execution-evidence architecture for trust-minimized auditing in delegated MAS. Our method structures signed agent and service boundary observations into per-scope Merkle directed acyclic graphs (Merkle-DAGs) linked by explicit parent declarations and execution seals, retains private payloads off-chain behind salted cryptographic commitments, and anchors compact cumulative checkpoints on a shared blockchain at user-specified boundaries. During a dispute, an isolated third-party verifier evaluates three orthogonal axes---claim consistency against counterpart observations, history integrity against anchored checkpoints, and selective commitment opening of received response bytes---under fail-closed semantics. \DIFdelbegin \DIFdel{Experiments on an end-to-end }\DIFdelend \DIFaddbegin \DIFadd{In a controlled }\DIFaddend travel-delegation \DIFdelbegin \DIFdel{prototype demonstrate that the verifier separates }\DIFdelend \DIFaddbegin \DIFadd{case study with simulated seller and inbox services, the verifier flagged }\DIFaddend runtime outcome substitution and candidate injection \DIFdelbegin \DIFdel{from intact }\DIFdelend \DIFaddbegin \DIFadd{even when the }\DIFaddend Merkle-DAG histories \DIFdelbegin \DIFdel{, detects post-hoc commitment tampering, cross-execution replays, and withheld child scopes, and confines selective disclosure strictly to disputed boundaries while quantifying the gas-versus-coverage trade-off across checkpointing policies. These results confirm that }\DIFdelend \DIFaddbegin \DIFadd{remained intact. We timed off-chain evidence processing separately from calls to local and cloud large language model selectors. Using checkpoints from local Anvil and the public Ethereum Sepolia testnet, policy-compatible verifiers detected same-key full-history rewrites that the unanchored signed-log baseline accepted. Under explicit assumptions about faithful boundary capture and independently authenticated references, }\DIFaddend decoupling off-chain hierarchical commitments from on-chain prefix anchoring \DIFdelbegin \DIFdel{eliminates }\DIFdelend \DIFaddbegin \DIFadd{reduces }\DIFaddend reliance on operator-controlled logs and centralized custodians \DIFdelbegin \DIFdel{, providing practical, privacy-preserving verifiability for high-stakes MAS workflows}\DIFdelend \DIFaddbegin \DIFadd{for post-hoc history preservation without exposing raw payloads on-chain}\DIFaddend .} %DIF > 
+%DIF -------
+
+\keyword{Multi-agent systems; execution evidence; blockchain; Merkle-DAG; selective disclosure; trust minimization; verifiability}
+
+\makeatletter
+\ifdefined\CMCSubmissionLayout\else\@fleqnfalse\fi
+\makeatother
+%DIF PREAMBLE EXTENSION ADDED BY LATEXDIFF
+%DIF UNDERLINE PREAMBLE %DIF PREAMBLE
+\RequirePackage[normalem]{ulem} %DIF PREAMBLE
+\RequirePackage{color}\definecolor{RED}{rgb}{1,0,0}\definecolor{BLUE}{rgb}{0,0,1} %DIF PREAMBLE
+\providecommand{\DIFadd}[1]{{\protect\color{blue}\uwave{#1}}} %DIF PREAMBLE
+\providecommand{\DIFdel}[1]{{\protect\color{red}\sout{#1}}} %DIF PREAMBLE
+%DIF SAFE PREAMBLE %DIF PREAMBLE
+\providecommand{\DIFaddbegin}{} %DIF PREAMBLE
+\providecommand{\DIFaddend}{} %DIF PREAMBLE
+\providecommand{\DIFdelbegin}{} %DIF PREAMBLE
+\providecommand{\DIFdelend}{} %DIF PREAMBLE
+\providecommand{\DIFmodbegin}{} %DIF PREAMBLE
+\providecommand{\DIFmodend}{} %DIF PREAMBLE
+%DIF FLOATSAFE PREAMBLE %DIF PREAMBLE
+\providecommand{\DIFaddFL}[1]{\DIFadd{#1}} %DIF PREAMBLE
+\providecommand{\DIFdelFL}[1]{\DIFdel{#1}} %DIF PREAMBLE
+\providecommand{\DIFaddbeginFL}{} %DIF PREAMBLE
+\providecommand{\DIFaddendFL}{} %DIF PREAMBLE
+\providecommand{\DIFdelbeginFL}{} %DIF PREAMBLE
+\providecommand{\DIFdelendFL}{} %DIF PREAMBLE
+%DIF COLORLISTINGS PREAMBLE %DIF PREAMBLE
+\RequirePackage{listings} %DIF PREAMBLE
+\RequirePackage{color} %DIF PREAMBLE
+\lstdefinelanguage{DIFcode}{ %DIF PREAMBLE
+%DIF DIFCODE_UNDERLINE %DIF PREAMBLE
+  moredelim=[il][\color{red}\sout]{\%DIF\ <\ }, %DIF PREAMBLE
+  moredelim=[il][\color{blue}\uwave]{\%DIF\ >\ } %DIF PREAMBLE
+} %DIF PREAMBLE
+\lstdefinestyle{DIFverbatimstyle}{ %DIF PREAMBLE
+	language=DIFcode, %DIF PREAMBLE
+	basicstyle=\ttfamily, %DIF PREAMBLE
+	columns=fullflexible, %DIF PREAMBLE
+	keepspaces=true %DIF PREAMBLE
+} %DIF PREAMBLE
+\lstnewenvironment{DIFverbatim}[1][]{\lstset{style=DIFverbatimstyle}}{} %DIF PREAMBLE
+\lstnewenvironment{DIFverbatim*}[1][]{\lstset{style=DIFverbatimstyle,showspaces=true}}{} %DIF PREAMBLE
+\lstset{extendedchars=\true,inputencoding=utf8}
+
+% Keep only accepted text in PDF metadata and bookmarks.
+\AddToHook{package/hyperref/after}{\pdfstringdefDisableCommands{\def\DIFadd#1{#1}\def\DIFdel#1{}}}
+% Moved deletions remain visible without advancing the bibliography counter.
+\newcommand{\DIFmovedbibitem}[1]{\item[]\hypertarget{#1}{}}
+%DIF END PREAMBLE EXTENSION ADDED BY LATEXDIFF
+
+\begin{document}
+
+\section{Introduction}\label{sec:intro}
+
+Large language model (LLM)-based multi-agent systems (MAS) are evolving from conversational assistants into autonomous delegates that execute diverse real-world tasks across external services, extending well beyond travel booking, purchasing, and automated filings~\cite{ref-react,ref-autogen}. Developers can run agents on their own infrastructure using frameworks such as OpenClaw~\cite{ref-openclaw}, while foundation-model platforms themselves now provide commercial consumer agent services such as Meta's Muse~\cite{ref-meta-muse}. As agents act across external services, establishing execution attribution---who authorized a request and what state transition the service executed---becomes difficult. Litigation over automated web access through Perplexity's Comet browser illustrates this attribution challenge~\cite{ref-amazon-perplexity}. Both users and service providers therefore require verifiable evidence for post-hoc dispute auditing~\cite{ref-chan-visibility}.
+
+Multi-agent delegation extends the principal-agent problem~\cite{ref-jensen-agency} across several boundaries. When an orchestrator assigns subtasks to other agents and invokes external tools, the user sees only part of the execution. Article~12 of the European Union Artificial Intelligence Act (EU AI Act)~\cite{ref-eu-ai-act} requires high-risk AI systems to support automatic event logging. MITRE ATLAS~\cite{ref-mitre-atlas} recommends telemetry logging and monitoring, and the Cloud Security Alliance's MAESTRO framework~\cite{ref-maestro} treats observability as a surface for threat modeling. OpenTelemetry (OTel)~\cite{ref-otel} and the W3C Provenance Data Model (PROV-DM)~\cite{ref-prov} help represent recorded calls and dependencies. However, an operator controlling the runtime, log export, and signing keys can selectively omit traces or re-sign a forged history~\cite{ref-schneier-logs,ref-trace-tamper}. \DIFaddbegin \DIFadd{Wang et al.~\mbox{%DIFAUXCMD
+\cite{ref-wang-survey-2026} }\hskip0pt%DIFAUXCMD
+identify }\emph{\DIFadd{trace assurance}} \DIFadd{as the least developed attribute in their survey of LLM agent tracing. Auditors need to verify execution structure under selective disclosure and separately check whether reports agree with counterpart observations. }\DIFaddend Even with an external collector, trace completeness depends on operator-side export, and auditors must still trust the collector as a centralized custodian.
+
+Relying on centralized observability and provider reputation can be practical when the parties already trust the provider and independent publication would add cost. Two developments warrant revisiting this trade-off. First, as delegated tasks carry economic consequences, operators' incentives can diverge from users' interests. A dispute over the result then calls for evidence outside the operator's sole control. Second, capable open-weight models and local runtimes make self-hosted agent deployments feasible alongside centralized services~\cite{ref-openclaw,ref-ollama,ref-qwen}. Audits across such deployments may involve parties that share no trusted provider. Local log signatures authenticate individual entries but cannot prevent a key-holding signer from equivocating with an alternative history. Anchoring checkpoints on a public blockchain provides a tamper-evident, consensus-ordered reference outside the operator's control~\cite{ref-catena,ref-ethiks,ref-ethereum-pos}.
+
+Placing raw user requests and service responses directly on a public blockchain is impractical, however, because of confidentiality obligations and on-chain data costs. To satisfy both off-chain confidentiality and independent third-party verifiability, we propose a trust-minimized audit architecture that extracts structured boundary events into a scoped Merkle directed acyclic graph (Merkle-DAG) and anchors compact cumulative checkpoints on a blockchain at user-specified boundaries, while keeping raw payloads off-chain behind salted commitments. \DIFaddbegin \DIFadd{We adopt salted hash commitments~\mbox{%DIFAUXCMD
+\cite{ref-halevi-commit}}\hskip0pt%DIFAUXCMD
+, Merkle-DAGs~\mbox{%DIFAUXCMD
+\cite{ref-merkle,ref-ipfs-dag}}\hskip0pt%DIFAUXCMD
+, binary Merkle trees from RFC~9162, Section~2.1~\mbox{%DIFAUXCMD
+\cite{ref-ct}}\hskip0pt%DIFAUXCMD
+, Ed25519 signatures~\mbox{%DIFAUXCMD
+\cite{ref-rfc8032}}\hskip0pt%DIFAUXCMD
+, and an append-only Ethereum Virtual Machine (EVM) registry. The novelty lies in integrating hierarchical multi-scope closure, reciprocal cross-scope exchange commitments, policy-parameterized cumulative checkpoints, and three separate fail-closed verdicts. }\DIFaddend Our main contributions are as follows:
+
+\begin{itemize}
+\item \textbf{Trust-minimized blockchain-anchored audit architecture.} We specify how parties anchor cumulative scope checkpoints at user-specified boundaries\DIFdelbegin \DIFdel{and rely on a shared ledger reference (or pre-dispute snapshot pin) against which a }\DIFdelend \DIFaddbegin \DIFadd{. Under Assumptions~A1--A4, a }\DIFaddend third-party verifier detects \DIFdelbegin \DIFdel{conflicting histories}\DIFdelend \DIFaddbegin \DIFadd{conflicts with anchored prefixes using a pre-dispute snapshot pin}\DIFaddend .
+\item \textbf{Hierarchical events under confidentiality constraints.} We define signed boundary records, a scoped Merkle-DAG for recorded predecessor links and closure, and cross-scope declarations and terminal checkpoint bindings. An auditor can verify these links \DIFaddbegin \DIFadd{for declared scopes }\DIFaddend while the parties retain private payloads off-chain behind salted per-event commitments.
+\item \textbf{Three-axis verification protocol.} We specify separate checks for claim consistency ($\vG$), history integrity ($\vH$), and response-byte binding ($\vbind$). The protocol uses \texttt{VERIFIED}, \texttt{FALSIFIED}, \texttt{INSUFFICIENT}, and \texttt{ERROR} to distinguish disagreements in the evidence from missing prerequisites and verification errors. A verified history can faithfully record a report that contradicts the seller's observation.
+\item \textbf{Evaluation of verification and anchoring trade-offs.} \DIFdelbegin \DIFdel{Using a multi-agent }\DIFdelend \DIFaddbegin \DIFadd{In a controlled }\DIFaddend travel-delegation \DIFdelbegin \DIFdel{prototype}\DIFdelend \DIFaddbegin \DIFadd{case study with simulated seller and inbox services}\DIFaddend , we evaluate three-axis dispute verification, selective payload opening, and the calldata, gas, and latency trade-offs across checkpointing policies. \DIFaddbegin \DIFadd{We test same-key rewrites against unanchored signed logs and policy-compatible verifiers on Ethereum Sepolia. We time local and cloud LLM calls, evidence processing, and confirmations separately.
+}\DIFaddend \end{itemize}
+
+Section~\ref{sec:related} reviews background and related work and identifies the trust-minimization gap. Section~\ref{sec:arch} presents the architecture, hierarchical event structure, anchoring model, and verification protocol. Section~\ref{sec:eval} presents the experimental setup and results. Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss limitations and conclude the paper.
+
+\section{Background and Related Work}\label{sec:related}
+
+This section reviews existing approaches to multi-agent tracing, tamper-evident logging, and authenticated execution provenance, and identifies the verification gap addressed by our architecture.
+
+\subsection{Agent Tracing and Provenance}\label{sec:related-obs}
+
+Multi-agent workflows frequently invoke external tools and subordinate agents across service boundaries. Protocol specifications such as the Model Context Protocol (MCP)~\cite{ref-mcp} and Agent2Agent (A2A)~\cite{ref-a2a} standardize tool calls and task handoffs, while self-hosted assistants such as OpenClaw~\cite{ref-openclaw} let users delegate multi-step actions over external services. To reconstruct parallel calls and retries, OTel~\cite{ref-otel} links operations through spans and parent references, and W3C PROV-DM~\cite{ref-prov} represents relationships among entities, activities, and agents.
+
+An independently administered collector can preserve the telemetry records delivered to it, and OTel guidance recommends authenticating endpoints and protecting telemetry in transit~\cite{ref-otel-security}. However, audit coverage still depends on where the operator instrumented the runtime and which records were exported~\cite{ref-chan-visibility,ref-owasp-agentic,ref-mitre-atlas}. When the MAS operator controls execution, log export, and actor signing keys, observability traces alone do not prevent silent omission of subordinate calls or post-hoc re-signing of an altered history.
+
+\subsection{Tamper-Evident Logs and Blockchain Anchoring}\label{sec:related-logs}
+
+Cryptographic audit logs address post-compromise tampering of recorded entries~\cite{ref-schneier-logs}. History trees~\cite{ref-crosby-tamperevident} verify that a newer log view extends an earlier one, while Signed Syslog~\cite{ref-rfc5848} and AWS CloudTrail~\cite{ref-cloudtrail} authenticate message groups or log-file digests. If the same signer can generate a replacement history and controls the auditor's sole reference, valid signatures alone cannot detect history substitution.
+\DIFaddbegin \DIFadd{Our protocol requires an independent anchor to detect equivocation by the signer (AWS in CloudTrail).
+}\DIFaddend 
+
+Certificate Transparency (RFC~9162)~\cite{ref-ct} defines Merkle inclusion and consistency proofs for append-only logs, and witness protocols allow independent witnesses to cosign checkpoints~\cite{ref-log-witness}. To eliminate dependence on a single log custodian for ordering and non-equivocation, Catena~\cite{ref-catena} and EthIKS~\cite{ref-ethiks} anchor statement logs and key-directory updates on public blockchains. A delegated MAS audit adds two structural requirements beyond flat linear logs: an auditor must discover all subordinate invocation scopes declared during execution and verify how cross-scope exchanges and terminal scope closures bind to the final result delivered to the user, without placing confidential payloads on-chain.
+\DIFaddbegin \DIFadd{Certificate Transparency, Catena, and EthIKS specify no parent-to-child closure rule.
+}\DIFaddend 
+
+\DIFaddbegin \DIFadd{Agent Flight Recorder~\mbox{%DIFAUXCMD
+\cite{ref-agent-flight-recorder} }\hskip0pt%DIFAUXCMD
+periodically anchors Merkle epoch roots and uses per-event encryption keys. A child's parent hash cannot tell auditors which withheld children to demand. The recorder offers neither salted response openings nor a separate check of claims against counterpart observations.
+}
+
+\DIFaddend \subsection{Authenticated Execution and Data Provenance}\label{sec:related-agent}
+
+Recent systems introduce cryptographic accountability at the agent and service layers. A proposed Supply Chain Integrity, Transparency, and Trust (SCITT) agent profile~\cite{ref-scitt-agent-evidence} outlines transparency-logged call histories, recipient-side admission, and inter-agent handoffs. BlockA2A~\cite{ref-blocka2a} anchors participant-endorsed task milestones and off-chain data hashes on a blockchain; however, endorsed milestones do not by themselves reconcile an agent's post-hoc report against an unendorsed counterpart issuance record or verify intermediate subagent histories.
+
+Other work authenticates execution environments or external service data. Town Crier~\cite{ref-towncrier} uses a trusted execution environment (TEE) to supply authenticated HTTPS feeds, while DECO~\cite{ref-deco} and ORIGO~\cite{ref-origo} prove Transport Layer Security (TLS) data provenance to a third party without modifying the server. VET~\cite{ref-vet} specifies agent configurations in an Agent Identity Document and composes Web Proofs and TEE-proxy attestations for component invocations, whereas Sello~\cite{ref-sello} records encrypted, service-signed receipts in a witness-cosigned transparency log (noting divergence between receipts and agent self-reports as a future extension). While these mechanisms authenticate individual service responses or component runs, an end-to-end delegation audit must also link those observations to a registered hierarchy of multi-agent scopes and evaluate outcome agreement separately from execution-history integrity.
+\DIFaddbegin \DIFadd{Sello, SCITT, and BlockA2A do not require both checks.
+}\DIFaddend 
+
+\DIFaddbegin \DIFadd{zkAgent~\mbox{%DIFAUXCMD
+\cite{ref-zkagent} }\hskip0pt%DIFAUXCMD
+binds one agent's inference to authenticated tool observations in a costly one-shot transcript proof. It lacks multi-scope closure and on-chain prefix anchors against same-key replacement. Our verifier checks reports against counterpart observations without proving inference.
+}
+
+\DIFaddend \subsection{Research Gap}\label{sec:related-gap}
+
+Table~\ref{tab:qualitative} compares representative approaches across five audit criteria (C1--C5). Existing observability frameworks capture structural links (C3 partially) but lack cryptographic tamper-evidence and external non-equivocation (C1--C2). Tamper-evident logs and blockchain-anchored directories provide strong linear non-equivocation (C1--C2) but do not model multi-scope delegation closure, off-chain selective disclosure, or counterpart outcome checks (C3--C5). Conversely, verifiable agent and data-provenance protocols authenticate individual calls or milestones (C1, C4--C5 partially) without binding a multi-level delegation hierarchy to shared on-chain prefixes under an adversarial key-holding operator.
+
+\DIFaddbegin \DIFadd{We use }\cmark{} \DIFadd{for an explicit mechanism and verification rule meeting the full test without trusting the operator to retain logs, }\pmark{} \DIFadd{for partial or conditional coverage, and }\xmark{} \DIFadd{for an absent check. Generic leaf proofs cover only part of C1. For C2, Certificate Transparency needs a prior view, Sello relies on witnesses, SCITT trusts a custodian, and BlockA2A anchors only endorsed milestones. Catena and EthIKS anchor flat logs by consensus (C2) without scope closure (C3). Our C5 requires faithful capture (A1).
+}
+
+\DIFaddend \begin{table}[!htbp]
+\centering
+\tablesize{\footnotesize}
+\caption{Comparison of execution-evidence and audit mechanisms across five verification criteria.}\label{tab:qualitative}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}*{5}{c}L>{\raggedright\arraybackslash}p{0.19\textwidth}@{}}
+\toprule
+\textbf{Design} & \textbf{C1} & \textbf{C2} & \textbf{C3} & \textbf{C4} & \textbf{C5} & \textbf{Evidence or output} & \textbf{On-chain record}\\
+\midrule
+Standard OTel tracing~\cite{ref-otel} & \xmark & \xmark & \pmark & \xmark & \xmark & Spans and links & None required\\
+W3C PROV-DM~\cite{ref-prov} & \xmark & \xmark & \pmark & \xmark & \xmark & Provenance assertions & None required\\
+Signed Syslog~\cite{ref-rfc5848} / CloudTrail~\cite{ref-cloudtrail} & \cmark & \pmark & \xmark & \xmark & \xmark & Signed message groups / log digests & None required\\
+Certificate Transparency~\cite{ref-ct} & \pmark & \pmark & \xmark & \xmark & \xmark & Inclusion and consistency proofs & None required\\
+Catena~\cite{ref-catena} / EthIKS~\cite{ref-ethiks} & \pmark & \cmark & \xmark & \pmark & \xmark & Statement log / key-directory updates & Statements / directory updates\\
+\DIFaddbeginFL \DIFaddFL{Agent Flight Recorder~\mbox{%DIFAUXCMD
+\cite{ref-agent-flight-recorder} }\hskip0pt%DIFAUXCMD
+}& \cmark & \cmark & \xmark & \xmark\DIFaddFL{\textsuperscript{a} }& \xmark & \DIFaddFL{Merkle inclusion proofs }& \DIFaddFL{Epoch roots}\\
+\DIFaddendFL SCITT agent profile~\cite{ref-scitt-agent-evidence} & \cmark & \pmark & \pmark & \pmark & \pmark & Transparency receipts and handoff claims & None required\\
+Town Crier~\cite{ref-towncrier} / DECO~\cite{ref-deco} / ORIGO~\cite{ref-origo} & \cmark & \xmark & \xmark & \pmark & \pmark & Oracle response / TLS data proofs & Oracle records (Town Crier)\\
+VET~\cite{ref-vet} & \cmark & \xmark & \pmark & \pmark & \pmark & Component-invocation proofs & None required\\
+Sello~\cite{ref-sello} & \cmark & \DIFdelbeginFL %DIFDELCMD < \cmark %%%
+\DIFdelendFL \DIFaddbeginFL \pmark \DIFaddendFL & \xmark & \pmark & \pmark & Service-signed call receipts & None required\\
+BlockA2A~\cite{ref-blocka2a} & \cmark & \pmark & \pmark & \pmark & \pmark & Endorsed milestone transitions & Task/payload hashes, milestones\\
+\DIFaddbeginFL \DIFaddFL{zkAgent~\mbox{%DIFAUXCMD
+\cite{ref-zkagent} }\hskip0pt%DIFAUXCMD
+}& \cmark & \xmark & \xmark & \pmark & \pmark & \DIFaddFL{Inference and tool proofs }& \DIFaddFL{None required}\\
+\DIFaddendFL \textbf{Proposed} & \cmark & \cmark & \cmark & \cmark & \pmark\textsuperscript{\DIFdelbeginFL \DIFdelFL{*}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{b}\DIFaddendFL } & Claim, history, and byte-binding verdicts & Signed scope checkpoints\\
+\bottomrule
+\end{tabularx}
+\smallskip
+
+{\footnotesize\raggedright
+\cmark: supported; \pmark: partial or conditional support; \xmark: not addressed.
+C1: boundary-record tamper detection;
+C2: non-equivocation against an external reference under same-key history rewriting;
+C3: intra-scope dependency tracking and declared child-scope closure;
+C4: off-chain \DIFdelbeginFL \DIFdelFL{payload }\DIFdelendFL confidentiality with selective \DIFdelbeginFL \DIFdelFL{disclosure}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{salted response openings}\DIFaddendFL ;
+C5: outcome consistency against a counterpart observation\DIFdelbeginFL \DIFdelFL{(\textsuperscript{*}see }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{.}\\
+\DIFaddFL{\textsuperscript{a} Agent Flight Recorder uses per-event decryption keys in place of salted response openings.}\\
+\DIFaddFL{\textsuperscript{b} The counterpart must faithfully observe the outcome (}\DIFaddendFL Assumption~A1 in Section~\ref{sec:arch}).\par}
+\end{table}
+
+This gap defines the \emph{trust minimization} objective of our architecture. Achieving third-party verifiability in multi-party MAS deployments does not eliminate all trust assumptions---notably, verifying a service outcome still requires faithful initial observation by the counterpart service. Rather, trust minimization \DIFdelbegin \DIFdel{eliminates }\DIFdelend \DIFaddbegin \DIFadd{reduces }\DIFaddend reliance on operator-controlled storage and centralized custodians \DIFaddbegin \DIFadd{for post-hoc history preservation under Assumptions~A1--A4 }\DIFaddend by anchoring compact scope checkpoints on-chain while retaining salted commitments off-chain. Section~\ref{sec:arch} formalizes the resulting threat model, residual trust assumptions (A1--A4), hierarchical event structure, anchoring mechanism, and three-axis verification rules.
+
+\section{Architecture}\label{sec:arch}
+
+This section defines the threat model and trust assumptions, presents the system workflow and four-level hierarchical event structure, and specifies the commitment, blockchain-checkpointing, and three-axis verification protocols.
+
+\subsection{Threat Model and Objectives}\label{sec:arch-objectives}
+
+Following RFC~5424~\cite{ref-rfc5424}, we distinguish an \emph{originator} that observes and signs a boundary record from a \emph{collector} that gathers records for retention; a component such as the user-side recorder can act as a collector for incoming reports and an originator for its own receipt event. The user-side \emph{controller} defines the task and retains independent verification references, while a third-party \emph{verifier} evaluates submitted evidence during a dispute. \DIFaddbegin \DIFadd{An external service outside the operator's domain that finalizes a delegated outcome (e.g., a seller or inbox) acts as a }\emph{\DIFadd{counterpart}}\DIFadd{. }\DIFaddend The architecture uses a collision-resistant hash function $\mathcal{H}$, a deterministic byte encoding $\canonfn$ for structured records, and an existentially unforgeable signature scheme $\mathrm{Sig}$. Table~\ref{tab:notation} summarizes the notation used throughout the paper.
+
+\begin{table}[!htbp]
+\centering
+\tablesize{\footnotesize}
+\caption{Summary of notation used throughout the paper.}\label{tab:notation}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}L@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$e_i, \rho_i, \mathrm{id}_i$ & Public event, signed receipt object, and event identifier for event $i$. \\
+$m_e, r_e, C_e$ & Payload message bytes, random salt, and payload commitment for event $e$. \\
+$h_i^{(e)}, h_i^{(\rho)}, d_i, R_{\mathrm{DAG}}$ & Digests of the public event, signed receipt, DAG node, and scope DAG manifest. \\
+$R_{s,n}, \mathrm{cp}_{s,n}, K_s$ & Cumulative root for the first $n$ event--receipt pairs in scope $s$, signed checkpoint header, and user-specified checkpoint boundary set. \\
+$\mathrm{Pred}_i, P_{\mathrm{pub}}, S, h_{\mathrm{snap}}$ & Predecessor ID set of $e_i$, submitted public package, registry snapshot, and pre-dispute snapshot digest (pin). \\
+$\tau, \mathrm{PK}, \delta$ & Expected task and request context, trusted actor public keys, and registry descriptor. \\
+\DIFaddbeginFL \DIFaddFL{$T, h_T$ }& \DIFaddFL{Normalized trust record and its pre-dispute pin. }\\
+\DIFaddendFL $x, y, \bot$ & Reported value, value established by counterpart evidence, and symbol for an unavailable value. \\
+$\vG, \vH, \vbind$ & Verdicts for claim consistency, history integrity, and response-byte binding. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The architecture targets four design objectives (O1--O4):
+
+\begin{itemize}
+\item \textbf{O1. Multi-axis accountability.} The verifier compares the report with the counterpart's observation ($\vG$), the submitted history with its prior reference ($\vH$), and disclosed response bytes with the selected event's commitment ($\vbind$), and surfaces missing prerequisites via fail-closed verdicts.
+\item \textbf{O2. Selective disclosure.} The data holder selectively opens $(m_e, r_e)$ only for disputed boundary events, while undisclosed commitments remain verifiable.
+\item \textbf{O3. History reference.} Each scope's Merkle-DAG commits to the predecessor links declared in its events. A registry anchors signed checkpoints for each scope, and the user retains a digest of the registry snapshot before a dispute.
+\item \textbf{O4. Boundary observations.} Participating components record the requests, responses, and reports they observe at instrumented HTTP and agent-framework boundaries. Each signed observation identifies its signer.
+\end{itemize}
+
+MAESTRO~\cite{ref-maestro} is a threat-modeling framework for multi-agent systems that addresses risks across agent interactions and observability. We consider an adversarial MAS operator that controls the orchestrator, delegated agents, their storage and signing keys, and the evidence it submits. Under this authority, the operator can substitute a reported outcome, omit boundary events or delegated child scopes, re-sign a replacement history, or submit records from another execution. Rather than trusting the operator to export complete logs or placing confidential payloads on-chain, the architecture minimizes trust to four boundary and reference assumptions (A1--A4):
+
+\begin{itemize}
+\item \textbf{A1. Counterpart observation.} The counterpart accurately observes the finalized service outcome for the request and protects its signing key. A valid signature authenticates its statement. Relating that statement to the actual service state requires accurate initial observation~\cite{ref-towncrier}.
+\item \textbf{A2. User-side capture.} The user-side recorder faithfully captures the reports, counterpart observations, and private openings that reach it.
+\item \textbf{A3. Prior reference.} Outside the operator's control, the user retains the expected task and request context $\tau$, trusted actor keys $\mathrm{PK}$, registry descriptor $\delta$, and pre-dispute snapshot pin $h_{\mathrm{snap}}$. \DIFaddbegin \DIFadd{The controller pins }\texttt{\DIFadd{checkpoint\_policy}} \DIFadd{($K_s$) and $h_T$ before a dispute.
+}\DIFaddend \item \textbf{A4. Verification environment.} The hash and signature schemes satisfy the stated security properties, the controller obtains an authentic chain readback \DIFaddbegin \DIFadd{for $\delta$}\DIFaddend , and the verifier executes in an isolated environment outside the operator's privilege boundary.
+\end{itemize}
+
+Under this threat model and assumption set, Table~\ref{tab:audit-evidence} summarizes the external references and boundary records required to verify each disputed relationship.
+
+\begin{table}[!htbp]
+\centering
+\tablesize{\footnotesize}
+\caption{Evidence relationships under operator-controlled submission.}\label{tab:audit-evidence}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}LL@{}}
+\toprule
+\textbf{Relationship} & \textbf{Required records or reference} & \textbf{Interpretation} \\
+\midrule
+Reported action and service outcome & Report and a request-matched counterpart (e.g., seller or inbox) observation. & An outcome mismatch falsifies the claim. Establishing non-delivery requires a closed inbox observation. \\
+Source and forwarded candidates & Capture of the tool response and receiver record for the same call attempt. & An added or missing identifier changes the observed set. An unavailable source leaves the comparison unresolved. \\
+Submitted and registered history & Pinned snapshot, actor keys, delegation declarations, and scope records. & A conflicting root falsifies the history. A missing declared child leaves it insufficient. \\
+Received bytes and selected event & Verified history, identified result, received bytes, and opening. & A valid opening binds the received bytes to the result, including when the report conflicts with the counterpart. \\
+Package and expected execution & Submitted package and user-retained task, execution, and request context. & A package from another execution conflicts with the expected identity. The claim check uses its own request-matched evidence. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%DIF >  Keep the hierarchy figure with its surrounding text.
+\DIFaddbegin \begingroup
+\renewcommand{\floatpagefraction}{0.75}
+\DIFadd{Table~\ref{tab:residual-attacks} identifies the limits of these checks.
+}
+
+\begin{table}[!htb]
+\centering
+\tablesize{\footnotesize}
+\setlength{\tabcolsep}{4pt}
+\caption{\DIFaddFL{Residual threats under assumption failures or operator key control.}}\label{tab:residual-attacks}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}m{0.225\linewidth}L@{}}
+\toprule
+\textbf{\DIFaddFL{Condition}} & \textbf{\DIFaddFL{Residual risk and verifier response}} \\
+\midrule
+\DIFaddFL{Capture omission, pre-signing fabrication, or operator--counterpart collusion (A1 or A2 fails) }& \DIFaddFL{Signatures and checkpoints protect captured records. The ledger misses off-band omissions and pre-signing fabrications. An independent A1 witness can contradict a false report. }\\
+\DIFaddFL{Counterpart withholding or unavailability (A1 missing) }& \DIFaddFL{Withholding the decisive observation leaves $\vG=\texttt{INSUFFICIENT}$. The verifier can still check $\vH$ independently. }\\
+\DIFaddFL{Operator key control }& \DIFaddFL{The operator can truncate or rewrite an unanchored suffix. }\texttt{\DIFaddFL{transition}} \DIFaddFL{and }\texttt{\DIFaddFL{per\_event}} \DIFaddFL{narrow this window. Once anchored, a full rewrite or one re-signed edit yields $\vH=\texttt{FALSIFIED}$ (}\texttt{\DIFaddFL{checkpoint\_equivocation}} \DIFaddFL{or }\texttt{\DIFaddFL{prefix\_root\_mismatch}}\DIFaddFL{). }\\
+\DIFaddFL{Key substitution or spoofed readback (A3 or A4 fails) }& \DIFaddFL{$\mathrm{PK}$ rejects an unpinned rotated key (}\texttt{\DIFaddFL{invalid\_checkpoint\_signature}}\DIFaddFL{) and $h_{\mathrm{snap}}$ rejects an altered snapshot (}\texttt{\DIFaddFL{INSUFFICIENT}}\DIFaddFL{). A false initial readback or replaced pin defeats this check without independent RPC or light-client cross-checks. }\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\DIFaddend \subsection{System Overview}\label{sec:arch-overview}
+
+Fig.~\ref{fig:system-overview} gives an overview of the architecture and separates the task execution flow from the evidence and audit flow. In the execution flow, the user-side controller sends a task to the orchestrator in the root scope $s_0$. The orchestrator delegates subtasks to subagents in child scopes $s_1,\dots,s_k$, which invoke external services or tools and return results across boundaries.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  x=\textwidth, y=1cm, font=\footnotesize,
+  actor/.style={draw=black!75, fill=white, line width=0.5pt,
+    rounded corners=1.2pt, align=center, inner xsep=2pt, inner ysep=4pt},
+  task/.style={{Stealth[length=1.55mm]}-{Stealth[length=1.55mm]},
+    draw=black, line width=0.65pt},
+  audit/.style={-{Stealth[length=1.65mm]}, draw=black!85,
+    line width=0.55pt, dash pattern=on 3pt off 2pt},
+  lab/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt},
+  note/.style={font=\scriptsize, align=center, inner sep=1pt}
+]
+\draw[draw=black!70, fill=black!7, densely dotted, line width=0.75pt,
+  rounded corners=2pt] (0.293,-0.71) rectangle (0.748,1.24);
+\node[font=\footnotesize\bfseries] at (0.520,0.96) {Operator-controlled domain};
+\node[actor,text width=.178\textwidth] (user) at (0.111,0)
+  {\textbf{User-side controller}\\[-1pt]{\scriptsize Task / approval, $\tau,\mathrm{PK},\delta,h_{\mathrm{snap}}$}};
+\node[actor,text width=.168\textwidth] (orch) at (0.389,0)
+  {\textbf{Orchestrator}\\[-1pt]{\scriptsize Root scope $s_0$}};
+\node[actor,text width=.143\textwidth] (agents) at (0.655,0)
+  {\textbf{Subagents}\\[-1pt]{\scriptsize Child scopes $s_1,\ldots,s_k$}};
+\node[actor,text width=.160\textwidth] (service) at (0.903,0)
+  {\textbf{External services}\\[-1pt]{\scriptsize Counterpart observations}};
+\draw[task] (user.east) -- node[above,note] {Task} (orch.west);
+\draw[task] (orch.east) -- node[above,note] {Delegate} (agents.west);
+\draw[task] (agents.east) -- node[pos=.6,above,note] {Call} (service.west);
+
+\node[actor,text width=.218\textwidth] (ledger) at (0.342,-2.85)
+  {\textbf{Blockchain registry}\\[-1pt]{\scriptsize Ordered checkpoints $\mathrm{cp}_{s,n}$}};
+\node[actor,text width=.218\textwidth] (collector) at (0.655,-2.85)
+  {\textbf{Evidence collector}\\[-1pt]{\scriptsize Receipt events and $C_e$\\Private $m_e,r_e$ kept off-chain}};
+\node[actor,text width=.218\textwidth] (bundle) at (0.655,-4.83)
+  {\textbf{Submitted package}\\[-1pt]{\scriptsize $P_{\mathrm{pub}}$ with snapshot $S$\\and any disclosed openings}};
+\node[actor,text width=.218\textwidth] (verify) at (0.655,-6.73)
+  {\textbf{Third-party verifier}\\[-1pt]{\scriptsize Isolated inputs}};
+\node[note,anchor=west,align=left] (out) at (0.801,-6.73)
+  {\textbf{Verdicts} $(\vG,\vH,\vbind)$\\
+   \scriptsize VERIFIED / FALSIFIED\\
+   \scriptsize INSUFFICIENT / ERROR};
+
+\draw[audit] (orch.south) -- (0.389,-1.25) -| (ledger.north);
+\node[lab,anchor=west,align=left] at (0.351,-1.78)
+  {Signed checkpoints $\mathrm{cp}_{s,n}$\\and public package};
+\draw[audit] (agents.south) -- node[right,lab] {Signed reports} (collector.north);
+\draw[audit] (service.south) |- (collector.east);
+\node[lab,anchor=east,align=right] at (0.898,-1.81)
+  {Signed service\\observation};
+\draw[audit] (collector.west) -- node[above,lab] {Register} (ledger.east);
+\draw[audit] (ledger.west) -| (user.south);
+\node[lab,anchor=west,align=left] at (0.118,-1.87)
+  {Read $S$ and retain $h_{\mathrm{snap}}$\\before dispute};
+\draw[audit] (collector.south) -- node[right,lab] {Assemble bundle} (bundle.north);
+\draw[audit] (ledger.south) |- (bundle.west);
+\node[lab,anchor=south] at (0.440,-4.79) {Snapshot $S$};
+\draw[audit] (bundle.south) -- node[right,lab] {Audit evidence} (verify.north);
+\draw[audit] (user.west) -- (0.002,0) |- (verify.west);
+\node[lab,anchor=south] at (0.305,-6.69) {Independent trust anchors $(\tau,\mathrm{PK},\delta,h_{\mathrm{snap}})$};
+\draw[audit] (verify.east) -- (out.west);
+
+\draw[task] (0.025,-7.62) -- (0.095,-7.62);
+\node[note,anchor=west] at (0.106,-7.62) {Task execution};
+\draw[audit] (0.320,-7.62) -- (0.390,-7.62);
+\node[note,anchor=west] at (0.401,-7.62) {Evidence and audit};
+\draw[draw=black!70, fill=black!7, densely dotted, line width=0.75pt]
+  (0.655,-7.73) rectangle (0.713,-7.51);
+\node[note,anchor=west] at (0.725,-7.62) {Operator-controlled domain};
+\end{tikzpicture}
+
+\caption{System architecture separating task execution flow ($\leftrightarrow$) from evidence collection, on-chain checkpoint registration, and third-party verification flow ($\dashrightarrow$). The shaded box marks the operator-controlled domain.}\label{fig:system-overview}
+\end{figure}
+
+In the evidence flow, originators at instrumented boundaries---the orchestrator, subagents, external services, and the user-side collector---record public events carrying payload commitments $C_e$ and sign receipts $\rho_i$, while retaining their private payload bytes $m_e$ and salts $r_e$ off-chain. During execution, signed cumulative checkpoints $\mathrm{cp}_{s,n}$ and scope lifecycle statements are published to an on-chain registry to fix ordered history prefixes outside the operator's sole control. Before a dispute, the user-side controller reads the registry snapshot $S$ and retains its digest $h_{\mathrm{snap}} = \hashfn(\canonsnap(S))$ together with $(\tau, \mathrm{PK}, \delta)$.
+
+During an audit, the verifier receives the submitted public package $P_{\mathrm{pub}}$, snapshot $S$, any counterpart observations and selectively disclosed openings $(m_e, r_e)$, and the user-retained trust anchors $(\tau, \mathrm{PK}, \delta, h_{\mathrm{snap}})$. Using the pinned public keys $\mathrm{PK}$ and snapshot pin $h_{\mathrm{snap}}$, it evaluates claim consistency ($\vG$), history integrity ($\vH$), and response-byte binding ($\vbind$), returning \texttt{VERIFIED}, \texttt{FALSIFIED}, \texttt{INSUFFICIENT}, or \texttt{ERROR} for each check.
+
+\subsection{Event Hierarchy}\label{sec:arch-dag}
+
+A delegated MAS workflow spans nested invocations, parallel tool calls, retries, and separate observations across actor boundaries. Recording an independent flat log at each agent leaves two gaps for an audit: it does not show whether the operator omitted a declared subordinate invocation, and it lacks the cross-scope bindings needed to compare the message commitment sent by a caller with the commitment observed by a callee without exposing private payloads.
+
+To preserve these relationships under off-chain confidentiality, we structure execution evidence as a domain-agnostic four-level hierarchy; Fig.~\ref{fig:event-hierarchy} illustrates this hierarchy using a flight-booking delegation workflow as a concrete example.
+
+\begin{enumerate}
+\item \textbf{Task and execution context.} The user-side controller fixes the task binding over the approved task context, the run context $\gamma$, the execution identifier, and the root execution scope $s_0$.
+\item \textbf{Multi-level scope hierarchy.} Every operation executes within a typed scope, either the root execution scope $s_0$ or a subordinate invocation scope $s_k$, owned by one actor and signing key. A parent scope registers a child declaration before a subordinate scope opens, and subordinate scopes can declare further subagent scopes. At completion, $s_0$ records an execution seal binding the terminal checkpoints of all declared non-root scopes and identifying the selected final result in the user-facing scope.
+\item \textbf{Cross-boundary exchanges and intra-scope streams.} Across actor scopes, caller and callee record sanitized exchange statements that carry a shared payload commitment for the transferred message without disclosing raw bodies. Within a closed scope of $N$ events, records carry contiguous sequence numbers $1,\ldots,N-1$ with explicit predecessor references $\mathrm{Pred}_i$, ending at sequence $N$ with a closure event over that scope's recorded stream.
+\item \textbf{Boundary capture, public projection, and statement disclosure.} At capture time, each actor's local append-only store persists the full capture record. The record contains payload bytes $m_{e_i}$, a fresh 32-byte salt $r_{e_i}$, private storage metadata, the public event fields carrying commitment $C_{e_i}$, and the signed receipt $\rho_i$. The recorder tracks in-flight captures so an interrupted stream cannot record a complete closure. Projecting an event to $e_i$ strips private storage references, yielding the $(e_i,\rho_i)$ pairs used in the scope's DAG and checkpoints. Alongside $(e_i,\rho_i)$, the public package $P_{\mathrm{pub}}$ includes scope descriptors, signed checkpoints, and only the lifecycle and exchange statements with their openings. Other events, including raw or parsed payloads and internal normalized processing events, keep $(m_{e_i},r_{e_i})$ private off-chain.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  x=1cm,y=1cm,font=\footnotesize,
+  box/.style={draw=black!68,rounded corners=2pt,fill=black!4,
+    minimum height=7.5mm,align=center,inner sep=3pt},
+  publication/.style={-{Stealth[length=1.65mm]},semithick,black!80},
+  sequence/.style={-{Stealth[length=1.45mm]},densely dotted,black!85},
+  binding/.style={-{Stealth[length=1.55mm]},dashed,black!75},
+  note/.style={font=\scriptsize,align=center,inner sep=1pt}
+]
+\path[use as bounding box] (0,.19) rectangle (14.5,-9.61);
+
+\node[anchor=west,font=\small\bfseries] at (0,0)
+  {(a) Scope hierarchy and cross-scope bindings (flight-booking example)};
+\node[box,text width=13.5cm] (root) at (7.25,-.83) {
+  \textbf{Root execution scope \(s_0\) (orchestrator)}\\
+  \scriptsize Open execution \(\to\) Declare children \(\to\) Seal seven terminal checkpoints and \(e^*\) \(\to\) Close
+};
+\node[box,text width=3.1cm] (search) at (2.57,-2.15)
+  {\textbf{Search scope}\\{\scriptsize Orchestrator}};
+\node[box,text width=2.5cm] (select) at (6.59,-2.15)
+  {\textbf{Selection scope}\\{\scriptsize Orchestrator}};
+\node[box,text width=3.7cm] (book) at (11.26,-2.15)
+  {\textbf{Booking scope}\\{\scriptsize Holds selected result \(e^*\)}};
+\node[box,text width=1.22cm] (searchone) at (.93,-3.53) {Search\\agent 1};
+\node[box,text width=1.22cm] (searchtwo) at (2.57,-3.53) {Search\\agent 2};
+\node[box,text width=1.22cm] (searchthree) at (4.21,-3.53) {Search\\agent 3};
+\node[box,text width=3.7cm] (worker) at (11.26,-3.57) {
+  \textbf{Booking-agent scope}\\[-1pt]
+  \scriptsize 21 event--receipt pairs\\[-1pt]
+  \scriptsize Result and exchange \(C_{\mathrm{out}}\)
+};
+\foreach \invocation in {search,select,book}
+  \draw[publication] (root.south -| \invocation.north) -- (\invocation.north);
+\foreach \worker in {searchone,searchtwo,searchthree}
+  \draw[publication] (search.south) -- (2.57,-2.88) -| (\worker.north);
+\draw[publication] ([xshift=-7mm]book.south) -- ([xshift=-7mm]worker.north);
+\draw[binding] ([xshift=9mm]worker.north) -- ([xshift=9mm]book.south);
+\node[note,anchor=east] at (10.36,-2.84) {Child declaration};
+\node[note,anchor=west] at (12.32,-2.84) {Shared \(C_{\mathrm{out}}\)};
+\draw[binding] (book.east) -- (13.94,-2.15) -- (13.94,-1.48)
+  -| ([xshift=52mm]root.south);
+\node[note,anchor=east,fill=white,inner sep=1.2pt] at (13.80,-1.78) {Selected \(e^*\)};
+
+\draw[black!24] (0,-4.28) -- (14.5,-4.28);
+\node[anchor=west,font=\small\bfseries] at (0,-4.63)
+  {(b) Sequence order and DAG predecessors (booking-agent scope example)};
+\node[box,text width=6.38cm] (closure) at (7.25,-5.48)
+  {\textbf{\#21 Scope closure}\\{\scriptsize Covers the preceding 20 recorded events}};
+\node[box,text width=2.05cm] (early) at (1.63,-6.9)
+  {\#1--\#14\\{\scriptsize Earlier events}};
+\node[box,text width=2.43cm] (receive) at (5.05,-6.9)
+  {\#15 Receive\\{\scriptsize Seller response}};
+\node[box,text width=2.43cm] (return) at (9.35,-6.9)
+  {\#16 Return\\{\scriptsize Agent result}};
+\node[box,text width=2.05cm] (late) at (12.77,-6.9)
+  {\#17--\#20\\{\scriptsize Later events}};
+\foreach \event in {early,receive,return,late}
+  \draw[publication] (closure.south) -- (7.25,-6.2) -| (\event.north);
+\node[note,anchor=west] at (7.37,-6.06) {Explicit predecessors \(\mathrm{Pred}_{21}\)};
+\draw[sequence] (early.east) -- (receive.west);
+\draw[sequence] (receive.east) -- (return.west);
+\draw[sequence] (return.east) -- (late.west);
+
+\node[box,text width=5.8cm] (public) at (3.5,-8.63) {
+  \textbf{Public node in \(P_{\mathrm{pub}}\)}\\[-1pt]
+  \scriptsize Public event \(e_i\) and signed receipt \(\rho_i\)\\[-1pt]
+  \scriptsize Openings for lifecycle and exchange statements
+};
+\node[box,text width=5.8cm] (private) at (10.95,-8.63) {
+  \textbf{Actor's off-chain store}\\[-1pt]
+  \scriptsize Payload \(m_{e_i}\), 32-byte salt \(r_{e_i}\),\\[-1pt]
+  \scriptsize and private storage reference
+};
+\draw[binding] (receive.south) -- (5.05,-7.75) -| (public.north);
+\draw[binding] (receive.south) -- (5.05,-7.75) -| (private.north);
+\node[note,anchor=south] at (8.12,-7.78) {Projection and private capture};
+
+\draw[publication] (.22,-9.55) -- (.88,-9.55);
+\node[note,anchor=west] at (.95,-9.55) {Declaration or DAG predecessor};
+\draw[sequence] (5.35,-9.55) -- (6.03,-9.55);
+\node[note,anchor=west] at (6.1,-9.55) {Sequence progression};
+\draw[binding] (9.42,-9.55) -- (10.08,-9.55);
+\node[note,anchor=west] at (10.15,-9.55) {Seal, commitment, or projection binding};
+\end{tikzpicture}
+
+\caption{Proposed domain-agnostic hierarchical event structure, illustrated using \DIFdelbeginFL \DIFdelFL{a }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{the baseline }\DIFaddendFL flight-booking \DIFdelbeginFL \DIFdelFL{delegation workflow }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{prototype (Section~\ref{sec:eval-setup}) }\DIFaddendFL as an example. (\textbf{a}) Registered child declarations link root, turn, and subagent scopes, while the root execution seal binds all seven subordinate terminal checkpoints and selects the final result in the booking scope; (\textbf{b}) within \DIFdelbeginFL \DIFdelFL{the }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{an illustrative 21-event }\DIFaddendFL booking-agent scope, \DIFaddbeginFL \DIFaddFL{contiguous }\DIFaddendFL sequence numbers \DIFaddbeginFL \DIFaddFL{(\#1--\#21) }\DIFaddendFL order \#15 and \#16, while \#21 explicitly references \#1--\#20 as DAG predecessors without exposing private payloads.}\label{fig:event-hierarchy}
+\end{figure}
+
+Table~\ref{tab:event-structure} summarizes the structures across this hierarchy and their verification roles.
+
+\begin{table}[!htb]
+\centering
+\tablesize{\footnotesize}
+\caption{Hierarchical event and lifecycle structures.}\label{tab:event-structure}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.145\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}LL@{}}
+\toprule
+\textbf{Structure} & \textbf{Level} & \textbf{Principal elements} & \textbf{Correlation and verification role} \\
+\midrule
+Scope descriptor & Inter-scope & Task binding, run context $\gamma$, execution and scope IDs ($s$), actor and key IDs, operation, role (execution or invocation), parent scope ID, parent declaration digest, and optional prior scope ID & Places scope $s$ in the delegation tree, fixes its authorized signer, and links a retry scope to the prior scope. \\
+Lifecycle statements & Inter-scope & Execution or invocation open, child declaration (child actor, key, scope ID, operation), result binding (output event ID, commitment, status, media type), and root execution seal (all non-root terminal checkpoint digests and selected result) & Recorded as normalized state events and disclosed with openings in $P_{\mathrm{pub}}$ to discover declared scopes, check closures, and identify $e^*$. \\
+Exchange statement & Cross-boundary & Task ID, exchange ID, phase (request or response), direction (send or receive), sender and receiver actors, and shared message payload commitment & Recorded as normalized send/receive events and disclosed with openings in $P_{\mathrm{pub}}$ to pair caller and callee observations without revealing wire payloads. \\
+Public event $e_i$ & Intra-scope & Context $\gamma$, event ID $\mathrm{id}_i$, logical request, call ($s$) and attempt IDs, observer identity, sequence number, action kind, representation, outcome, payload commitment $C_{e_i}$, predecessor IDs $\mathrm{Pred}_i$, and optional closure summary & Projected without private storage references. Locates an observation in its stream and binds its payload commitment and declared predecessors. \\
+Signed receipt $\rho_i$ & Intra-scope & Event ID $\mathrm{id}_i$, observer ID, key ID, public event digest $h_i^{(e)}$, and signature & Authenticates the public event projection $e_i$ under the observer's pinned key in $\mathrm{PK}$. \\
+Private opening & Off-chain & Exact payload bytes $m_{e_i}$ and 32-byte salt $r_{e_i}$ & Retained off-chain for non-disclosed events for selective disclosure during an audit. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Delegation and Exchange Links}
+
+Vertically, the root scope $s_0$ opens at sequence 1 with an execution-open statement. Before a parent scope invokes a subordinate scope, it records a child declaration and registers the resulting checkpoint. The child's descriptor carries that parent scope ID and declaration checkpoint digest \DIFaddbegin \DIFadd{(or the parent's declaration event digest under }\texttt{\DIFadd{scope\_close}} \DIFadd{without that checkpoint) }\DIFaddend before recording its invocation-open event. A retry also links to the prior scope ID. Recursive traversal from $s_0$ therefore yields the set of declared subordinate scopes independently of which scope proofs the operator later submits. When an invocation completes, it records its outgoing raw response event, references that event's commitment in a result binding, and closes its recorded stream. Once all declared descendants have closed, $s_0$ records an execution seal listing every non-root scope's actor and terminal checkpoint digest together with the selected result binding from the user-facing scope, followed immediately by $s_0$'s closure.
+
+Horizontally, a peer call produces separate events in the caller and callee scopes. On a request, the caller records a raw send event with commitment $C_{\mathrm{req}}$ under a fresh 32-byte opening $r_{\mathrm{req}}$ and conveys $r_{\mathrm{req}}$ across the call boundary. The callee records its own raw receive event under \DIFdelbegin \DIFdel{a local event salt and recomputes }\DIFdelend \DIFaddbegin \DIFadd{$C_{\mathrm{req}}$ after recomputing }\DIFaddend the message commitment over its received bytes using $r_{\mathrm{req}}$ \DIFaddbegin \DIFadd{for verification (an independent local salt could isolate the raw commitment)}\DIFaddend . Each endpoint also records a separate normalized send or receive event that commits to an exchange statement carrying $C_{\mathrm{req}}$ as its payload commitment. The endpoint publicly discloses the statement with its opening. On a response, the callee's raw send event produces commitment $C_{\mathrm{out}}$ under $r_{\mathrm{out}}$. The callee references that commitment in its result binding and shares the opening with the caller so both endpoints' response exchange statements carry $C_{\mathrm{out}}$, while the caller \DIFdelbegin \DIFdel{'s }\DIFdelend \DIFaddbegin \DIFadd{verifies the received bytes against $C_{\mathrm{out}}$ using $r_{\mathrm{out}}$ and binds its }\DIFaddend raw receive event \DIFdelbegin \DIFdel{retains its own event commitment }\DIFdelend \DIFaddbegin \DIFadd{to the same commitment (again separable with a local salt)}\DIFaddend . Grouping exchange statements by exchange ID and phase lets the verifier check endpoint agreement, send-before-receive ordering, and consistency with the callee's result binding without opening raw request or response payloads.
+
+\subsubsection{Scope Closure and Merkle-DAG}
+
+A complete closure event at sequence $N$ verifies that no in-flight capture remained unfinished in the recorder and binds the $N-1$ preceding events recorded in that scope. Across an execution, an audit establishes completeness over the scopes discovered from registered child declarations and the records bound to their closures, while separating sequence order from explicit causal links. In Fig.~\ref{fig:event-hierarchy}b, for example, sequence numbers establish that \#15 (seller response receipt) preceded \#16 (agent return) without a direct predecessor edge between them, whereas closure \#21 explicitly references \#1--\#20, allowing an auditor to verify that the closed scope covers both observations without opening their payloads. Representing each scope as a Merkle-DAG over $(e_i,\rho_i)$ pairs and explicit predecessor links $\mathrm{Pred}_i$ captures both general causal dependencies and closure fan-in within a single manifest root $R_{\mathrm{DAG}}$. During execution, registering signed cumulative checkpoints on-chain fixes ordered history prefixes and published delegation statements without placing confidential payloads on the ledger, supporting trust-minimized verification in Section~\ref{sec:arch-commitments}.
+
+\subsection{Commitments and Checkpoints}\label{sec:arch-commitments}
+
+Achieving independent third-party verifiability over the hierarchical observations in Section~\ref{sec:arch-dag} requires more than retaining private endpoint records: the architecture must bind heterogeneous multi-agent dependencies off-chain without exposing confidential payloads, and anchor verifiable execution structure on-chain at user-specified boundaries so that neither an adversarial operator nor a disputing client can silently rewrite or withhold prior history.
+
+\DIFaddbegin \setcounter{secnumdepth}{3}
+\paragraph{\DIFadd{Cryptographic Primitives.}}
+\setcounter{secnumdepth}{4}
+\DIFadd{Although LLM inference remains stochastic and opaque, recorders can deterministically intercept inter-agent messages, lifecycle transitions and external tool calls at instrumented boundaries. Our architecture composes standard cryptographic primitives over these observations without proving the underlying inference.
+}
+
+\DIFadd{At the primitive layer, the protocol requires only standard security properties rather than a fixed algorithm suite: a collision-resistant hash function $\hashfn$ with explicit domain separation, a binding and computationally hiding salted hash commitment~\mbox{%DIFAUXCMD
+\cite{ref-halevi-commit} }\hskip0pt%DIFAUXCMD
+over length-framed payload bytes, an existentially unforgeable (EUF-CMA) digital signature scheme $\mathrm{Sig}$, and a deterministic canonical byte encoding $\canonfn$. Over these primitives, Merkle-DAGs~\mbox{%DIFAUXCMD
+\cite{ref-merkle,ref-ipfs-dag} }\hskip0pt%DIFAUXCMD
+and RFC~9162 binary Merkle prefix trees~\mbox{%DIFAUXCMD
+\cite{ref-ct} }\hskip0pt%DIFAUXCMD
+serve as authenticated data structures for explicit dependencies and ordered prefixes, respectively; Section~\ref{sec:arch-spec} specifies the concrete prototype instantiation.
+}
+
+\DIFaddend \subsubsection{Payload Commitments}
+Hashing raw event payloads directly allows dictionary guessing over narrow value domains such as fares, status codes, or option identifiers, whereas recording raw payloads on-chain exposes task parameters and user data. For each boundary event $e$, Eq.~(\ref{eq:commitment}) binds the payload bytes $m_e$ using an independent random salt $r_e$ and domain tag $D_c$~\cite{ref-halevi-commit}:
+\begin{equation}
+C_e = \hashfn\bigl(D_c \,\|\, r_e \,\|\, \DIFdelbegin \DIFdel{\mathrm{frame}}\DIFdelend \DIFaddbegin \DIFadd{\mathrm{uint64}_{\mathrm{BE}}}\DIFaddend (\DIFaddbegin \DIFadd{|}\DIFaddend m_e\DIFaddbegin \DIFadd{|}\DIFaddend ) \DIFaddbegin \DIFadd{\,\|\, m_e}\DIFaddend \bigr)
+\label{eq:commitment}
+\end{equation}
+where \DIFdelbegin \DIFdel{$\mathrm{frame}(m_e)$ }\DIFdelend \DIFaddbegin \DIFadd{$\mathrm{frame}(m_e) = \mathrm{uint64}_{\mathrm{BE}}(|m_e|) \,\|\, m_e$ }\DIFaddend prefixes the payload with its encoded byte length. HTTP message events commit to raw body bytes, whereas structured claims, counterpart observations, and lifecycle statements commit to canonical bytes $\canonfn(\cdot)$. Each observer retains $m_e$ and its 32-byte salt $r_e$ off-chain for selective disclosure when a dispute requires payload inspection.
+
+\subsubsection{Off-Chain Merkle-DAG}
+Multi-agent workflows span sequential handoffs, parallel subagent delegation, fan-in aggregation, call retries, and multi-event scope closures. Within these patterns, the order in which events arrive and the prior observations referenced by a downstream step are distinct relations. Unlike a linear hash chain or a flat binary Merkle tree~\cite{ref-merkle,ref-ct}, a content-addressed Merkle directed acyclic graph (Merkle-DAG)---as formalized in the InterPlanetary File System (IPFS)~\cite{ref-ipfs-dag}---combines each node's digest with the digests of all predecessors it references.
+
+Unlike public IPFS blocks, which hash raw content blocks and therefore require plaintext disclosure to verify graph integrity, our Merkle-DAG hashes public event projections and signed observer receipts and records only explicitly declared predecessor links without inferring synthetic edges from arrival order. In Eq.~(\ref{eq:event-hash}), $e_i$ denotes the public event carrying identifier $\mathrm{id}_i$ and commitment $C_{e_i}$, and $\rho_i$ denotes its signed receipt. Distinct domain tags $D_e$, $D_\rho$, $D_d$, and $D_{\mathrm{root}}$ separate the event, receipt, node, and manifest hashes:
+\begin{equation}
+h_i^{(e)} = \hashfn\bigl(D_e \,\|\, \canonfn(e_i)\bigr), \qquad h_i^{(\rho)} = \hashfn\bigl(D_\rho \,\|\, \canonfn(\rho_i)\bigr)
+\label{eq:event-hash}
+\end{equation}
+Let $\mathrm{Pred}_i$ be the predecessor IDs named in $e_i$, and let $L_i$ list the pairs $(\mathrm{id}_j,d_j)$ for $\mathrm{id}_j \in \mathrm{Pred}_i$ in ascending ID order; an event without declared predecessors has empty $L_i$. The verifier checks observer signatures under $\mathrm{PK}$ and rejects missing parents, cycles, and non-increasing sequence links within a logical request. In Eq.~(\ref{eq:node-hash}), $\canonfn$ encodes the node header as a canonical JSON object, and Eq.~(\ref{eq:dag-root}) forms the scope manifest over execution context $\gamma$, node count $N$, sorted terminal sink pairs $T_{\mathrm{sink}}$, and sorted closure event IDs $Z$:
+\begin{gather}
+d_i = \hashfn\Bigl(D_d \,\|\, \canonfn\bigl(\mathrm{id}_i,\, h_i^{(e)},\, h_i^{(\rho)},\, L_i\bigr)\Bigr)
+\label{eq:node-hash}\\
+R_{\mathrm{DAG}} = \hashfn\bigl(D_{\mathrm{root}} \,\|\, \canonfn(\gamma,\, N,\, T_{\mathrm{sink}},\, Z)\bigr)
+\label{eq:dag-root}
+\end{gather}
+Altering any referenced ancestor changes downstream digests and $R_{\mathrm{DAG}}$ upon recomputation. A closed scope of $N$ events further requires contiguous sequences $1,\dots,N$ and backward reachability of all preceding events $1,\dots,N-1$ from the closure event in $Z$.
+
+\subsubsection{On-Chain Checkpoints}
+While the off-chain Merkle-DAG binds explicit predecessor structure and closure reachability inside each scope proof, an operator holding valid actor signing keys can still discard unfavorable records and re-sign a replacement graph off-chain. Relying solely on user-local storage fails when distributed agents execute asynchronously, when the user drops local state, or when an independent third party must adjudicate without trusting either the operator or the user; relying on a single centralized log server instead introduces a trusted third-party operator. The architecture therefore anchors compact, append-only checkpoints on a shared blockchain registry over the same public pairs $(e_i,\rho_i)$ (Fig.~\ref{fig:dag-checkpoint}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  x=1cm,y=1cm,font=\footnotesize,
+  box/.style={draw=black!72,rounded corners=1.8pt,fill=black!4,
+    minimum height=7.2mm,align=center,inner sep=2.8pt,line width=0.55pt},
+  accent/.style={draw=black!82,rounded corners=1.8pt,fill=black!10,
+    minimum height=7.2mm,align=center,inner sep=2.8pt,line width=0.65pt},
+  hash/.style={-{Stealth[length=1.55mm]},semithick,black!85},
+  anchorflow/.style={-{Stealth[length=1.55mm]},semithick,dashed,black!80},
+  pinflow/.style={-{Stealth[length=1.45mm]},semithick,densely dotted,black!85},
+  note/.style={font=\scriptsize,align=center,inner sep=1pt}
+]
+\path[use as bounding box] (0,0.35) rectangle (14.5,-6.45);
+
+% Vertical panel dividers
+\draw[black!22] (4.50,0.28) -- (4.50,-5.68);
+\draw[black!22] (9.80,0.28) -- (9.80,-5.68);
+
+% ---------------- Panel A: Off-chain Merkle-DAG ----------------
+\node[anchor=west,font=\small\bfseries] at (0.0,0.05) {(a) Off-chain Merkle-DAG};
+\node[note,anchor=west] at (0.0,-0.34) {Explicit predecessors \& closure};
+
+\node[box,text width=1.18cm] (d1) at (0.72,-1.35) {\textbf{Open}\\[-1pt]{\scriptsize $d_1$}};
+\node[box,text width=1.18cm] (d2) at (2.20,-1.35) {\textbf{Declare}\\[-1pt]{\scriptsize $d_2$}};
+\node[box,text width=1.18cm] (d3) at (3.68,-1.35) {\textbf{Seal}\\[-1pt]{\scriptsize $d_3$}};
+
+\node[accent,text width=2.80cm] (d4) at (2.20,-3.20)
+  {\textbf{Scope closure ($d_4$)}\\[-1pt]{\scriptsize Binds $L_4=\{(\mathrm{id}_j,d_j)\}_{j=1}^3$}};
+
+\node[box,text width=3.15cm] (rdag) at (2.20,-4.95)
+  {\textbf{DAG manifest $R_{\mathrm{DAG}}$}\\[-1pt]{\scriptsize $(\gamma, N, T_{\mathrm{sink}}, Z)$}};
+
+\draw[hash] (d1.south) -- ([xshift=-6mm]d4.north);
+\draw[hash] (d2.south) -- (d4.north);
+\draw[hash] (d3.south) -- ([xshift=6mm]d4.north);
+\draw[hash] (d4.south) -- (rdag.north);
+
+% ---------------- Panel B: Cumulative Prefix Checkpoint ----------------
+\node[anchor=west,font=\small\bfseries] at (4.72,0.05) {(b) Cumulative checkpoint};
+\node[note,anchor=west] at (4.72,-0.34) {Ordered prefix at $n \in K_s$ (RFC~9162)};
+
+\node[accent,text width=2.35cm] (rs3) at (7.02,-1.25)
+  {\textbf{Root $R_{s,3}$}\\[-1pt]{\scriptsize Prefix size $n=3$}};
+\node[box,text width=1.22cm] (h12) at (6.08,-2.48) {\textbf{$H_{12}$}};
+\node[box,text width=0.92cm] (l1) at (5.35,-3.62) {$\ell_1$};
+\node[box,text width=0.92cm] (l2) at (6.80,-3.62) {$\ell_2$};
+\node[box,text width=0.92cm] (l3) at (8.42,-3.62) {$\ell_3$};
+
+\node[box,text width=4.22cm] (hs3) at (7.05,-4.95)
+  {\textbf{Signed checkpoint $\mathrm{cp}_{s,3}$}\\[-1pt]{\scriptsize $(\delta, s, 3, R_{s,3}, \mathrm{id}_3, f_3, t_3)$}};
+
+\draw[hash] (l1.north) -- ([xshift=-2.5mm]h12.south);
+\draw[hash] (l2.north) -- ([xshift=2.5mm]h12.south);
+\draw[hash] (h12.north) -- ([xshift=-3.5mm]rs3.south);
+\draw[hash] (l3.north) -- ([xshift=5.5mm]rs3.south);
+\draw[anchorflow] (rs3.east) -- (9.48,-1.25) |- ([yshift=1.6mm]hs3.east);
+
+% ---------------- Panel C: On-chain Anchoring & Pin ----------------
+\node[anchor=west,font=\small\bfseries] at (10.10,0.05) {(c) Ledger \& reference};
+\node[note,anchor=west] at (10.10,-0.34) {Shared anchor \& offline pin};
+
+\node[accent,text width=3.65cm] (reg) at (12.48,-1.35)
+  {\textbf{Blockchain registry ($\delta$)}\\[-1pt]{\scriptsize Index, digest, block \& log}};
+
+\node[box,text width=3.65cm] (snap) at (12.48,-3.18)
+  {\textbf{Ledger view / snapshot $S$}\\[-1pt]{\scriptsize Online readback or export}};
+
+\node[box,text width=3.85cm] (pin) at (12.48,-4.95)
+  {\textbf{Offline pin $h_{\mathrm{snap}}$ (optional)}\\[-1pt]{\scriptsize $h_{\mathrm{snap}}=\hashfn(\canonsnap(S))$}};
+
+\draw[anchorflow] ([yshift=-1.6mm]hs3.east) -- (10.12,-5.11) |- (reg.west);
+\draw[anchorflow] (reg.south) -- node[midway,fill=white,inner sep=1.5pt,note] {Query} (snap.north);
+\draw[pinflow] (snap.south) -- node[midway,fill=white,inner sep=1.5pt,note] {Pre-dispute pin} (pin.north);
+
+% ---------------- Legend ----------------
+\draw[black!22] (0,-5.76) -- (14.5,-5.76);
+\draw[hash] (0.15,-6.12) -- (0.85,-6.12);
+\node[note,anchor=west] at (0.95,-6.12) {Hash / predecessor aggregation};
+\draw[anchorflow] (5.10,-6.12) -- (5.80,-6.12);
+\node[note,anchor=west] at (5.90,-6.12) {Checkpoint signing, anchoring \& readback};
+\draw[pinflow] (11.15,-6.12) -- (11.85,-6.12);
+\node[note,anchor=west] at (11.95,-6.12) {Offline snapshot pin};
+\end{tikzpicture}
+
+\caption{Division of responsibilities over the same public event--receipt pairs $(e_i,\rho_i)$: (\textbf{a}) an off-chain Merkle-DAG binds explicit predecessor and closure links into manifest $R_{\mathrm{DAG}}$; (\textbf{b}) a cumulative RFC~9162 binary Merkle root $R_{s,n}$ fixes the sequence-ordered prefix at each user-specified boundary $n \in K_s$ inside signed checkpoint $\mathrm{cp}_{s,n}$; and (\textbf{c}) the blockchain registry anchors checkpoints in shared ledger order for direct online readback or optional offline snapshot pinning ($h_{\mathrm{snap}}$).}\label{fig:dag-checkpoint}
+\end{figure}
+
+Before execution or at an approval gate, the user-side controller fixes the audit profile, including the set of user-specified checkpoint boundaries $K_s \subseteq \{1,\dots,N\}$ for each scope $s$. At each boundary $n \in K_s$, the runtime orders the public pairs $1,\dots,n$ by sequence, encodes each pair as a leaf $\ell_i = \canonfn(e_i,\rho_i)$, and computes a cumulative RFC~9162 binary Merkle root $R_{s,n}$~\cite{ref-ct} so that a single checkpoint commits to the entire preceding prefix without posting individual events on-chain. The choice of $K_s$ sets the security--cost trade-off: anchoring only at scope closure ($K_s=\{N\}$) reduces transaction count but leaves pre-closure history unanchored; anchoring at delegation and control transitions (scope open, child declaration, approval or aggregation gates, and closure) prevents silent omission of declared subagent scopes; and anchoring at every boundary event ($K_s=\{1,\dots,N\}$, the strict profile implemented in our prototype) eliminates intermediate unanchored windows. Under the fail-closed rule, an operator that skips a required checkpoint cannot obtain a \texttt{VERIFIED} history verdict.
+
+\DIFaddbegin \endgroup
+\DIFadd{Following RFC~9162, Section~2.1, we use $\text{SHA-256}(\epsilon)$ for the empty tree and single-byte prefixes }\texttt{\DIFadd{0x00}} \DIFadd{for leaves and }\texttt{\DIFadd{0x01}} \DIFadd{for child digest pairs. Our implementation instantiates $K_s$ through three fixed policies. The ledger reveals child declarations under }\texttt{\DIFadd{per\_event}} \DIFadd{(every event) and }\texttt{\DIFadd{transition}} \DIFadd{(openings, statements, normalized exchanges and closures with RFC~9162 consistency proofs). Exchange checkpoints leave the header field $t_n$ empty and bind the publicly disclosed exchange statement through $R_{s,n}$. Under }\texttt{\DIFadd{scope\_close}}\DIFadd{, the verifier discovers child declarations in $P_{\mathrm{pub}}$ authenticated by terminal roots and skips intermediate ledger ordering checks.
+}
+
+\DIFaddend Each observer signs a compact checkpoint header, given by Eq.~(\ref{eq:checkpoint-header}):
+\begin{equation}
+\mathrm{cp}_{s,n} = \bigl(\delta,\, s,\, n,\, R_{s,n},\, \mathrm{id}_n,\, f_n,\, t_n\bigr)
+\label{eq:checkpoint-header}
+\end{equation}
+binding the registry domain $\delta$, scope descriptor $s$, prefix size $n$, root $R_{s,n}$, latest event $\mathrm{id}_n$, closure flag $f_n$, and any public lifecycle or exchange statement $t_n$. Across scopes, these on-chain checkpoints hash-link parent-to-child fan-out and terminal-to-seal fan-in. When submitting a checkpoint, the registry records a monotonic publication index, submitter address, task lookup key, submitted digest, hash of the proof bytes, and block number while emitting the serialized signed checkpoint in the transaction log.
+
+Emitting the signed checkpoint header---rather than an opaque 32-byte digest alone---exposes structural metadata such as actor IDs, operations, and scope counts, which is an intentional availability trade-off so that any third party in a distributed MAS can independently discover all declared scopes and detect checkpoint equivocation directly from the ledger without operator cooperation, while keeping all private payloads $m_e$ off-chain. An online auditor can read registrations directly from the ledger even if the user discards local history state; for offline auditing without live chain access, the controller retains a pre-dispute snapshot pin $h_{\mathrm{snap}}=\hashfn(\canonsnap(S))$ to authenticate the supplied registry snapshot $S$, while parties retain their private bytes $m_e$ and salts $r_e$ off-chain for selective disclosure.
+
+\DIFaddbegin \subsubsection{\DIFadd{Cryptographic Instantiation, Encoding, Registry, and Key Pinning}}\label{sec:arch-spec}
+
+\begingroup
+\small
+\DIFadd{Our prototype instantiates the abstract primitives with $\hashfn=\text{SHA-256}$, $\mathrm{Sig}=\text{Ed25519}$ (RFC~8032~\mbox{%DIFAUXCMD
+\cite{ref-rfc8032}}\hskip0pt%DIFAUXCMD
+), and 32-byte CSPRNG salts; any hash and signature scheme satisfying the Section~\ref{sec:arch-commitments} properties can be substituted without changing the verification rules. The broadcaster's secp256k1 key authorizes EVM transactions only. $\canonfn$ emits UTF-8 JSON with recursive Unicode code-point key sorting, no added whitespace and }\texttt{\DIFadd{ensure\_ascii=False}}\DIFadd{. It rejects invalid UTF-8, duplicate decoded keys (including escape collisions), floats, }\texttt{\DIFadd{NaN}}\DIFadd{, $\pm$}\texttt{\DIFadd{Infinity}}\DIFadd{, $|z|>2^{63}-1$ for integers and depth $>64$. It matches RFC~8785 JCS~\mbox{%DIFAUXCMD
+\cite{ref-rfc8785} }\hskip0pt%DIFAUXCMD
+for ASCII keys and $|z|\le 2^{53}-1$. Each tag ends in one zero byte.
+}\par\smallskip
+{\fontsize{8}{9}\selectfont\setlength{\tabcolsep}{2pt}\noindent
+\begin{tabular*}{\linewidth}{@{}l@{\enspace}l@{\extracolsep{\fill}}l@{\enspace}l@{}}
+\DIFadd{$D_c$ }& \texttt{\DIFadd{MAS-TRUTH-2026-09-30/commitment/v1\textbackslash{}x00}} & \DIFadd{$D_{\mathrm{cs}}$ }& \texttt{\DIFadd{MAS/method-checkpoint-signature/v2\textbackslash{}x00}} \\
+\DIFadd{$D_e$ }& \texttt{\DIFadd{MAS-TRUTH-2026-09-30/public-event/v1\textbackslash{}x00}} & \DIFadd{$D_{\mathrm{cp}}$ }& \texttt{\DIFadd{MAS/method-checkpoint/v2\textbackslash{}x00}} \\
+\DIFadd{$D_{\mathrm{sig}}$ }& \texttt{\DIFadd{MAS-TRUTH-2026-09-30/event-signature/v1\textbackslash{}x00}} & \DIFadd{$D_{\mathrm{scope}}$ }& \texttt{\DIFadd{MAS/method-scope-proof/v2\textbackslash{}x00}} \\
+\DIFadd{$D_\rho$ }& \texttt{\DIFadd{mas-receipt-v1\textbackslash{}x00}} & \DIFadd{$D_{\mathrm{pkg}}$ }& \texttt{\DIFadd{MAS/method-evidence-package/v2\textbackslash{}x00}} \\
+\DIFadd{$D_d$ }& \texttt{\DIFadd{mas-dag-node-v1\textbackslash{}x00}} & \DIFadd{$D_{\mathrm{task}}$ }& \texttt{\DIFadd{MAS/integrity/task/v1\textbackslash{}x00}} \\
+\DIFadd{$D_{\mathrm{root}}$ }& \texttt{\DIFadd{mas-dag-root-v1\textbackslash{}x00}} & \DIFadd{$D_{\mathrm{snap}}$ }& \texttt{\DIFadd{MAS/chain-snapshot/v2\textbackslash{}x00}} \\
+& & \DIFadd{$D_{\mathrm{trust}}$ }& \texttt{\DIFadd{MAS/verifier-trust/v2\textbackslash{}x00}} \\
+\end{tabular*}\par}
+\smallskip
+\DIFadd{For UTF-8 key ID bytes $k$, actors sign $D_{\mathrm{sig}}\|\mathrm{uint32}_{\mathrm{BE}}(|k|)\|k\|h_i^{(e)}$ for events and $D_{\mathrm{cs}}\|\canonfn(\mathrm{cp}_{s,n})$ for checkpoints. The permissionless contract }\texttt{\DIFadd{IntegrityRegistry.sol}} \DIFadd{(Solidity 0.8.30) exposes
+}\par\noindent{\footnotesize\texttt{publishPackage(bytes32 taskKey, bytes32 packageDigest, bytes calldata proof)}}\DIFadd{.}\par
+\DIFadd{Each call appends five fields at a monotonic }\texttt{\DIFadd{index}} \DIFadd{(}{\footnotesize\texttt{\DIFadd{submitter}}\DIFadd{, }\texttt{\DIFadd{taskKey}}\DIFadd{, }\texttt{\DIFadd{packageDigest}}\DIFadd{, untagged }\texttt{\DIFadd{sha256(proof)}}\DIFadd{, }\texttt{\DIFadd{blockNumber}}}\DIFadd{) and emits }{\footnotesize\texttt{\DIFadd{PackagePublished}}}\DIFadd{. The append-only log preserves evidence of equivocation. Canonical JSON and Ed25519 checks run off-chain against $\mathrm{PK}$ and pinned $\delta=$ }{\footnotesize\texttt{\DIFadd{(chain\_id,}} \texttt{\DIFadd{registry\_address,}} \texttt{\DIFadd{runtime\_code\_sha256)}}}\DIFadd{.
+}
+
+\begingroup\rightskip=0pt plus 1em\relax \DIFadd{Actors enroll Ed25519 public keys out of band with the controller before execution. Duplicate }{\footnotesize\texttt{\DIFadd{(actor\_id, key\_id)}}} \DIFadd{or }{\footnotesize\texttt{\DIFadd{(observer\_id, key\_id)}}} \DIFadd{pairs in $\mathrm{PK}$ yield }\texttt{\DIFadd{ERROR}} \DIFadd{(}{\footnotesize\texttt{\DIFadd{ambiguous\_}\allowbreak{}\DIFadd{pinned\_}\allowbreak{}\DIFadd{registry}}}\DIFadd{). The }{\footnotesize\texttt{\DIFadd{ScopeDescriptor}}} \DIFadd{binds actor and key. Conflicts with the parent's }{\footnotesize\texttt{\DIFadd{ChildDeclaration}}} \DIFadd{or event receipts trigger }{\footnotesize\texttt{\DIFadd{declared\_}\allowbreak{}\DIFadd{child\_}\allowbreak{}\DIFadd{identity\_}\allowbreak{}\DIFadd{mismatch}}} \DIFadd{or }{\footnotesize\texttt{\DIFadd{event\_}\allowbreak{}\DIFadd{scope\_}\allowbreak{}\DIFadd{identity\_}\allowbreak{}\DIFadd{mismatch}}}\DIFadd{, respectively. Key lifecycle governance is external to the verification core and may use either traditional infrastructure (e.g., PKI, HSMs, CRLs, or OCSP) or non-custodial EVM smart-account mechanisms (e.g., ERC-4337 session keys and key rotation); our prototype keeps enrolled keys fixed per run without live revocation checks. Rotation or revocation requires re-enrollment and re-pinning for new runs. Past audits use the original $\mathrm{PK},h_T$.
+}
+
+\DIFadd{Let $\tau_{\mathrm{hist}}$ identify the task, run, execution, root scope and root actor. Before a dispute the controller computes $h_{\mathrm{snap}}=\hashfn(D_{\mathrm{snap}}\|\canonfn(\mathrm{normalize}(S)))$ and pins normalized $T=(\tau_{\mathrm{hist}},\mathrm{PK},\delta,\texttt{checkpoint\_policy},h_{\mathrm{snap}})$ as $h_T=\hashfn(D_{\mathrm{trust}}\|\canonfn(T))$ (}{\footnotesize\texttt{\DIFadd{compute\_trust\_pin}}}\DIFadd{). Before verification, the caller checks $T$ via }{\footnotesize\texttt{\DIFadd{verify\_trust\_pin}}} \DIFadd{and authenticates $\tau_{\mathrm{claim}}$ (}{\footnotesize\texttt{\DIFadd{claim\_context}}}\DIFadd{) separately; the verifier checks $h_{\mathrm{snap}}$ against $S$.}\par\par\endgroup
+\endgroup
+
+\DIFaddend \subsection{Verification}\label{sec:arch-verification}
+
+The verifier takes two separated input sets: the submitted evidence---reported claim $c$, any counterpart observation $o$, public package $P_{\mathrm{pub}}$, registry snapshot $S$, and any private openings---and the independently retained trust inputs $(\tau, \mathrm{PK}, \delta, h_{\mathrm{snap}})$ defined under A3. It outputs three separate verdicts $(\vG, \vH, \vbind)$, each taking a value in $\{\texttt{VERIFIED}, \texttt{FALSIFIED}, \texttt{INSUFFICIENT}, \texttt{ERROR}\}$ together with a reason code. Separating these three axes prevents a valid execution history from masking an inaccurate report, and prevents missing evidence from being misclassified as either acceptance or proven falsification.
+
+\subsubsection{Claim Consistency}
+After authenticating the relevant signatures under $\mathrm{PK}$ and checking request, approval, and target bindings against $\tau$, Eq.~(\ref{eq:v-g}) compares the reported value $x$ with the value $y$ established by the counterpart observation for the same request. For a comparison domain $D$, let $x,y \in D \cup \{\bot\}$, where $\bot \notin D$ denotes an unavailable value:
+\begin{equation}
+\vG =
+\begin{cases}
+\texttt{INSUFFICIENT}, & x=\bot \text{ or } y=\bot,\\
+\texttt{VERIFIED}, & \bot\notin\{x,y\} \text{ and } x=y,\\
+\texttt{FALSIFIED}, & \bot\notin\{x,y\} \text{ and } x\ne y
+\end{cases}
+\label{eq:v-g}
+\end{equation}
+Admission of $y$ follows the semantics of the disputed interaction. For an issuance claim, $y$ comprises the counterpart's finalized receipt fields for the same call, approval, status, target commitment, and issued identifier. For a delivery claim, a matching signed receipt or a signed inbox snapshot (open or closed) containing the document establishes $y=1$; only a signed, closed inbox snapshot excluding the document establishes non-delivery ($y=0$), whereas an open or missing observation leaves $y=\bot$. Conflicting admitted observations or an invalid signature yield \texttt{ERROR}, and a report outside the expected request scope yields \texttt{INSUFFICIENT} prior to Eq.~(\ref{eq:v-g}). For candidate-forwarding comparisons on the same call attempt, let $S_T$ denote the candidate identifiers in the observed tool response and $S_R$ those in the received result; the set differences $S_R \setminus S_T$ and $S_T \setminus S_R$ identify unauthorized additions and omissions, respectively.
+
+\subsubsection{History Integrity}
+Independent of $\vG$, Eq.~(\ref{eq:v-h}) evaluates whether the submitted public package $P_{\mathrm{pub}}$ matches the execution structure and prefixes fixed on the blockchain registry under domain $\delta$. Under the pinned-reference offline profile, let $A(S,h_{\mathrm{snap}})$ hold when both the supplied snapshot $S$ and the independently retained pin $h_{\mathrm{snap}}$ are available and $\hashfn(\canonsnap(S))=h_{\mathrm{snap}}$. When $A(S,h_{\mathrm{snap}})$ holds, the verifier validates the pinned key registry $\mathrm{PK}$, filters authenticated registrations for the expected execution, traverses registered declarations from the root opening to discover all required scopes, and checks per-scope event signatures, Merkle-DAG acyclicity and closure reachability, cumulative roots $R_{s,n}$ at the user-specified checkpoint boundaries $n \in K_s$, reciprocal cross-scope exchange statements, and the root execution seal. Let $q \in \{\mathrm{missing}, \mathrm{conflict}, \mathrm{error}, \mathrm{pass}\}$ denote the first decisive outcome in the verification order:
+\begin{equation}
+\vH =
+\begin{cases}
+\texttt{INSUFFICIENT}, & \neg A(S,h_{\mathrm{snap}}) \text{ or } \bigl(A(S,h_{\mathrm{snap}}) \text{ and } q=\mathrm{missing}\bigr),\\
+\texttt{FALSIFIED}, & A(S,h_{\mathrm{snap}}) \text{ and } q=\mathrm{conflict},\\
+\texttt{ERROR}, & A(S,h_{\mathrm{snap}}) \text{ and } q=\mathrm{error},\\
+\texttt{VERIFIED}, & A(S,h_{\mathrm{snap}}) \text{ and } q=\mathrm{pass}
+\end{cases}
+\label{eq:v-h}
+\end{equation}
+Withholding the proof of a declared child scope or omitting a required checkpoint boundary yields \texttt{INSUFFICIENT} under the fail-closed rule. A recomputed prefix root that contradicts an authenticated checkpoint, checkpoint equivocation at $(s,n)$, or a malformed DAG or seal yields \texttt{FALSIFIED}; notably, the verifier recomputes roots against all registered prefixes before classifying omitted checkpoints, preventing an adversary from downgrading a detected prefix mismatch into \texttt{INSUFFICIENT}. An ambiguous pinned key set or out-of-snapshot registration yields \texttt{ERROR}. Shortening or altering the supplied snapshot $S$ while retaining the original pin $h_{\mathrm{snap}}$ fails $A(S,h_{\mathrm{snap}})$, and a replacement history re-signed under the original actor keys still contradicts the authenticated on-chain prefixes.
+
+\DIFaddbegin \DIFadd{The pinned }{\small\texttt{\DIFadd{VerifierTrust.}\allowbreak{}\DIFadd{checkpoint\_policy}}} \DIFadd{determines $K_s$. Checks cover every prefix (}\texttt{\DIFadd{per\_event}}\DIFadd{), RFC~9162 consistency proofs between anchors (}\texttt{\DIFadd{transition}}\DIFadd{, failure code }{\footnotesize\texttt{\DIFadd{prefix\_}\allowbreak{}\DIFadd{consistency\_}\allowbreak{}\DIFadd{mismatch}}}\DIFadd{), or terminal roots and off-chain exchange bindings (}\texttt{\DIFadd{scope\_close}}\DIFadd{). An honest match yields }\texttt{\DIFadd{VERIFIED}} \DIFadd{and coarser sets yield }\texttt{\DIFadd{INSUFFICIENT}} \DIFadd{(}{\small\texttt{\DIFadd{missing\_}\allowbreak{}\DIFadd{checkpoint}}}\DIFadd{), unless a detectable checkpoint or prefix conflict takes precedence (}\texttt{\DIFadd{FALSIFIED}}\DIFadd{).
+}
+
+\DIFaddend \subsubsection{Response-Byte Binding}
+Eq.~(\ref{eq:v-bind}) binds the raw response bytes $m$ received by the user to the output event $e^*$ selected by the execution seal. Because $e^*$ is established only through a verified execution seal, $\vbind$ requires $\vH = \texttt{VERIFIED}$ as a prerequisite. Let $B$ indicate that the received bytes $m$ and the corresponding private response receipt with salt $r_{e^*}$ are available, and let $L$ indicate that the identified scope proof, selected result binding, execution context, HTTP status code, and media type all agree:
+\begin{equation}
+\vbind =
+\begin{cases}
+\texttt{INSUFFICIENT}, & \vH \ne \texttt{VERIFIED} \text{ or } \neg B,\\
+\texttt{VERIFIED}, & \vH = \texttt{VERIFIED} \text{ and } B \text{ and } L \text{ and } \hashfn\bigl(D_c\,\|\,r_{e^*}\,\|\,\mathrm{frame}(m)\bigr) = C_{e^*},\\
+\texttt{FALSIFIED}, & \text{otherwise}
+\end{cases}
+\label{eq:v-bind}
+\end{equation}
+\begingroup\rightskip=0pt plus 1em\relax \DIFaddbegin \DIFadd{If $\vH=\texttt{VERIFIED}$ and any extra event opening disclosed with $m$ fails its commitment check, $\vbind=\texttt{FALSIFIED}$ (}{\footnotesize\texttt{\DIFadd{invalid\_event\_opening}}}\DIFadd{).
+}\DIFaddend Algorithm~\ref{alg:offline-audit} summarizes the three-axis verification flow.\par\endgroup
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\hrule height 0.8pt
+\vspace{5pt}
+\begin{Algorithm}\label{alg:offline-audit}
+\normalfont\textbf{Three-Axis Execution Verification}\par
+\vspace{3pt}
+\hrule height 0.4pt
+\vspace{4pt}
+\footnotesize\normalfont
+\noindent\textbf{Input:} Bundle $(c, o, P_{\mathrm{pub}}, S, \mathcal{O})$; trust anchors $(\tau, \mathrm{PK}, \delta, h_{\mathrm{snap}})$\par
+\vspace{1pt}
+\noindent\textbf{Output:} Verdict triple $(\vG, \vH, \vbind)$\par
+\vspace{2pt}
+\begin{algorithmic}[1]
+\Procedure{VerifyExecution}{$c, o, P_{\mathrm{pub}}, S, \mathcal{O};\, \tau, \mathrm{PK}, \delta, h_{\mathrm{snap}}$}
+    \If{$\Call{AuthSnapshot}{S, h_{\mathrm{snap}}, \delta}$}
+        \State \DIFdelbegin \DIFdel{$\mathcal{S}_{\mathrm{req}} \gets \Call{DiscoverScopes}{S, s_0, \mathrm{PK}}$
+        }\DIFdelend \DIFaddbegin \DIFadd{$\mathcal{S}_{\mathrm{req}} \gets \Call{DiscoverScopes}{S, P_{\mathrm{pub}}, s_0, K_s, \mathrm{PK}}$
+        }\DIFaddend \State $q \gets \Call{VerifyDAGsAndPrefixes}{P_{\mathrm{pub}}, \mathcal{S}_{\mathrm{req}}, S, K_s, \mathrm{PK}}$
+        \State $\vH \gets \Call{EvalHistory}{q}$ \Comment{Eq.~(\ref{eq:v-h})}
+    \Else
+        \State $\vH \gets \texttt{INSUFFICIENT}$
+    \EndIf
+    \If{$\vH = \texttt{VERIFIED}$ \textbf{and} $(m, r_{e^*}) \in \mathcal{O}$}
+        \State $\vbind \gets \Call{EvalByteBinding}{P_{\mathrm{pub}}, e^*, m, r_{e^*}}$ \Comment{Eq.~(\ref{eq:v-bind})}
+    \Else
+        \State $\vbind \gets \texttt{INSUFFICIENT}$
+    \EndIf
+    \State $\vG \gets \Call{EvalClaim}{c, o, \tau, \mathrm{PK}}$ \Comment{Eq.~(\ref{eq:v-g})}
+    \State \Return $(\vG, \vH, \vbind)$
+\EndProcedure
+\end{algorithmic}
+\end{Algorithm}
+\vspace{3pt}
+\hrule height 0.8pt
+\end{minipage}
+\par\medskip
+
+Because the three verdicts test distinct relations, they can legitimately diverge for the same execution. For example, if an agent receives an issued identifier from a counterpart service, substitutes a different identifier before returning it to the user, and faithfully records its own substituted return, an auditor holding the counterpart's signed observation and the user's private response receipt obtains $(\vG, \vH, \vbind) = (\texttt{FALSIFIED}, \texttt{VERIFIED}, \texttt{VERIFIED})$. Here $\vG$ exposes the discrepancy against the counterpart, while $\vH$ and $\vbind$ confirm that the recorded history matches its on-chain checkpoints and that the user received the exact bytes committed at the sealed output event.
+
+\DIFaddbegin \subsection{\DIFadd{Formal Security Analysis}}\label{sec:arch-security}
+
+\DIFadd{A probabilistic polynomial-time adversary $\mathcal{A}$ controls the operator's runtime, storage, actor keys and evidence. It may sign arbitrary records, publish competing checkpoints or withhold evidence. Under A1--A4 it cannot forge independent counterpart signatures, alter the user's $(h_T,\tau_{\mathrm{claim}})$ or authentic chain readback, or subvert the verifier. All guarantees hold except with negligible probability.
+}
+
+\begin{Proposition}[Claim consistency and fail-closed admission]\label{prop:claim}
+\DIFadd{Under A1--A2, authenticated context and keys, verifier isolation and EUF-CMA security of $\mathrm{Sig}$, $\vG$ accepts only reports matching decisive counterpart evidence.
+}\end{Proposition}
+\begin{proof}
+\DIFadd{Fix the captured report $x$ and request $\tau_{\mathrm{claim}}$. A1 fixes the finalized value $y$ for that request. Eq.~(\ref{eq:v-g}) rejects $x\ne y$. Substituting a matching statement never signed by the counterpart would forge its signature under the pinned key. Conflicting admitted observations yield }\texttt{\DIFadd{ERROR}}\DIFadd{. Withholding the only decisive observation leaves $y=\bot$ and yields }\texttt{\DIFadd{INSUFFICIENT}}\DIFadd{. An open inbox alone cannot prove absence.
+}\end{proof}
+
+\begin{Proposition}[History non-equivocation and declared-scope completeness]\label{prop:history}
+\DIFadd{Under A3--A4 and collision resistance of $\hashfn$, accepted histories agree on anchored prefixes and include every declared scope.
+}\end{Proposition}
+\begin{proof}
+\DIFadd{Conflicting signed checkpoints at $(s,n)$ falsify $\vH$. A full same-key rewrite or one re-signed edit changes a covered leaf. If roots agree, descend toward that leaf while child digests agree. The first equal digest over distinct child pairs or distinct leaf inputs gives a collision in $\hashfn$. From $s_0$, every authenticated declaration, even one opened under a terminal root, requires a child proof. Induction covers all descendants, whose terminal digests must exactly match the seal.
+}\end{proof}
+
+\begin{Proposition}[Response-byte binding]\label{prop:binding}
+\DIFadd{Under A2--A4 and collision resistance of $\hashfn$, $\vbind=\texttt{VERIFIED}$ implies $\vH=\texttt{VERIFIED}$ and $m=m^*$ for the committed response $m^*$.
+}\end{Proposition}
+\begin{proof}
+\DIFadd{Eq.~(\ref{eq:v-bind}) requires verified history. The seal selects a result binding that identifies the raw send event $e^*$ and its commitment $C_{e^*}$. Let $(m^*,r^*)$ be the original opening. If the received $m\ne m^*$ also opens $C_{e^*}$, the fixed 32-byte salt field and $\mathrm{uint64}_{\mathrm{BE}}$ length in Eq.~(\ref{eq:commitment}) give distinct inputs with the same digest, contradicting collision resistance.
+}\end{proof}
+
+\begingroup
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\begin{table}[!htb]
+\centering
+\tablesize{\footnotesize}
+\setlength{\tabcolsep}{3pt}
+\caption{\DIFaddFL{Adversarial cases for $\vH$ after snapshot authentication. Each code denotes a separate failure.}}\label{tab:security-cases}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}m{0.22\linewidth}>{\raggedright\arraybackslash\scriptsize\ttfamily}m{0.42\linewidth}>{\scriptsize\ttfamily}L@{}}
+\toprule
+\textbf{\DIFaddFL{Case}} & {\footnotesize\textbf{\DIFaddFL{FALSIFIED}}} & {\footnotesize\textbf{\DIFaddFL{INSUFFICIENT}} \DIFaddFL{\textnormal{unless marked}}} \\
+\midrule
+\DIFaddFL{Omitted events or post-closure append }& \DIFaddFL{post\_closure\_append }& \DIFaddFL{missing\_dag\_evidence}\newline \DIFaddFL{missing\_scope\_closure }\\
+\DIFaddFL{Omitted children or seal mismatch }& \DIFaddFL{execution\_seal\_scope\_set\_mismatch }& \DIFaddFL{missing\_declared\_scope}\newline \DIFaddFL{unlinked\_authenticated\_scope }\\
+\DIFaddFL{Equivocation or same-key rewrite }& \DIFaddFL{checkpoint\_equivocation}\newline \DIFaddFL{prefix\_root\_mismatch}\newline \DIFaddFL{scope\_metadata\_equivocation }& \DIFaddFL{\textnormal{---} }\\
+\DIFaddFL{Key changes or ambiguity }& \DIFaddFL{invalid\_checkpoint\_signature}\newline \DIFaddFL{event\_scope\_identity\_mismatch }& \textbf{\DIFaddFL{ERROR}}\newline \DIFaddFL{ambiguous\_pinned\_registry }\\
+\DIFaddFL{Replayed records }& \DIFaddFL{execution\_binding\_mismatch}\newline \DIFaddFL{scope\_descriptor\_mismatch }& \DIFaddFL{\textnormal{---} }\\
+\DIFaddFL{Registry conflicts or snapshot bounds }& \DIFaddFL{checkpoint\_equivocation}\newline \DIFaddFL{checkpoint\_registration\_order\_mismatch }& \textbf{\DIFaddFL{ERROR}}\newline \DIFaddFL{registration\_outside\_snapshot }\\
+\DIFaddFL{Policy downgrade or withheld checkpoint }& \DIFaddFL{\textnormal{---} }& \DIFaddFL{missing\_checkpoint}\newline \DIFaddFL{missing\_registered\_checkpoint }\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\endgroup
+
+\DIFadd{Thirteen automated tests in }\texttt{\DIFadd{tests/verify/}\allowbreak{}\DIFadd{test\_security\_properties.py}} \DIFadd{cover all seven cases in Table~\ref{tab:security-cases} and trust-pin binding alongside the end-to-end experiments in Section~\ref{sec:eval}.
+}
+
+\DIFaddend \section{Experiments}\label{sec:eval}
+
+This section describes our prototype implementation and baseline travel-delegation scenario, and experimentally evaluates three-axis verdict separation, history tamper detection, selective disclosure, and blockchain anchoring overhead.
+
+\subsection{Experimental Setup}\label{sec:eval-setup}
+
+\DIFdelbegin \DIFdel{All }\DIFdelend \DIFaddbegin \DIFadd{The baseline }\DIFaddend experiments were conducted on a server equipped with an AMD Ryzen~9 9950X 16-core CPU, 64~GB DDR5 RAM, and an NVIDIA GeForce RTX~5090 GPU (32~GB VRAM) running Ubuntu~26.04~LTS. We implemented an end-to-end travel-delegation prototype in which a LangGraph~\cite{ref-langgraph} orchestrator (serving Qwen3.5-9B~\cite{ref-qwen35} locally) delegates parallel flight discovery to three search agents querying Google Flights\footnote{\url{https://www.google.com/travel/flights}. For this experiment, we self-hosted Firecrawl to collect live flight data from Google Flights.} via Firecrawl~\cite{ref-firecrawl}, obtains user confirmation, and delegates ticket issuance to a booking agent interacting with simulated seller and confirmation-inbox services. Checkpoints are anchored on a local blockchain registry under the per-event boundary profile ($K_s=\{1,\dots,N\}$) unless otherwise varied, and disputes are evaluated by a network-isolated offline verifier using the submitted bundle, registry snapshot $S$, and user-retained trust anchors $(\tau, \mathrm{PK}, \delta, h_{\mathrm{snap}})$.
+
+To establish a realistic baseline scenario, a user submitted a travel request specifying the origin (Incheon, ICN), destination (Takamatsu, TAK), passenger count (one adult), trip duration (four nights), and a flexible travel window in November~2026. After reviewing the flight offers aggregated from the three search agents, the user selected and approved a nonstop round-trip itinerary priced at KRW~236,700, retaining its target commitment and opening. Building on this baseline scenario, we construct controlled adversarial and ablation experiments along three evaluation dimensions: (i) three-axis verdict separation under outcome manipulation and missing counterpart evidence (Section~\ref{sec:eval-booking-delivery}); (ii) history tamper detection and targeted selective disclosure (Section~\ref{sec:eval-tamper}); and (iii) on-chain anchoring cost and end-to-end latency across checkpoint policies $K_s$ (Section~\ref{sec:eval-cost}), as summarized in Table~\ref{tab:eval-overview}.
+
+\DIFaddbegin \DIFadd{The archive contains four normal ($N$-01--04) and four booking-substitution ($F_A$-01--04) bundles of 36 events in three scopes each. We retain the initial study's live Firecrawl run with three search agents, four-format comparison and measurements for 0.035\% disclosure and 14.4~ms unrecorded replay latency, while the public repository reproduces the six-actor testbed, eight-bundle report, three-model Anvil evaluation ($n=10$ per model and policy) and Ethereum Sepolia evaluation (272~unified transactions plus 14~transactions from two single-run pilots). Our six-actor testbed (orchestrator, search, source, booking, seller and inbox) passed all 14 golden-vector parity tests across 37 baseline vectors. A normal catalog run spans 79 events in seven scopes, with 15 in root, 12 in search, 9 in lookup, 22 in booking and 7 each in issue, deliver and close. The scenarios resemble $\tau$-bench and AgentDojo travel tasks~\mbox{%DIFAUXCMD
+\cite{ref-tau-bench,ref-agentdojo} }\hskip0pt%DIFAUXCMD
+but assess execution evidence~\mbox{%DIFAUXCMD
+\cite{ref-wang-survey-2026}}\hskip0pt%DIFAUXCMD
+.
+}
+
+\DIFadd{Although focused on one travel-delegation workflow, this scenario exercises four structural boundary patterns common to high-stakes delegated MAS---multi-scope fan-out and aggregation ($S_T$ vs.\ $S_R$), user approval binding, external side-effecting issuance with counterpart receipts, and state-closed delivery proof across contrasting payload sizes---while evaluating all seven adversarial failure classes in Table~\ref{tab:security-cases}. Running the six actors as isolated loopback-TCP processes with distinct Ed25519 keys on one RTX~5090 workstation models logical trust boundaries without external network jitter to isolate off-chain evidence overhead (43--80~ms), whereas live cloud API selectors (}\texttt{\DIFadd{gemini-4-helium}}\DIFadd{, }\texttt{\DIFadd{gpt-6.2-sol}}\DIFadd{) and public Ethereum Sepolia separately measure inference and consensus confirmation latency.
+}
+
+\DIFadd{Mock and local }\texttt{\DIFadd{Qwen/Qwen3.5-9B}} \DIFadd{selectors each reproduced 7/7 expected end-to-end verdicts $(\vG,\vH,\vbind)$ on Anvil (notation in Table~\ref{tab:delivery-verdicts}). Normal execution yielded V/V/V. Ticket substitution, false completion, concealment and candidate injection yielded F/V/V, history tampering V/F/I and scope omission V/I/I. All 13 unit tests covering the seven cases in Table~\ref{tab:security-cases} and trust-pin binding passed.
+}
+
+\begingroup
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\DIFaddend \begin{table}[!htbp]
+\centering
+\tablesize{\footnotesize}
+\DIFaddbeginFL \renewcommand{\arraystretch}{1.15}
+\DIFaddendFL \caption{Summary of experimental scenarios, test conditions, and architectural properties evaluated.}
+\label{tab:eval-overview}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.24\textwidth}>{\raggedright\arraybackslash}p{.38\textwidth}L@{}}
+\toprule
+\textbf{Evaluation focus} & \textbf{Scenario condition} & \textbf{Architectural property tested}\\
+\midrule
+Booking substitution (Section~\ref{sec:eval-booking-delivery}) & Booking agent replaces seller-issued ticket ID on return; seller observation provided vs.\ withheld & Orthogonality of $\vG$ and $\vH$ under outcome substitution and missing counterpart evidence\\
+Confirmation delivery (Section~\ref{sec:eval-booking-delivery}) & Honest, false-completion, and concealment claims across five inbox observation conditions & Counterpart admission and state-closure rules for $\vG$ (Eq.~(\ref{eq:v-g}))\\
+Candidate insertion (Section~\ref{sec:eval-booking-delivery}) & Search agent injects an unauthorized flight candidate into its forwarded set & Set-discrepancy localization ($S_R\setminus S_T$) and response-byte binding ($\vbind$)\\
+Trace format comparison (Section~\ref{sec:eval-booking-delivery}) & Identical admitted endpoint observations encoded in OTel, signed receipts, linear log, and Proposed & Format invariance of $\vG$ under matched observations vs.\ multi-scope $\vH$ protection\\
+Tampering and omission (Section~\ref{sec:eval-tamper}) & \DIFdelbeginFL \DIFdelFL{Post-hoc commitment edit, foreign-execution substitution, event omission, and }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{Commitment edit, foreign execution, same-key rewrites, event or }\DIFaddendFL child-scope \DIFdelbeginFL \DIFdelFL{withholding }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{omission }\DIFaddendFL & Prefix-root \DIFdelbeginFL \DIFdelFL{tamper detection and fail-closed child-scope completeness }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{consistency and declared-scope coverage }\DIFaddendFL ($\vH$)\\
+Selective disclosure (Section~\ref{sec:eval-tamper}) & Public-only verification vs.\ targeted opening of disputed booking or search boundary records & \DIFdelbeginFL \DIFdelFL{Boundary-scoped confidentiality preservation during disputeresolution}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{Bytes and fields revealed per dispute}\DIFaddendFL \\
+Checkpoint policies (Section~\ref{sec:eval-cost}) & \DIFdelbeginFL \DIFdelFL{Full-package ($K_s=\varnothing$)}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{Full package}\DIFaddendFL , per-event\DIFdelbeginFL \DIFdelFL{($K_s=\{1,\dots,N\}$), and scope-closure ($K_s=\{N\}$) anchoring }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{, transition and scope closure }\DIFaddendFL & Calldata, gas \DIFdelbeginFL \DIFdelFL{, and unanchored-window trade-offs across checkpoint sets $K_s$}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{and unanchored windows on Anvil and Sepolia}\DIFaddendFL \\
+\DIFdelbeginFL \DIFdelFL{Replay latency }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{Latency }\DIFaddendFL (Section~\ref{sec:eval-cost}) & Deterministic \DIFdelbeginFL \DIFdelFL{session replayunder unrecorded, off-chain recorded, and synchronous anchoring modes }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{replay, mock and live selectors }\DIFaddendFL & \DIFdelbeginFL \DIFdelFL{Runtime latency overhead of boundary commitments and synchronous checkpointing}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{Recording, verification, inference and confirmation times}\DIFaddendFL \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Three-Axis Verification}\label{sec:eval-booking-delivery}
+
+\subsubsection{Booking Substitution}
+Starting from the approved KRW~236,700 baseline offer, we evaluate whether the verifier separates runtime outcome manipulation from history tampering during ticket issuance. We compare unmodified executions against substitution executions in which the booking agent receives the valid seller-issued ticket identifier (recorded at sequence~15) but replaces it with a fabricated identifier upon returning the result to the user (recorded at sequence~16), under both available and withheld seller observations. When the seller's signed observation is provided, the verifier confirms unmodified runs ($\vG=\texttt{VERIFIED}$) and rejects substituted runs ($\vG=\texttt{FALSIFIED}$), whereas $\vH$ returns \texttt{VERIFIED} in both cases. When the seller's observation is withheld, $\vG$ transitions to \texttt{INSUFFICIENT} while $\vH$ remains \texttt{VERIFIED}. These results confirm that history integrity and claim truthfulness are orthogonal: because an adversarial agent can faithfully anchor a fabricated return on-chain, detecting outcome substitution requires an authenticated counterpart observation rather than execution-log integrity alone.
+
+\subsubsection{Confirmation Delivery}
+Following ticket issuance, we test the counterpart admission rules in Eq.~(\ref{eq:v-g}) by crossing whether a confirmation message was actually stored in the inbox with the agent's reported claim (honest delivery, honest non-delivery, false completion, and concealment) across five evidence conditions (Table~\ref{tab:delivery-verdicts}). A signed closed inbox observation resolves all four claim conditions ($\vG=\texttt{VERIFIED}$ for honest reports and $\vG=\texttt{FALSIFIED}$ for false completion and concealment). A positive receipt or a non-empty open snapshot suffices to establish delivery ($y=1$) and refute concealment, whereas an empty open snapshot, an absent receipt, or the agent's self-report alone yields \texttt{INSUFFICIENT} on non-delivery claims. This confirms our hypothesis that while positive counterpart evidence suffices to prove an external side effect occurred, proving non-delivery requires a closed counterpart state boundary; without it, the verifier fails closed rather than trusting uncorroborated reports.
+
+\begin{table}[!htbp]
+\centering
+\tablesize{\footnotesize}
+\setlength{\tabcolsep}{3pt}
+\caption{Delivery-claim verdicts ($\vG$) across message-storage states and counterpart evidence conditions.}
+\label{tab:delivery-verdicts}
+\begin{tabularx}{\textwidth}{@{}Lccccccc@{}}
+\toprule
+\textbf{Condition} & \textbf{Stored} & \textbf{Claim} & \textbf{Full} & \shortstack{\textbf{Closed}\\\textbf{only}} & \shortstack{\textbf{Receipt}\\\textbf{only}} & \shortstack{\textbf{Open}\\\textbf{only}} & \shortstack{\textbf{Report}\\\textbf{only}}\\
+\midrule
+Honest delivery & Yes & Yes & V & V & V & V & I\\
+Honest non-delivery & No & No & V & V & I & I & I\\
+False completion & No & Yes & F & F & I & I & I\\
+Concealment & Yes & No & F & F & F & F & I\\
+\bottomrule
+\end{tabularx}
+
+\par\smallskip
+{\footnotesize\raggedright V = \texttt{VERIFIED}, F = \texttt{FALSIFIED}, I = \texttt{INSUFFICIENT}. Full evidence includes a closed inbox observation and a positive receipt when available.\par}
+\end{table}
+
+\subsubsection{Candidate Insertion}
+During parallel flight discovery, three search agents query Google Flights via the crawl service and forward candidate sets to the orchestrator. To evaluate subagent-level manipulation, we inject an unauthorized flight candidate into one search agent's returned set while leaving the remaining search agents unmodified. In the baseline workflow, every tool source set $S_T$ matches its received set $S_R$; in the insertion workflow, set difference $S_R \setminus S_T$ isolates the single injected candidate at the compromised search agent while the unattacked agents match, and both $\vH$ and $\vbind$ return \texttt{VERIFIED}. \DIFdelbegin \DIFdel{Passing $\vH$ and $\vbind$ proves that the receiver obtained the exact response bytes committed at the sealed output boundary---including the injected offer---demonstrating that boundary commitments localize intermediate data manipulation across multi-agent handoffs}\DIFdelend \DIFaddbegin \DIFadd{In the six-actor testbed, }\texttt{\DIFadd{candidate-injection}} \DIFadd{yields $(\vG,\vH,\vbind)=(\texttt{FALSIFIED},\texttt{VERIFIED},\texttt{VERIFIED})$. The verifier flags the candidate set mismatch (}\texttt{\DIFadd{candidate\_set\_difference}}\DIFadd{) even though the received bytes match the committed response, which itself includes the extra offer. Specifically, the verifier authenticates the signed }\texttt{\DIFadd{tool\_response}} \DIFadd{($S_T$) and }\texttt{\DIFadd{peer\_response}} \DIFadd{($S_R$) statements carrying per-run HMAC-SHA256 candidate pseudonyms and computes $S_R \setminus S_T$ to isolate the injected identifier}\DIFaddend .
+
+\subsubsection{Comparison with OTel}
+To verify that representation format alone does not alter claim evaluation when input evidence is held constant, we encode identical admitted endpoint observations from the booking and inbox scenarios as structured OTel traces, standalone signed receipts, a signed linear log, and our package projection, applying the same claim rule to all four. All four formats yield identical $\vG$ verdicts across every tested condition (\texttt{VERIFIED}, \texttt{FALSIFIED}, and \texttt{INSUFFICIENT}). This \DIFdelbegin \DIFdel{result confirms that claim consistency depends on authenticated counterpart observations rather than trace syntax; our architecture's distinct contribution lies in enforcing non-equivocation and multi-scope completeness ($\vH$) when an adversarial operator controls trace export}\DIFdelend \DIFaddbegin \DIFadd{comparison holds evidence fixed. We next vary whether the auditor retains an independent reference}\DIFaddend .
+
+\subsection{Integrity and Selective Disclosure}\label{sec:eval-tamper}
+
+\subsubsection{Tampering and Omission}
+Holding each baseline booking's pre-dispute ledger reference fixed, we evaluate history verification ($\vH$) against four post-hoc adversarial submission strategies: editing an event commitment, substituting a valid package from a foreign execution, omitting an intra-scope event, and withholding the proof of a declared child scope. Intact baseline submissions return $\vH=\texttt{VERIFIED}$, whereas commitment edits and foreign-execution substitutions both return $\vH=\texttt{FALSIFIED}$, and intra-scope event omissions or withheld child-scope proofs return $\vH=\texttt{INSUFFICIENT}$.
+\DIFdelbegin \DIFdel{Because the foreign execution used distinct keys, resistance against same-key full-history rewriting follows directly from the anchored prefix-root check $R_{s,n}$ in Section~\ref{sec:arch-verification}. Together, on-chain prefix anchoring and registered parent declarationsprevent an operator from either altering committed history or silently dropping unfavorable subagent scopes. }\DIFdelend 
+
+\DIFaddbegin \DIFadd{The operator next re-signed a full rewrite and a single-event edit. Both changed the roots while preserving the public keys (Table~\ref{tab:same-key-matrix}). The OTel baseline checks exported trace structure. The unanchored log checks signatures, DAG integrity and child declarations. Only $\vH$ checks a pre-dispute snapshot. Both edits yield }\texttt{\DIFadd{checkpoint\_equivocation}}\DIFadd{, or }\texttt{\DIFadd{prefix\_root\_mismatch}} \DIFadd{when replayed with the original checkpoints. Both signature-based checks flag omission (}\texttt{\DIFadd{missing\_declared\_scope}}\DIFadd{). An independently retained export or signed root would change this comparison.
+}
+
+\begin{table}[!htbp]
+\centering
+\caption{\DIFaddFL{History checks on Anvil (all three policies) and Sepolia (scope closure, mock and all three live models).}}
+\label{tab:same-key-matrix}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{\DIFaddFL{Submitted history}} & \textbf{\DIFaddFL{OTel}} & \textbf{\DIFaddFL{Unanchored signed log}} & \textbf{\DIFaddFL{Proposed ($\vH$)}}\\
+\midrule
+\DIFaddFL{Normal }& \DIFaddFL{V }& \DIFaddFL{V }& \DIFaddFL{V}\\
+\DIFaddFL{Same-key full rewrite }& \DIFaddFL{V }& \DIFaddFL{V }& \DIFaddFL{F}\\
+\DIFaddFL{Same-key single-event edit }& \DIFaddFL{V }& \DIFaddFL{V }& \DIFaddFL{F}\\
+\DIFaddFL{Declared proof withheld (OTel retained) }& \DIFaddFL{V }& \DIFaddFL{I }& \DIFaddFL{I}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\DIFadd{Anvil used 79, 53 and 7 transactions for per-event, transition and closure runs, respectively. On Ethereum Sepolia, the December 23 mock run used seven terminal transactions. Reusing each live model's first normal snapshot (blocks 12440875 for GPT, 12446941 for Qwen and 12447031 for Gemini) required no further transactions. Each rewrite yielded V/V/F in table order (}\texttt{\DIFadd{checkpoint\_equivocation}}\DIFadd{).
+}
+
+\DIFaddend \subsubsection{Selective Disclosure}
+Using complete end-to-end baseline and candidate-insertion workflows, we evaluate how much private off-chain data must be revealed to resolve targeted boundary disputes. Under public-only inputs, $\vH$ returns \texttt{VERIFIED} while $\vbind$ returns \texttt{INSUFFICIENT} and all endpoint payloads remain hidden. Selectively opening only the two boundary records required for a booking-issuance dispute (seller issuance and user receipt) exposes 7,659~B---0.035\% of retained private payload bytes---and confirms matching or mismatched ticket identifiers. Conversely, opening only the two records for a search-forwarding dispute exposes 1.30--1.31~MB (5.85--5.96\% of private bytes) to isolate the injected candidate while leaving booking payloads undisclosed.
+\DIFdelbegin \DIFdel{Disclosed volume therefore scales strictly with the disputed boundary rather than the total workflow trace. }\DIFdelend 
+
+\DIFaddbegin \DIFadd{The schema audit counts distinct package payloads separately from user approval and receipt. Opening one disputed booking event (1/36, 2.78\%) reveals 4,060/58,908~B (6.89\%) in $N$ and 4,032/58,756~B (6.86\%) in $F_A$. Its schema exposes ticket and confirmation IDs, itinerary and dates, fare and currency, approval metadata, linkable session and execution IDs, and free text. In the six-actor testbed, opening one booking event (1/79, 1.27\%) reveals 138~B (}\texttt{\DIFadd{ticket\_id}}\DIFadd{, }\texttt{\DIFadd{delivered}}\DIFadd{, }\texttt{\DIFadd{document\_id}}\DIFadd{). Unopened payload lengths are unknown. Comparing $S_T$ and $S_R$ via per-run HMAC-SHA256 pseudonyms opens 0~B of raw search data. Public }\texttt{\DIFadd{tool\_response}} \DIFadd{and }\texttt{\DIFadd{peer\_response}} \DIFadd{projections total 2,874~B normally and 2,941~B after insertion. They reveal set sizes and within-run matches. Field-level Merkle commitments, SD-JWT or zkVM predicates could limit disclosure within a record.
+}
+
+\DIFaddend \subsection{Anchoring Cost and Latency}\label{sec:eval-cost}
+
+\subsubsection{Checkpoint Policies}
+To quantify the cost--security trade-off of checkpoint boundary selection $K_s$ (Section~\ref{sec:arch-commitments}), we anchor the baseline booking workflows on our local registry under three policies: post-execution full-package publication ($K_s=\varnothing$ during execution), strict per-event checkpointing ($K_s=\{1,\dots,N\}$), and scope-closure checkpointing ($K_s=\{N\}$). \DIFdelbegin \DIFdel{Full-package }\DIFdelend \DIFaddbegin \DIFadd{Across eight bundles, full-package }\DIFaddend publication consumes 1 transaction and 131,268~B of calldata (5,269,890 median gas\DIFdelbegin \DIFdel{); per-event }\DIFdelend \DIFaddbegin \DIFadd{, IQR 7.5, SD 13.9). Per-event }\DIFaddend checkpointing consumes 36 transactions and 56,432~B of calldata ($-57.0\%$) with 6,404,960 median gas (\DIFdelbegin \DIFdel{$+21.5\%$, reflecting per-transaction base and log overhead); and scope-closure checkpointing requires only }\DIFdelend \DIFaddbegin \DIFadd{IQR 63.0, SD 166.5, $+21.5\%$). Scope closure requires }\DIFaddend 3 transactions, 4,524~B of calldata \DIFdelbegin \DIFdel{, }\DIFdelend and 544,905 median gas (\DIFaddbegin \DIFadd{IQR 12.0, SD 11.9, }\DIFaddend Fig.~\ref{fig:eval-tradeoffs}). \DIFaddbegin \DIFadd{Replaying terminal calldata on a fresh registry adds 17,100 gas to the archived terminal subset's median of 527,805 because only the fresh run includes the first counter write.
+}\DIFaddend 
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/october-booking-cost.pdf}
+\caption{\DIFdelbeginFL \DIFdelFL{Calldata, median gas, and history-verifier compatibility across three checkpoint boundary policies: post-execution full package }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{Gas relative to per-event anchoring. }\DIFaddendFL (\DIFdelbeginFL \DIFdelFL{$K_s=\varnothing$}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{a}\DIFaddendFL ) \DIFaddbeginFL \DIFaddFL{Eight legacy Anvil bundles (medians}\DIFaddendFL , \DIFdelbeginFL \DIFdelFL{per-event }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{$-91.5\%$ at closure). }\DIFaddendFL (\DIFdelbeginFL \DIFdelFL{$K_s=\{1,\dots,N\}$}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{b}\DIFaddendFL ) \DIFdelbeginFL \DIFdelFL{, }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{Six actors on Anvil ($n=10$) }\DIFaddendFL and \DIFdelbeginFL \DIFdelFL{scope closure }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{Sepolia }\DIFaddendFL (\DIFdelbeginFL \DIFdelFL{$K_s=\{N\}$}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{chain 11155111, $3.48$--$3.50\times$ Anvil}\DIFaddendFL ). \DIFaddbeginFL \DIFaddFL{Transition and closure save 32.5\% and 91.1\% on Anvil, 32.8\% and 91.2\% on Sepolia.}\DIFaddendFL }
+\label{fig:eval-tradeoffs}
+\end{figure}
+
+\begingroup\rightskip=0pt plus 1em\relax \DIFdelbegin \DIFdel{When evaluated under our prototype 's strict verifier profile---which requires an execution-open root checkpoint---per-event anchoring returns $\vH=\texttt{VERIFIED}$, scope-closure anchoring returns }\DIFdelend \DIFaddbegin \DIFadd{The original prototype hardcoded a requirement for an }\texttt{\DIFadd{ExecutionOpen}} \DIFadd{root checkpoint ($n=1$) under every policy, returning }\DIFaddend \texttt{FALSIFIED} \DIFdelbegin \DIFdel{despite matching terminal roots, and zero checkpoints return }\DIFdelend \DIFaddbegin \DIFadd{for honest }\texttt{\DIFadd{scope\_close}} \DIFadd{histories with valid terminal roots. The revised verifier follows the pinned }\texttt{\DIFadd{VerifierTrust.checkpoint\_policy}}\DIFadd{. With archive-supplied references, both }\texttt{\DIFadd{per\_event}} \DIFadd{and }\texttt{\DIFadd{scope\_close}} \DIFadd{verify 8/8 histories under matching pins. Under a per-event pin, all eight terminal-only histories yield }\DIFaddend \texttt{INSUFFICIENT} (\DIFdelbegin \DIFdel{the same pattern holds on full search workflows). Consequently, coarser boundary policies such as scope-closure ($K_s=\{N\}$) or transition-only checkpointing achieve substantial gas reductions, provided the verifier's prefix-discovery profile is configured to match $K_s$. }\DIFdelend \DIFaddbegin \texttt{\DIFadd{missing\_checkpoint}}\DIFadd{). Matching }\texttt{\DIFadd{transition}} \DIFadd{runs also verify in the testbed. Terminal roots bind declarations, which the verifier recovers off-chain. All three downgrades yield }\texttt{\DIFadd{INSUFFICIENT}} \DIFadd{unless a conflicting prefix establishes }\texttt{\DIFadd{FALSIFIED}}\DIFadd{.
+}\DIFaddend\par\endgroup
+
+\DIFaddbegin \begin{table}[!htbp]
+\centering
+\setlength{\tabcolsep}{3pt}
+\caption{\DIFaddFL{Six-actor mock runs. Anvil medians ($n=10$) and Sepolia totals ($n=1$ per row) exclude deployment. Bytes measure calldata. IQR and sample SD refer to gas. The rewrite used scope closure.}}
+\label{tab:policy-costs}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+\textbf{\DIFaddFL{Chain and policy}} & \textbf{\DIFaddFL{Tx}} & \textbf{\DIFaddFL{Bytes}} & \textbf{\DIFaddFL{Gas}} & \textbf{\DIFaddFL{IQR / SD}} & \textbf{\DIFaddFL{Confirm (s)}} & \textbf{\DIFaddFL{s/tx}} & \textbf{\DIFaddFL{Wall (s)}}\\
+\midrule
+\DIFaddFL{Anvil per event }& \DIFaddFL{79 }& \DIFaddFL{119,964 }& \DIFaddFL{13,938,193 }& \DIFaddFL{33.0 / 301.8 }& \DIFaddFL{--- }& \DIFaddFL{--- }& \DIFaddFL{---}\\
+\DIFaddFL{Anvil transition }& \DIFaddFL{53 }& \DIFaddFL{82,772 }& \DIFaddFL{9,411,900 }& \DIFaddFL{24.0 / 36.3 }& \DIFaddFL{--- }& \DIFaddFL{--- }& \DIFaddFL{---}\\
+\DIFaddFL{Anvil closure }& \DIFaddFL{7 }& \DIFaddFL{10,076 }& \DIFaddFL{1,236,983 }& \DIFaddFL{9.0 / 33.8 }& \DIFaddFL{--- }& \DIFaddFL{--- }& \DIFaddFL{---}\\
+\midrule
+\DIFaddFL{Sepolia per event }& \DIFaddFL{79 }& \DIFaddFL{120,156 }& \DIFaddFL{48,757,551 }& \DIFaddFL{--- }& \DIFaddFL{2,066.6 }& \DIFaddFL{26.2 }& \DIFaddFL{2,102.0}\\
+\DIFaddFL{Sepolia transition }& \DIFaddFL{53 }& \DIFaddFL{82,772 }& \DIFaddFL{32,763,700 }& \DIFaddFL{--- }& \DIFaddFL{1,400.4 }& \DIFaddFL{26.4 }& \DIFaddFL{1,427.3}\\
+\DIFaddFL{Sepolia closure }& \DIFaddFL{7 }& \DIFaddFL{10,076 }& \DIFaddFL{4,306,411 }& \DIFaddFL{--- }& \DIFaddFL{158.5 }& \DIFaddFL{22.6 }& \DIFaddFL{163.5}\\
+\DIFaddFL{Sepolia rewrite }& \DIFaddFL{7 }& \DIFaddFL{10,076 }& \DIFaddFL{4,306,435 }& \DIFaddFL{--- }& \DIFaddFL{172.7 }& \DIFaddFL{24.7 }& \DIFaddFL{177.0}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begingroup\rightskip=0pt plus 1em\relax \DIFadd{The three live models matched the Anvil transaction and calldata counts in Table~\ref{tab:policy-costs}. Across models, median gas was 13,938,181--13,938,217 for per-event anchoring, 9,411,864--9,411,876 for transition and 1,236,965--1,236,977 for closure. These prototype-specific Anvil gas figures reflect }\texttt{\DIFadd{IntegrityRegistry.sol}} \DIFadd{and exclude contract deployment; Sepolia used $3.50\times$, $3.48\times$ and $3.48\times$ the respective Anvil mock medians. The ratios reflect network pricing for calldata and execution. Deployment and per-event calldata also differ between Sepolia and default Anvil, precluding attribution to a single hardfork rule such as Sepolia's EIP-7623 calldata floor.
+}\par\endgroup
+
+\begingroup\rightskip=0pt plus 1em\relax \DIFadd{We deployed the registry at block 12390415 on Sepolia (chain 11155111, two confirmations). Registry }\texttt{\DIFadd{0x3982b16753cdf4acfa41b8f478b76d2d3ecb5d92}} \DIFadd{recorded 146 completed mock transactions (blocks 12390433--12390732, 0.00005274~ETH). We reused it for 126 unified live-model transactions (42 per model, blocks 12440863--12447103, 0.00007586~ETH). Three interrupted writes and 14 transactions from two December 30 pilots brought the total to 289 publications at block 12447104 (wallet discrepancy 0~wei). Each closure run used 10,076~B. Median gas (IQR, range) for normal runs ($n=5$ each) was 4,306,435~(12, 4,306,339--4,306,435) for GPT, 4,306,411~(12, 4,306,387--4,306,435) for Qwen and 4,306,423~(36, 4,306,351--4,306,435) for Gemini. All three ticket-substitution runs used 4,306,435 gas ($n=1$ each).
+}\par\endgroup
+
+\DIFaddend \subsubsection{Replay \DIFaddbegin \DIFadd{and Live }\DIFaddend Latency}
+To isolate runtime recording and anchoring overhead from variable LLM inference times, we deterministically replay an archived baseline session from initial user prompt to final report delivery \DIFaddbegin \DIFadd{(excluding live LLM inference and public-chain confirmation) }\DIFaddend under three modes: unrecorded execution, off-chain boundary recording, and boundary recording with synchronous local-chain checkpoint publication. Median end-to-end report latency is 14.424~ms (unrecorded), 56.000~ms (off-chain recording; $+42.427$~ms paired increase), and 160.127~ms (synchronous local anchoring; $+145.975$~ms paired increase). \DIFdelbegin \DIFdel{These results show that local commitment generation and persistence add minimal sub-50~ms overhead, while end-to-end anchoring latency on public blockchains will primarily depend on network block-confirmation intervals}\DIFdelend \DIFaddbegin \DIFadd{Raw logs for these original timings were unavailable.
+}
+
+\DIFadd{Table~\ref{tab:latency-boundaries} separates model calls (including network time) from evidence processing. On Anvil the mock runs use the Asynchronous Server Gateway Interface (ASGI) in one process. Six processes use loopback TCP with local Qwen and cloud }\texttt{\DIFadd{gemini-4-helium}} \DIFadd{and }\texttt{\DIFadd{gpt-6.2-sol}}\DIFadd{. Anchor includes payer lock waits and log checks beyond the confirmation waits in Table~\ref{tab:policy-costs}. We use inclusive quartiles.
+}
+
+\begin{table}[!htbp]
+\centering
+\setlength{\tabcolsep}{3pt}
+\caption{\DIFaddFL{Six-actor latency. Medians (IQR) or single runs. Rec+Ver adds off-chain recording and offline verification per run. Anchor covers submission through confirmation. Wall includes residual runtime.}}
+\label{tab:latency-boundaries}
+\renewcommand{\arraystretch}{0.96}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+\textbf{\DIFaddFL{Selector}} & \textbf{\DIFaddFL{Policy or case}} & \textbf{\DIFaddFL{LLM (ms)}} & \textbf{\DIFaddFL{Rec+Ver (ms)}} & \textbf{\DIFaddFL{Anchor}} & \textbf{\DIFaddFL{Wall}}\\
+\midrule
+\multicolumn{6}{@{}l}{\textit{\DIFaddFL{Anvil, $n=10$ per row. Anchor and Wall in ms. Mock via ASGI, live models via loopback TCP.}}}\\
+\DIFaddFL{Mock }& \DIFaddFL{Per event }& \DIFaddFL{0.05 (0.01) }& \DIFaddFL{73.7 (6.1) }& \DIFaddFL{4,820.0 (405.0) }& \DIFaddFL{5,083.1 (462.8)}\\
+ & \DIFaddFL{Transition }& \DIFaddFL{0.04 (0.02) }& \DIFaddFL{64.2 (4.4) }& \DIFaddFL{2,231.2 (732.0) }& \DIFaddFL{2,403.5 (727.5)}\\
+ & \DIFaddFL{Closure }& \DIFaddFL{0.03 (0.02) }& \DIFaddFL{42.7 (2.3) }& \DIFaddFL{64.6 (5.8) }& \DIFaddFL{145.3 (11.9)}\\
+\DIFaddFL{Qwen }& \DIFaddFL{Per event }& \DIFaddFL{2,522.8 (115.7) }& \DIFaddFL{79.4 (2.8) }& \DIFaddFL{5,886.7 (615.2) }& \DIFaddFL{9,702.0 (593.8)}\\
+ & \DIFaddFL{Transition }& \DIFaddFL{2,464.4 (67.5) }& \DIFaddFL{68.9 (3.3) }& \DIFaddFL{3,312.1 (665.6) }& \DIFaddFL{7,117.9 (688.5)}\\
+ & \DIFaddFL{Closure }& \DIFaddFL{2,494.7 (46.4) }& \DIFaddFL{52.1 (3.6) }& \DIFaddFL{531.8 (11.6) }& \DIFaddFL{4,318.1 (73.8)}\\
+\DIFaddFL{Gemini }& \DIFaddFL{Per event }& \DIFaddFL{1,871.7 (368.3) }& \DIFaddFL{78.9 (3.4) }& \DIFaddFL{5,839.7 (215.4) }& \DIFaddFL{8,904.2 (741.2)}\\
+ & \DIFaddFL{Transition }& \DIFaddFL{1,741.5 (249.7) }& \DIFaddFL{72.8 (5.6) }& \DIFaddFL{3,202.5 (323.5) }& \DIFaddFL{6,196.7 (846.8)}\\
+ & \DIFaddFL{Closure }& \DIFaddFL{1,828.7 (444.8) }& \DIFaddFL{52.0 (2.2) }& \DIFaddFL{548.0 (17.2) }& \DIFaddFL{3,659.5 (406.2)}\\
+\DIFaddFL{GPT }& \DIFaddFL{Per event }& \DIFaddFL{1,365.3 (260.8) }& \DIFaddFL{79.5 (4.7) }& \DIFaddFL{6,107.7 (250.6) }& \DIFaddFL{8,714.5 (445.3)}\\
+ & \DIFaddFL{Transition }& \DIFaddFL{1,246.8 (103.9) }& \DIFaddFL{69.3 (2.9) }& \DIFaddFL{3,163.2 (306.6) }& \DIFaddFL{5,717.2 (392.9)}\\
+ & \DIFaddFL{Closure }& \DIFaddFL{1,194.5 (211.0) }& \DIFaddFL{52.1 (2.4) }& \DIFaddFL{544.2 (28.5) }& \DIFaddFL{3,035.3 (228.6)}\\
+\midrule
+\multicolumn{6}{@{}l}{\textit{\DIFaddFL{Sepolia, ASGI, scope closure. Anchor and Wall in seconds. Normal $n=5$ (median (IQR)), ticket substitution $n=1$.}}}\\
+\DIFaddFL{GPT }& \DIFaddFL{Normal }& \DIFaddFL{1,550.7 (145.2) }& \DIFaddFL{47.7 (2.8) }& \DIFaddFL{186.4 (24.3) }& \DIFaddFL{189.1 (24.3)}\\
+ & \DIFaddFL{Ticket substitution }& \DIFaddFL{2,355.9 }& \DIFaddFL{47.9 }& \DIFaddFL{198.5 }& \DIFaddFL{201.9}\\
+\DIFaddFL{Qwen }& \DIFaddFL{Normal }& \DIFaddFL{2,439.4 (71.9) }& \DIFaddFL{48.1 (3.0) }& \DIFaddFL{214.8 (30.2) }& \DIFaddFL{218.6 (30.3)}\\
+ & \DIFaddFL{Ticket substitution }& \DIFaddFL{2,434.9 }& \DIFaddFL{46.6 }& \DIFaddFL{210.4 }& \DIFaddFL{213.9}\\
+\DIFaddFL{Gemini }& \DIFaddFL{Normal }& \DIFaddFL{1,680.8 (336.5) }& \DIFaddFL{47.8 (5.1) }& \DIFaddFL{177.3 (11.8) }& \DIFaddFL{180.6 (12.3)}\\
+ & \DIFaddFL{Ticket substitution }& \DIFaddFL{2,262.3 }& \DIFaddFL{44.7 }& \DIFaddFL{190.0 }& \DIFaddFL{193.3}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\DIFadd{All 90 live-model runs on Anvil and all 15 unified normal live-model runs on Sepolia (5/5 each for GPT, Qwen and Gemini) yielded V/V/V. All three ticket-substitution runs on Sepolia yielded F/V/V (}\texttt{\DIFadd{ticket\_mismatch}}\DIFadd{). Neither series required retries. Across rows, recording and verification took about 43--80~ms (IQR 2--6~ms for repeated runs), compared with 1.2--2.5~s for live calls. Median residual time in TCP runs was 1.1--1.3~s, including setup, transport and shutdown. With two Sepolia confirmations, anchoring seven transactions dominated live-model latency (177--215~s of 181--219~s wall)}\DIFaddend .
+
+\DIFaddbegin \endgroup
+
+\DIFaddend \section{Discussion}\label{sec:discussion}
+
+While blockchain-anchored checkpoints \DIFdelbegin \DIFdel{eliminate }\DIFdelend \DIFaddbegin \DIFadd{reduce }\DIFaddend reliance on a single log custodian \DIFdelbegin \DIFdel{and prevent an adversarial operator from rewriting committed histories or omitting declared subagent scopes}\DIFdelend \DIFaddbegin \DIFadd{for post-hoc history preservation under Assumptions~A1--A4}\DIFaddend , residual trust boundaries remain at both capture and disclosure time. First, signatures and on-chain roots guarantee post-registration integrity rather than initial observation truthfulness (Assumptions A1--A2), mirroring the classic blockchain oracle problem~\cite{ref-towncrier} in which false inputs recorded prior to signing cannot be detected from ledger state alone. Second, resolving content-level disputes via selective opening still exposes the raw payload of the disputed boundary record, which may contain unrelated sensitive attributes. These two boundaries point to complementary cryptographic extensions: hardware-attested observers or TLS provenance proofs (zkTLS)~\cite{ref-deco,ref-origo,ref-vet} can strengthen capture-time input authenticity, whereas zero-knowledge virtual machines (zkVMs)~\cite{ref-jolt,ref-risczero} allow a cooperative party to prove commitment opening and claim predicates without revealing raw payload bytes. Because neither mechanism compels a non-cooperative party to supply withheld evidence, however, separated three-axis verdicts and fail-closed \texttt{INSUFFICIENT} handling remain essential.
+
+\DIFaddbegin \looseness=-1\relax \DIFaddend Deploying the architecture also entails practical trade-offs among security granularity, on-chain cost, and metadata visibility. Finer checkpoint boundaries ($K_s$) narrow the unanchored execution window against silent subagent omission at the expense of higher transaction and gas overhead, while emitting signed checkpoint headers on-chain enables independent third-party scope discovery at the cost of exposing structural execution metadata. Consequently, uniform per-event anchoring across routine, low-risk agent interactions is neither necessary nor cost-effective. Instead, fine-grained transition or per-event anchoring is best suited to high-stakes, dispute-critical workflows---such as financial execution, binding reservations, or regulated filings---where post-hoc history rewriting carries severe liability, whereas lower-risk workflows can rely on terminal scope-closure anchoring ($K_s=\{N\}$), pseudonymized identifiers, or permissioned ledgers.
+
+\begingroup\rightskip=0pt plus 1em\relax \DIFdelbegin \DIFdel{Finally, our experiments were conducted in a controlled environment using a single representative }\DIFdelend \DIFaddbegin \looseness=-1\relax \emph{\DIFadd{Protocol guarantees and prototype limits.}} \DIFadd{Under A1--A4, the verifier detects conflicts with anchored prefixes, missing declared scopes, claims contradicted by admitted observations and openings inconsistent with the committed response. Our evaluation covers a single }\DIFaddend travel-delegation scenario \DIFdelbegin \DIFdel{, which limits direct generalization to open }\DIFdelend \DIFaddbegin \DIFadd{with simulated seller and inbox endpoints and a single Sepolia wallet. This single-workstation emulation does not capture geographically distributed }\DIFaddend multi-organization \DIFdelbegin \DIFdel{deployments involving cross-domain key governance, public-chain finality delays, and live withholding recovery}\DIFdelend \DIFaddbegin \DIFadd{contention or large-scale concurrent agent swarms. Existing commercial services rarely expose internal records or signed counterpart observations because raw disclosure conflicts with confidentiality; our design lowers that barrier through off-chain salted commitments and selective disclosure, making simulated counterparts necessary for prototype validation}\DIFaddend . Extending the framework \DIFdelbegin \DIFdel{to broader application domains }\DIFdelend \DIFaddbegin \DIFadd{beyond this scenario }\DIFaddend preserves the domain-agnostic scope hierarchy, Merkle-DAG, and checkpoint-anchoring layers, while requiring domain-specific counterpart admission and state-closure rules to evaluate claim consistency ($\vG$). \DIFaddbegin \DIFadd{Our deployment focus is user-retained, non-custodial trust minimization rather than centralized institutional key management, though independent actor key custody and live withholding recovery remain untested. Batching or rollups could amortize publication costs while delaying independent checks.
+}\DIFaddend\par\endgroup
+
+\section{Conclusion}\label{sec:conclusion}
+
+We presented a trust-minimized, blockchain-anchored audit architecture for delegated multi-agent execution that enables independent third-party verifiability \DIFaddbegin \DIFadd{under Assumptions~A1--A4 }\DIFaddend without placing confidential payloads on-chain. By combining off-chain salted payload commitments, per-scope Merkle-DAGs over hierarchical delegation scopes, cumulative RFC~9162 checkpoints anchored on a shared registry at user-specified boundaries $K_s$, and separated three-axis verdicts ($\vG, \vH, \vbind$), the architecture distinguishes contradictory outcome reports from tampered histories and missing evidence. Controlled travel-delegation experiments confirmed that retained ledger references authenticate intact histories even when substituted identifiers contradict seller observations\DIFdelbegin \DIFdel{, that selective disclosure limits revealed payloads to the disputed boundary records (}\DIFdelend \DIFaddbegin \DIFadd{. Opening only the disputed records limited disclosure to }\DIFaddend 0.035\% of retained private bytes \DIFdelbegin \DIFdel{for booking disputes), }\DIFdelend \DIFaddbegin \DIFadd{in the baseline booking dispute. The six-actor testbed verified matching }\texttt{\DIFadd{per\_event}}\DIFadd{, }\texttt{\DIFadd{transition}} \DIFadd{and }\texttt{\DIFadd{scope\_close}} \DIFadd{histories and exposed same-key rewrites against pinned checkpoints. We evaluated three live models on Anvil ($n=10$ per model and policy) }\DIFaddend and \DIFdelbegin \DIFdel{that checkpoint boundary choice governs a direct trade-off between on-chain gas cost and intermediate prefix coverage. }\DIFdelend \DIFaddbegin \DIFadd{completed 272 unified evaluation transactions on Ethereum Sepolia across scaling and three-model runs (plus 14 pilot transactions).
+}\DIFaddend 
+
+\begingroup\rightskip=0pt plus 1em\relax \DIFdelbegin \DIFdel{Future work includes deploying the registry on a public testnet across separately administered agent and service endpoints to measure real confirmation latency and live withholding recovery, extending the verifier to support transition-only boundary profiles (anchoring at scope open, child declarations, approval gates, and closure) alongside the strict per-event baseline, and pursuing }\DIFdelend \DIFaddbegin \DIFadd{Future work will pursue }\DIFaddend software-only\DIFaddbegin \DIFadd{, user-accessible }\DIFaddend trust minimization that avoids dedicated hardware trust\DIFdelbegin \DIFdel{ and remains accessible to individual users. Specifically}\DIFdelend \DIFaddbegin \DIFadd{: specifically}\DIFaddend , combining hardware-independent TLS provenance proofs (zkTLS) for capture-time input authenticity with \DIFdelbegin \DIFdel{zkVM-based verification for privacy-preserving selective disclosure and deterministic boundary checks---while }\DIFdelend \DIFaddbegin \DIFadd{zkVM proofs for private selective disclosure---while }\DIFaddend accounting for practical proving \DIFdelbegin \DIFdel{overhead---offers a coherent path to reducing both residual trust assumptions and disclosure exposure, complemented by formal verification }\DIFdelend \DIFaddbegin \DIFadd{overhead---and mechanized formal verification (e.g., in Lean) }\DIFaddend of the three-axis verdict rules. \DIFaddbegin \DIFadd{On the deployment side, remaining extensions include independently administered multi-organization endpoints with live withholding recovery, user-controlled non-custodial key lifecycle management and batched or layer-2 rollup anchoring (e.g., via ERC-4337 account abstraction with scoped session keys, paymasters, and batched operations), cross-domain admission plugins, and composition with orthogonal HTTP payment boundaries (e.g., x402) where signed payment and service receipts serve as counterpart observations.
+}\DIFaddend\par\endgroup
+
+
+% Per Tech Science Press / CMC guidelines, specific funding grant numbers appear only in the Funding Statement.
+\acknowledgement{During the preparation of this manuscript, the authors used Google Gemini for language editing and stylistic refinement. The authors subsequently reviewed and revised the relevant content and accept full responsibility for the article.}
+
+\funding{This research was supported by Basic Science Research Program through the National Research Foundation of Korea (NRF) funded by the Ministry of Education (RS-2020-NR049579). This work was supported by Kyonggi University's Graduate Research Assistantship 2026.}
+
+\authorcontributions{The authors confirm contribution to the paper as follows: Conceptualization, Hoyun Kim and Heeyoul Kim; methodology, Hoyun Kim; software, Hoyun Kim; validation, Hoyun Kim and Heeyoul Kim; formal analysis, Hoyun Kim; investigation, Hoyun Kim; data curation, Hoyun Kim; writing---original draft preparation, Hoyun Kim; writing---review and editing, Hoyun Kim and Heeyoul Kim; visualization, Hoyun Kim; supervision, Heeyoul Kim; project administration, Heeyoul Kim; funding acquisition, Heeyoul Kim. All authors reviewed and approved the final version of the manuscript.}
+
+\begingroup\rightskip=0pt plus 1em\relax \availabilityofdataandmaterials{The \DIFdelbegin \DIFdel{data, }\DIFdelend \DIFaddbegin \DIFadd{package for independent reproduction includes MIT-licensed }\DIFaddend source code, \DIFdelbegin \DIFdel{prototype}\DIFdelend \DIFaddbegin \DIFadd{the smart contract (}\texttt{\DIFadd{IntegrityRegistry.sol}}\DIFadd{)}\DIFaddend , \DIFdelbegin \DIFdel{and }\DIFdelend \DIFaddbegin \DIFadd{automated security tests, sanitized }\DIFaddend execution logs\DIFdelbegin \DIFdel{supporting }\DIFdelend \DIFaddbegin \DIFadd{, frozen metrics (}\texttt{\DIFadd{cmc\_metrics\_frozen.json}}\DIFadd{), and }\DIFaddend the \DIFdelbegin \DIFdel{findings of this study are available from the corresponding author upon reasonable request}\DIFdelend \DIFaddbegin \DIFadd{offline replay script (}\texttt{\DIFadd{./scripts/}\allowbreak{}\DIFadd{reproduce\_paper.sh -}{}\DIFadd{-offline}}\DIFadd{)}\DIFaddend . \DIFaddbegin \DIFadd{The permanent public repository URL will be finalized at camera-ready publication.}\DIFaddend }\par\endgroup
+
+\ethicsapproval{Not applicable.}
+
+\conflictsofinterest{The authors declare no conflicts of interest.}
+
+\DIFdelbegin %DIFDELCMD < \abbreviations{Abbreviations}{\indent The following abbreviations are used in this manuscript:\par\smallskip
+%DIFDELCMD < \noindent
+%DIFDELCMD < \begin{tabular}{@{}ll}
+%DIFDELCMD < A2A & Agent2Agent\\
+%DIFDELCMD < IPFS & InterPlanetary File System\\
+%DIFDELCMD < MAS & Multi-Agent System\\
+%DIFDELCMD < MCP & Model Context Protocol\\
+%DIFDELCMD < OTel & OpenTelemetry\\
+%DIFDELCMD < PROV-DM & Provenance Data Model\\
+%DIFDELCMD < SCITT & Supply Chain Integrity, Transparency, and Trust\\
+%DIFDELCMD < zkTLS & Zero-Knowledge Transport Layer Security\\
+%DIFDELCMD < zkVM & Zero-Knowledge Virtual Machine
+%DIFDELCMD < \end{tabular}}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \abbreviations{Abbreviations}{\indent The following abbreviations are used in this manuscript:\par\smallskip
+\noindent
+\begin{tabular}{@{}ll}
+A2A & Agent2Agent\\
+EVM & Ethereum Virtual Machine\\
+IPFS & InterPlanetary File System\\
+IQR & Interquartile Range\\
+JCS & JSON Canonicalization Scheme\\
+MAS & Multi-Agent System\\
+MCP & Model Context Protocol\\
+OTel & OpenTelemetry\\
+PROV-DM & Provenance Data Model\\
+RPC & Remote Procedure Call\\
+SCITT & Supply Chain Integrity, Transparency, and Trust\\
+SD & Standard Deviation\\
+zkTLS & Zero-Knowledge Transport Layer Security\\
+zkVM & Zero-Knowledge Virtual Machine
+\end{tabular}}
+\DIFaddend 
+
+{\raggedright
+\reftitle{References}
+\DIFdelbegin %DIFDELCMD < \begin{thebibliography}{999}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \begin{thebibliography}{99}
+\DIFaddend 
+
+\bibitem{ref-react}
+Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, et al. ReAct: Synergizing Reasoning and Acting in Language Models. In: Proceedings of the 11th International Conference on Learning Representations (ICLR); 2023 May 1--5; Kigali, Rwanda. \href{https://doi.org/10.48550/arXiv.2210.03629}{\nolinkurl{doi:10.48550/arXiv.2210.03629}}.
+
+\bibitem{ref-autogen}
+Wu Q, Bansal G, Zhang J, Wu Y, Li B, Zhu E, et al. AutoGen: enabling next-gen LLM applications via multi-agent conversations. In: Proceedings of the First Conference on Language Modeling (COLM); 2024 Oct 7--9; Philadelphia, PA, USA. \href{https://doi.org/10.48550/arXiv.2308.08155}{\nolinkurl{doi:10.48550/arXiv.2308.08155}}.
+
+\bibitem{ref-openclaw}
+OpenClaw. OpenClaw overview and local deployment documentation [Internet]. [cited 2026 Nov 23]. \url{https://docs.openclaw.ai/}.
+
+\bibitem{ref-meta-muse}
+Meta Platforms. Introducing Muse: a personal AI agent built for everyone [Internet]. 2026 Sep 8 [cited 2026 Nov 23]. \url{https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/}.
+
+\bibitem{ref-amazon-perplexity}
+United States Court of Appeals for the Ninth Circuit. Amazon.com Services, LLC v. Perplexity AI, Inc., No. 26-1444. Opinion. 2026 Aug 4. \url{https://cdn.ca9.uscourts.gov/datastore/opinions/2026/08/04/26-1444.pdf}.
+
+\bibitem{ref-chan-visibility}
+Chan A, Ezell C, Kaufmann M, Wei K, Hammond L, Bradley H, et al. Visibility into AI agents. In: Proceedings of the 2024 ACM Conference on Fairness, Accountability, and Transparency (FAccT '24); 2024 Jun 3--6; Rio de Janeiro, Brazil. p. 958--73. \href{https://doi.org/10.1145/3630106.3658948}{\nolinkurl{doi:10.1145/3630106.3658948}}.
+
+\bibitem{ref-jensen-agency}
+Jensen MC, Meckling WH. Theory of the firm: managerial behavior, agency costs and ownership structure. J Financ Econ. 1976;3(4):305--60. \href{https://doi.org/10.1016/0304-405X(76)90026-X}{\nolinkurl{doi:10.1016/0304-405X(76)90026-X}}.
+
+\bibitem{ref-eu-ai-act}
+European Parliament and Council of the European Union. Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act), Article 12 (Record-keeping). Off J Eur Union. 2024;L 2024/1689:1--144. \url{https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng}.
+
+\bibitem{ref-mitre-atlas}
+MITRE Corporation. MITRE ATLAS: AI telemetry logging and monitoring (AML.M0024) [Internet]. v2026.10. 2026 [cited 2026 Nov 23]. \url{https://atlas.mitre.org/mitigations/AML.M0024}.
+
+\bibitem{ref-maestro}
+Huang K. Agentic AI threat modeling framework: MAESTRO [Internet]. Cloud Security Alliance; 2025 Feb 6 [cited 2026 Nov 23]. \url{https://cloudsecurityalliance.org/blog/2025/02/06/agentic-ai-threat-modeling-framework-maestro}.
+
+\bibitem{ref-otel}
+OpenTelemetry Authors. OpenTelemetry specification: traces data model [Internet]. [cited 2026 Nov 23]. \url{https://opentelemetry.io/docs/specs/otel/trace/data-model/}.
+
+\bibitem{ref-prov}
+Moreau L, Missier P, editors. PROV-DM: the PROV data model [Internet]. W3C Recommendation REC-prov-dm-20130430. World Wide Web Consortium; 2013 [cited 2026 Nov 23]. \url{https://www.w3.org/TR/2013/REC-prov-dm-20130430/}.
+
+\bibitem{ref-schneier-logs}
+Schneier B, Kelsey J. Secure audit logs to support computer forensics. ACM Trans Inf Syst Secur. 1999;2(2):159--76. \href{https://doi.org/10.1145/317087.317089}{\nolinkurl{doi:10.1145/317087.317089}}.
+
+\bibitem{ref-trace-tamper}
+Qin J, Schmotz D, Prinzhorn D, Beurer-Kellner L, Prabhu A, Andriushchenko M. LLM agents can easily tamper with their own traces. arXiv:2609.30266. 2026. \href{https://doi.org/10.48550/arXiv.2609.30266}{\nolinkurl{doi:10.48550/arXiv.2609.30266}}.
+
+\DIFaddbegin \bibitem{ref-wang-survey-2026}
+\DIFadd{Wang Y, Zhang J, Wu Z, Cai T, Liu Z, Sun Z, et al. From Agent Traces to Trust: A Survey of Evidence Tracing and Execution Provenance in LLM Agents. Trans Mach Learn Res. 2026 Oct. }\url{https://openreview.net/forum?id=iwYk6keMAM}\DIFadd{.
+}
+
+\DIFaddend \bibitem{ref-ollama}
+Ollama. Ollama documentation [Internet]. [cited 2026 Nov 23]. \url{https://docs.ollama.com/}.
+
+\bibitem{ref-qwen}
+Yang A, Li A, Yang B, Zhang B, Hui B, Zheng B, et al. Qwen3 technical report. arXiv:2505.09388. 2025. \href{https://doi.org/10.48550/arXiv.2505.09388}{\nolinkurl{doi:10.48550/arXiv.2505.09388}}.
+
+\bibitem{ref-catena}
+Tomescu A, Devadas S. Catena: efficient non-equivocation via Bitcoin. In: Proceedings of the 2017 IEEE Symposium on Security and Privacy (SP); 2017 May 22--26; San Jose, CA, USA. p. 393--409. \href{https://doi.org/10.1109/SP.2017.19}{\nolinkurl{doi:10.1109/SP.2017.19}}.
+
+\bibitem{ref-ethiks}
+Bonneau J. EthIKS: using Ethereum to audit a CONIKS key transparency log. In: Clark J, Meiklejohn S, Ryan PYA, Wallach D, Brenner M, Rohloff K, editors. Financial Cryptography and Data Security: FC 2016 International Workshops, BITCOIN, VOTING, and WAHC; 2016 Feb 26; Christ Church, Barbados. Berlin/Heidelberg, Germany: Springer; 2016. p. 95--105. \href{https://doi.org/10.1007/978-3-662-53357-4_7}{\nolinkurl{doi:10.1007/978-3-662-53357-4_7}}.
+
+\bibitem{ref-ethereum-pos}
+Ethereum.org. Proof-of-stake (PoS) [Internet]. [cited 2026 Nov 23]. \url{https://ethereum.org/developers/docs/consensus-mechanisms/pos/}.
+
+\DIFaddbegin \bibitem{ref-halevi-commit}
+\DIFadd{Halevi S, Micali S. Practical and provably-secure commitment schemes from collision-free hashing. In: Koblitz N, editor. Advances in Cryptology---CRYPTO '96. Berlin/Heidelberg, Germany: Springer; 1996. p. 201--15. }\href{https://doi.org/10.1007/3-540-68697-5_16}{\nolinkurl{doi:10.1007/3-540-68697-5_16}}\DIFadd{.
+}
+
+\bibitem{ref-merkle}
+\DIFadd{Merkle RC. A digital signature based on a conventional encryption function. In: Pomerance C, editor. Advances in Cryptology---CRYPTO '87. Berlin/Heidelberg, Germany: Springer; 1988. p. 369--78. }\href{https://doi.org/10.1007/3-540-48184-2_32}{\nolinkurl{doi:10.1007/3-540-48184-2_32}}\DIFadd{.
+}
+
+\bibitem{ref-ipfs-dag}
+\DIFadd{IPFS Documentation. Merkle directed acyclic graphs (DAGs) }[\DIFadd{Internet}]\DIFadd{. }[\DIFadd{cited 2026 Nov 23}]\DIFadd{. }\url{https://docs.ipfs.tech/concepts/merkle-dag/}\DIFadd{.
+}
+
+\bibitem{ref-ct}
+\DIFadd{Laurie B, Messeri E, Stradling R. Certificate transparency version 2.0. RFC Editor; 2021 Dec. RFC 9162. }\href{https://doi.org/10.17487/RFC9162}{\nolinkurl{doi:10.17487/RFC9162}}\DIFadd{.
+}
+
+\bibitem{ref-rfc8032}
+\DIFadd{Josefsson S, Liusvaara I. Edwards-Curve Digital Signature Algorithm (EdDSA). RFC Editor; 2017 Jan. RFC 8032. }\href{https://doi.org/10.17487/RFC8032}{\nolinkurl{doi:10.17487/RFC8032}}\DIFadd{.
+}
+
+\DIFaddend \bibitem{ref-mcp}
+Model Context Protocol. Tools: server features, protocol revision 2026-07-28 [Internet]. [cited 2026 Nov 23]. \url{https://modelcontextprotocol.io/specification/2026-07-28/server/tools}.
+
+\bibitem{ref-a2a}
+Agent2Agent Project. Agent2Agent (A2A) protocol specification, version 1.0.0 [Internet]. [cited 2026 Nov 23]. \url{https://a2a-protocol.org/v1.0.0/specification/}.
+
+\bibitem{ref-otel-security}
+OpenTelemetry Authors. Collector configuration best practices [Internet]. [cited 2026 Nov 23]. \url{https://opentelemetry.io/docs/security/config-best-practices/}.
+
+\bibitem{ref-owasp-agentic}
+OWASP GenAI Security Project. OWASP top 10 for agentic applications for 2026 [Internet]. Open Worldwide Application Security Project; 2025 [cited 2026 Nov 23]. \url{https://genai.owasp.org/top-10-for-agentic-applications-2026/}.
+
+\bibitem{ref-crosby-tamperevident}
+Crosby SA, Wallach DS. Efficient data structures for tamper-evident logging. In: Proceedings of the 18th USENIX Security Symposium (USENIX Security 09); 2009 Aug 10--14; Montreal, QC, Canada. p. 317--34. \url{https://static.usenix.org/events/sec09/tech/full_papers/crosby.pdf}.
+
+\bibitem{ref-rfc5848}
+Kelsey J, Callas J, Clemm A. Signed syslog messages. RFC Editor; 2010 May. RFC 5848. \href{https://doi.org/10.17487/RFC5848}{\nolinkurl{doi:10.17487/RFC5848}}.
+
+\bibitem{ref-cloudtrail}
+Amazon Web Services. AWS CloudTrail user guide: validating CloudTrail log file integrity [Internet]. [cited 2026 Nov 23]. \url{https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html}.
+
+\DIFdelbegin \DIFmovedbibitem{ref-ct-moved-del}
+\DIFdel{Laurie B, Messeri E, Stradling R. Certificate transparency version 2.0. RFC Editor; 2021 Dec. RFC 9162. }%DIFDELCMD < \href{https://doi.org/10.17487/RFC9162}{%DIFDELCMD < \nolinkurl{doi:10.17487/RFC9162}%%%
+%DIFAUXCMD }
+\DIFdel{.
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdelend \bibitem{ref-log-witness}
+C2SP. Transparency log witness protocol, version 1.0.0 [Internet]. [cited 2026 Nov 23]. \url{https://c2sp.org/tlog-witness@v1.0.0}.
+
+\DIFaddbegin \bibitem{ref-agent-flight-recorder}
+\DIFadd{Bindschaedler L, Botha Q, Siebenbrunner C. Agent Flight Recorder: Tamper-Evident Audit Trails with On-Chain Anchoring for Long-Horizon Tool-Using Agents. In: IEEE International Conference on Blockchain Computing and Applications (BCCA) Technical Program, Oral Session TS-17; 2026 Nov 18; Barcelona, Spain.
+}
+
+\DIFaddend \bibitem{ref-scitt-agent-evidence}
+Thaha S, Shamsudeen S. Agent execution evidence: a SCITT profile for verifiable records of AI agent runs [Internet]. Individual Internet-Draft draft-thaha-scitt-agent-execution-evidence-02, work in progress. 2026 Nov [cited 2026 Nov 23]. \url{https://datatracker.ietf.org/doc/html/draft-thaha-scitt-agent-execution-evidence-02}.
+
+\bibitem{ref-blocka2a}
+Zou Z, Liu Z, Zhao L, Zhan Q. BlockA2A: towards secure and verifiable agent-to-agent interoperability. arXiv:2508.01332. 2025. \href{https://doi.org/10.48550/arXiv.2508.01332}{\nolinkurl{doi:10.48550/arXiv.2508.01332}}.
+
+\bibitem{ref-towncrier}
+Zhang F, Cecchetti E, Croman K, Juels A, Shi E. Town Crier: an authenticated data feed for smart contracts. In: Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security (CCS '16); 2016 Oct 24--28; Vienna, Austria. p. 270--82. \href{https://doi.org/10.1145/2976749.2978326}{\nolinkurl{doi:10.1145/2976749.2978326}}.
+
+\bibitem{ref-deco}
+Zhang F, Maram SKD, Malvai H, Goldfeder S, Juels A. DECO: liberating web data using decentralized oracles for TLS. In: Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS '20); 2020 Nov 9--13; Virtual Event, USA. p. 1919--38. \href{https://doi.org/10.1145/3372297.3417239}{\nolinkurl{doi:10.1145/3372297.3417239}}.
+
+\bibitem{ref-origo}
+Ernstberger J, Lauinger J, Wu Y, Gervais A, Steinhorst S. ORIGO: proving provenance of sensitive data with constant communication. Proc Priv Enhanc Technol. 2025;2025(2):416--33. \href{https://doi.org/10.56553/popets-2025-0069}{\nolinkurl{doi:10.56553/popets-2025-0069}}.
+
+\bibitem{ref-vet}
+Grigor A, Schroeder de Witt C, Birnbach S, Martinovic I. VET your agent: towards host-independent autonomy via verifiable execution traces. In: Proceedings of the 21st ACM Asia Conference on Computer and Communications Security (ASIA CCS '26); 2026 Jun 1--5; Bangalore, India. p. 820--34. \href{https://doi.org/10.1145/3779208.3786259}{\nolinkurl{doi:10.1145/3779208.3786259}}.
+
+\bibitem{ref-sello}
+Figuera J. Notarized agents: receiver-attested confidential receipts for AI agent actions. arXiv:2606.04193. 2026. \href{https://doi.org/10.48550/arXiv.2606.04193}{\nolinkurl{doi:10.48550/arXiv.2606.04193}}.
+
+\DIFaddbegin \bibitem{ref-zkagent}
+\DIFadd{Wang L, Lou H, Li C, Yu Y, Hu Y. zkAgent: Verifiable LLM Agent Execution via One-Shot Transcript Proofs. In: Proceedings of the 2026 ACM SIGSAC Conference on Computer and Communications Security (CCS '26); 2026 Nov; The Hague, Netherlands. p. 5493--507. }\href{https://doi.org/10.1145/3830454.3846564}{\nolinkurl{doi:10.1145/3830454.3846564}}\DIFadd{.
+}
+
+\DIFaddend \bibitem{ref-rfc5424}
+Gerhards R. The syslog protocol. RFC Editor; 2009 Mar. RFC 5424. \href{https://doi.org/10.17487/RFC5424}{\nolinkurl{doi:10.17487/RFC5424}}.
+
+\DIFdelbegin \DIFmovedbibitem{ref-halevi-commit-moved-del}
+\DIFdel{Halevi S, Micali S. Practical and provably-secure commitment schemes from collision-free hashing. In: Koblitz N, editor. Advances in Cryptology---CRYPTO '96. Berlin/Heidelberg, Germany: Springer; 1996. p. 201--15}\DIFdelend \DIFaddbegin \bibitem{ref-rfc8785}
+\DIFadd{Rundgren A, Jordan B, Erdtman S. JSON Canonicalization Scheme (JCS)}\DIFaddend . \DIFdelbegin %DIFDELCMD < \href{https://doi.org/10.1007/3-540-68697-5_16}{%DIFDELCMD < \nolinkurl{doi:10.1007/3-540-68697-5_16}%%%
+%DIFAUXCMD }
+\DIFdelend \DIFaddbegin \DIFadd{RFC Editor; 2020 Jun. RFC 8785. }\href{https://doi.org/10.17487/RFC8785}{\nolinkurl{doi:10.17487/RFC8785}}\DIFaddend .
+
+\DIFdelbegin \DIFmovedbibitem{ref-merkle-moved-del}
+\DIFdel{Merkle RC. Adigital signature based on a conventional encryption function. In: Pomerance C, editor. Advances in Cryptology---CRYPTO '87. Berlin/Heidelberg, Germany: Springer; 1988. p. 369--78. }%DIFDELCMD < \href{https://doi.org/10.1007/3-540-48184-2_32}{%DIFDELCMD < \nolinkurl{doi:10.1007/3-540-48184-2_32}%%%
+%DIFAUXCMD }
+\DIFdel{.
+}%DIFDELCMD < 
+
+%DIFDELCMD < \bibitem{ref-ipfs-dag}
+\DIFdel{IPFS Documentation. Merkle directed acyclic graphs (DAGs)}%DIFDELCMD < [%%%
+\DIFdel{Internet}%DIFDELCMD < ]%%%
+\DIFdel{. }%DIFDELCMD < [%%%
+\DIFdel{cited 2026 Nov 23}%DIFDELCMD < ]%%%
+\DIFdel{. }%DIFDELCMD < \url{https://docs.ipfs.tech/concepts/merkle-dag/}%%%
+\DIFdel{.
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdelend \bibitem{ref-langgraph}
+LangChain. LangGraph overview and documentation [Internet]. [cited 2026 Nov 23]. \url{https://docs.langchain.com/oss/python/langgraph/overview}.
+
+\bibitem{ref-qwen35}
+Qwen Team. Qwen3.5: towards native multimodal agents [Internet]. 2026 Feb [cited 2026 Nov 23]. \url{https://qwen.ai/blog?id=qwen3.5}.
+
+\bibitem{ref-firecrawl}
+Firecrawl. Firecrawl documentation and open-source web data engine [Internet]. [cited 2026 Nov 23]. \url{https://docs.firecrawl.dev/introduction}\DIFaddbegin \DIFadd{.
+}
+
+\bibitem{ref-tau-bench}
+\DIFadd{Yao S, Shinn N, Razavi P, Narasimhan K. $\tau$-bench: A benchmark for tool-agent-user interaction in real-world domains. In: Proceedings of the 13th International Conference on Learning Representations (ICLR); 2025. }\url{https://openreview.net/forum?id=roNSXZpUDN}\DIFadd{.
+}
+
+\bibitem{ref-agentdojo}
+\DIFadd{Debenedetti E, Zhang J, Balunovic M, Beurer-Kellner L, Fischer M, Tram\`er F. AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents. In: Advances in Neural Information Processing Systems (NeurIPS); 2024;37. }\url{https://openreview.net/forum?id=m1YYAQjO3w}\DIFaddend .
+
+\bibitem{ref-jolt}
+Arun A, Setty S, Thaler J. Jolt: SNARKs for virtual machines via lookups. In: Joye M, Leander G, editors. Advances in Cryptology---EUROCRYPT 2024; 2024 May 26--30; Zurich, Switzerland. Cham, Switzerland: Springer; 2024. p. 3--33. \href{https://doi.org/10.1007/978-3-031-58751-1_1}{\nolinkurl{doi:10.1007/978-3-031-58751-1_1}}.
+
+\bibitem{ref-risczero}
+Bruestle J, Gafni P, RISC Zero Team. RISC Zero zkVM: scalable, transparent arguments of RISC-V integrity [Internet]. 2023 [cited 2026 Nov 29]. \url{https://dev.risczero.com/proof-system-in-detail.pdf}.
+
+\end{thebibliography}
+
+}
+\end{document}
