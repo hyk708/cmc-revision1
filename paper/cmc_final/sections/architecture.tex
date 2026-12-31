@@ -4,7 +4,7 @@ This section defines the threat model and trust assumptions, presents the system
 
 \subsection{Threat Model and Objectives}\label{sec:arch-objectives}
 
-Following RFC~5424~\cite{ref-rfc5424}, we distinguish an \emph{originator} that observes and signs a boundary record from a \emph{collector} that gathers records for retention; a component such as the user-side recorder can act as a collector for incoming reports and an originator for its own receipt event. The user-side \emph{controller} defines the task and retains independent verification references, while a third-party \emph{verifier} evaluates submitted evidence during a dispute. The architecture uses a collision-resistant hash function $\mathcal{H}$, a deterministic byte encoding $\canonfn$ for structured records, and an existentially unforgeable signature scheme $\mathrm{Sig}$. Table~\ref{tab:notation} summarizes the notation used throughout the paper.
+Following RFC~5424~\cite{ref-rfc5424}, we distinguish an \emph{originator} that observes and signs a boundary record from a \emph{collector} that gathers records for retention; a component such as the user-side recorder can act as a collector for incoming reports and an originator for its own receipt event. The user-side \emph{controller} defines the task and retains independent verification references, while a third-party \emph{verifier} evaluates submitted evidence during a dispute. An external service outside the operator's domain that finalizes a delegated outcome (e.g., a seller or inbox) acts as a \emph{counterpart}. The architecture uses a collision-resistant hash function $\mathcal{H}$, a deterministic byte encoding $\canonfn$ for structured records, and an existentially unforgeable signature scheme $\mathrm{Sig}$. Table~\ref{tab:notation} summarizes the notation used throughout the paper.
 
 \begin{table}[!htbp]
 \centering
@@ -73,15 +73,15 @@ Table~\ref{tab:residual-attacks} identifies the limits of these checks.
 \centering
 \tablesize{\footnotesize}
 \setlength{\tabcolsep}{4pt}
-\caption{Residual attack surface under assumption failures or operator key control.}\label{tab:residual-attacks}
+\caption{Residual threats under assumption failures or operator key control.}\label{tab:residual-attacks}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}m{0.225\linewidth}L@{}}
 \toprule
 \textbf{Condition} & \textbf{Residual risk and verifier response} \\
 \midrule
-Missed or false input (A1 or A2 fails) & Signatures and checkpoints protect captured records. The ledger misses off-band omissions and pre-signing fabrications. An independent A1 witness can contradict a false report. \\
-Silent counterpart (A1 missing) & Withholding the decisive observation leaves $\vG=\texttt{INSUFFICIENT}$. The verifier can still check $\vH$ independently. \\
-Operator holds actor keys & The operator can edit or drop an unanchored suffix. \texttt{transition} and \texttt{per\_event} narrow this window. Once anchored, a full rewrite or one re-signed edit yields $\vH=\texttt{FALSIFIED}$ (\texttt{checkpoint\_equivocation} or \texttt{prefix\_root\_mismatch}). \\
-Key or readback substitution (A3 or A4 fails) & $\mathrm{PK}$ rejects an unpinned rotated key (\texttt{invalid\_checkpoint\_signature}) and $h_{\mathrm{snap}}$ rejects an altered snapshot (\texttt{INSUFFICIENT}). A false initial readback or replaced pin defeats this check without independent RPC or light-client cross-checks. \\
+Capture omission, pre-signing fabrication, or operator--counterpart collusion (A1 or A2 fails) & Signatures and checkpoints protect captured records. The ledger misses off-band omissions and pre-signing fabrications. An independent A1 witness can contradict a false report. \\
+Counterpart withholding or unavailability (A1 missing) & Withholding the decisive observation leaves $\vG=\texttt{INSUFFICIENT}$. The verifier can still check $\vH$ independently. \\
+Operator key control & The operator can truncate or rewrite an unanchored suffix. \texttt{transition} and \texttt{per\_event} narrow this window. Once anchored, a full rewrite or one re-signed edit yields $\vH=\texttt{FALSIFIED}$ (\texttt{checkpoint\_equivocation} or \texttt{prefix\_root\_mismatch}). \\
+Key substitution or spoofed readback (A3 or A4 fails) & $\mathrm{PK}$ rejects an unpinned rotated key (\texttt{invalid\_checkpoint\_signature}) and $h_{\mathrm{snap}}$ rejects an altered snapshot (\texttt{INSUFFICIENT}). A false initial readback or replaced pin defeats this check without independent RPC or light-client cross-checks. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -116,7 +116,7 @@ To preserve these relationships under off-chain confidentiality, we structure ex
 \begin{figure}[!htbp]
 \centering
 \input{figures/event-hierarchy.tex}
-\caption{Proposed domain-agnostic hierarchical event structure, illustrated using a flight-booking delegation workflow as an example. (\textbf{a}) Registered child declarations link root, turn, and subagent scopes, while the root execution seal binds all seven subordinate terminal checkpoints and selects the final result in the booking scope; (\textbf{b}) within the booking-agent scope, sequence numbers order \#15 and \#16, while \#21 explicitly references \#1--\#20 as DAG predecessors without exposing private payloads.}\label{fig:event-hierarchy}
+\caption{Proposed domain-agnostic hierarchical event structure, illustrated using the baseline flight-booking prototype (Section~\ref{sec:eval-setup}) as an example. (\textbf{a}) Registered child declarations link root, turn, and subagent scopes, while the root execution seal binds all seven subordinate terminal checkpoints and selects the final result in the booking scope; (\textbf{b}) within an illustrative 21-event booking-agent scope, contiguous sequence numbers (\#1--\#21) order \#15 and \#16, while \#21 explicitly references \#1--\#20 as DAG predecessors without exposing private payloads.}\label{fig:event-hierarchy}
 \end{figure}
 
 Table~\ref{tab:event-structure} summarizes the structures across this hierarchy and their verification roles.
@@ -158,7 +158,7 @@ Achieving independent third-party verifiability over the hierarchical observatio
 \setcounter{secnumdepth}{4}
 Although LLM inference remains stochastic and opaque, recorders can deterministically intercept inter-agent messages, lifecycle transitions and external tool calls at instrumented boundaries. Our architecture composes standard cryptographic primitives over these observations without proving the underlying inference.
 
-We instantiate the collision-resistant hash $\hashfn$ with SHA-256 and use explicit domain-separation tags. We require salted hash commitments~\cite{ref-halevi-commit} to bind length-framed payload bytes and to hide them computationally while the random salt remains secret. Digital signatures $\mathrm{Sig}$ (Ed25519, RFC~8032~\cite{ref-rfc8032}) must be existentially unforgeable under chosen-message attacks (EUF-CMA). The deterministic canonical encoding $\canonfn$ matches RFC~8785 JCS on the subset with ASCII keys and safe integers. Over these encoded records, Merkle-DAGs~\cite{ref-merkle,ref-ipfs-dag} bind explicit dependencies and RFC~9162 binary Merkle prefix trees~\cite{ref-ct} bind ordered event prefixes.
+At the primitive layer, the protocol requires only standard security properties rather than a fixed algorithm suite: a collision-resistant hash function $\hashfn$ with explicit domain separation, a binding and computationally hiding salted hash commitment~\cite{ref-halevi-commit} over length-framed payload bytes, an existentially unforgeable (EUF-CMA) digital signature scheme $\mathrm{Sig}$, and a deterministic canonical byte encoding $\canonfn$. Over these primitives, Merkle-DAGs~\cite{ref-merkle,ref-ipfs-dag} and RFC~9162 binary Merkle prefix trees~\cite{ref-ct} serve as authenticated data structures for explicit dependencies and ordered prefixes, respectively; Section~\ref{sec:arch-spec} specifies the concrete prototype instantiation.
 
 \subsubsection{Payload Commitments}
 Hashing raw event payloads directly allows dictionary guessing over narrow value domains such as fares, status codes, or option identifiers, whereas recording raw payloads on-chain exposes task parameters and user data. For each boundary event $e$, Eq.~(\ref{eq:commitment}) binds the payload bytes $m_e$ using an independent random salt $r_e$ and domain tag $D_c$~\cite{ref-halevi-commit}:
@@ -166,7 +166,7 @@ Hashing raw event payloads directly allows dictionary guessing over narrow value
 C_e = \hashfn\bigl(D_c \,\|\, r_e \,\|\, \mathrm{uint64}_{\mathrm{BE}}(|m_e|) \,\|\, m_e\bigr)
 \label{eq:commitment}
 \end{equation}
-where $\mathrm{frame}(m_e)$ prefixes the payload with its encoded byte length. HTTP message events commit to raw body bytes, whereas structured claims, counterpart observations, and lifecycle statements commit to canonical bytes $\canonfn(\cdot)$. Each observer retains $m_e$ and its 32-byte salt $r_e$ off-chain for selective disclosure when a dispute requires payload inspection.
+where $\mathrm{frame}(m_e) = \mathrm{uint64}_{\mathrm{BE}}(|m_e|) \,\|\, m_e$ prefixes the payload with its encoded byte length. HTTP message events commit to raw body bytes, whereas structured claims, counterpart observations, and lifecycle statements commit to canonical bytes $\canonfn(\cdot)$. Each observer retains $m_e$ and its 32-byte salt $r_e$ off-chain for selective disclosure when a dispute requires payload inspection.
 
 \subsubsection{Off-Chain Merkle-DAG}
 Multi-agent workflows span sequential handoffs, parallel subagent delegation, fan-in aggregation, call retries, and multi-event scope closures. Within these patterns, the order in which events arrive and the prior observations referenced by a downstream step are distinct relations. Unlike a linear hash chain or a flat binary Merkle tree~\cite{ref-merkle,ref-ct}, a content-addressed Merkle directed acyclic graph (Merkle-DAG)---as formalized in the InterPlanetary File System (IPFS)~\cite{ref-ipfs-dag}---combines each node's digest with the digests of all predecessors it references.
@@ -212,7 +212,7 @@ Emitting the signed checkpoint header---rather than an opaque 32-byte digest alo
 
 \begingroup
 \small
-We use $\hashfn=\text{SHA-256}$, $\mathrm{Sig}=\text{Ed25519}$ (RFC~8032~\cite{ref-rfc8032}) and 32-byte CSPRNG salts. The broadcaster's secp256k1 key authorizes EVM transactions only. $\canonfn$ emits UTF-8 JSON with recursive Unicode code-point key sorting, no added whitespace and \texttt{ensure\_ascii=False}. It rejects invalid UTF-8, duplicate decoded keys (including escape collisions), floats, \texttt{NaN}, $\pm$\texttt{Infinity}, $|z|>2^{63}-1$ for integers and depth $>64$. It matches RFC~8785 JCS~\cite{ref-rfc8785} for ASCII keys and $|z|\le 2^{53}-1$. Each tag ends in one zero byte.
+Our prototype instantiates the abstract primitives with $\hashfn=\text{SHA-256}$, $\mathrm{Sig}=\text{Ed25519}$ (RFC~8032~\cite{ref-rfc8032}), and 32-byte CSPRNG salts; any hash and signature scheme satisfying the Section~\ref{sec:arch-commitments} properties can be substituted without changing the verification rules. The broadcaster's secp256k1 key authorizes EVM transactions only. $\canonfn$ emits UTF-8 JSON with recursive Unicode code-point key sorting, no added whitespace and \texttt{ensure\_ascii=False}. It rejects invalid UTF-8, duplicate decoded keys (including escape collisions), floats, \texttt{NaN}, $\pm$\texttt{Infinity}, $|z|>2^{63}-1$ for integers and depth $>64$. It matches RFC~8785 JCS~\cite{ref-rfc8785} for ASCII keys and $|z|\le 2^{53}-1$. Each tag ends in one zero byte.
 \par\smallskip
 {\fontsize{8}{9}\selectfont\setlength{\tabcolsep}{2pt}\noindent
 \begin{tabular*}{\linewidth}{@{}l@{\enspace}l@{\extracolsep{\fill}}l@{\enspace}l@{}}
@@ -229,7 +229,7 @@ For UTF-8 key ID bytes $k$, actors sign $D_{\mathrm{sig}}\|\mathrm{uint32}_{\mat
 \par\noindent{\footnotesize\texttt{publishPackage(bytes32 taskKey, bytes32 packageDigest, bytes calldata proof)}}.\par
 Each call appends five fields at a monotonic \texttt{index} ({\footnotesize\texttt{submitter}, \texttt{taskKey}, \texttt{packageDigest}, untagged \texttt{sha256(proof)}, \texttt{blockNumber}}) and emits {\footnotesize\texttt{PackagePublished}}. The append-only log preserves evidence of equivocation. Canonical JSON and Ed25519 checks run off-chain against $\mathrm{PK}$ and pinned $\delta=$ {\footnotesize\texttt{(chain\_id,} \texttt{registry\_address,} \texttt{runtime\_code\_sha256)}}.
 
-Actors enroll Ed25519 public keys out of band with the controller before execution. Duplicate {\footnotesize\texttt{(actor\_id, key\_id)}} or {\footnotesize\texttt{(observer\_id, key\_id)}} pairs in $\mathrm{PK}$ yield \texttt{ERROR} ({\footnotesize\texttt{ambiguous\_\allowbreak{}pinned\_\allowbreak{}registry}}). The {\footnotesize\texttt{ScopeDescriptor}} binds actor and key. Conflicts with the parent's {\footnotesize\texttt{ChildDeclaration}} or event receipts trigger {\footnotesize\texttt{declared\_\allowbreak{}child\_\allowbreak{}identity\_\allowbreak{}mismatch}} or {\footnotesize\texttt{event\_\allowbreak{}scope\_\allowbreak{}identity\_\allowbreak{}mismatch}}, respectively. External PKI, HSMs, CRLs or OCSP can govern enrollment. Keys stay fixed during execution without live revocation checks. Rotation or revocation requires re-enrollment and re-pinning for new runs. Past audits use the original $\mathrm{PK},h_T$.
+Actors enroll Ed25519 public keys out of band with the controller before execution. Duplicate {\footnotesize\texttt{(actor\_id, key\_id)}} or {\footnotesize\texttt{(observer\_id, key\_id)}} pairs in $\mathrm{PK}$ yield \texttt{ERROR} ({\footnotesize\texttt{ambiguous\_\allowbreak{}pinned\_\allowbreak{}registry}}). The {\footnotesize\texttt{ScopeDescriptor}} binds actor and key. Conflicts with the parent's {\footnotesize\texttt{ChildDeclaration}} or event receipts trigger {\footnotesize\texttt{declared\_\allowbreak{}child\_\allowbreak{}identity\_\allowbreak{}mismatch}} or {\footnotesize\texttt{event\_\allowbreak{}scope\_\allowbreak{}identity\_\allowbreak{}mismatch}}, respectively. Key lifecycle governance is external to the verification core and may use either traditional infrastructure (e.g., PKI, HSMs, CRLs, or OCSP) or non-custodial EVM smart-account mechanisms (e.g., ERC-4337 session keys and key rotation); our prototype keeps enrolled keys fixed per run without live revocation checks. Rotation or revocation requires re-enrollment and re-pinning for new runs. Past audits use the original $\mathrm{PK},h_T$.
 
 Let $\tau_{\mathrm{hist}}$ identify the task, run, execution, root scope and root actor. Before a dispute the controller computes $h_{\mathrm{snap}}=\hashfn(D_{\mathrm{snap}}\|\canonfn(\mathrm{normalize}(S)))$ and pins normalized $T=(\tau_{\mathrm{hist}},\mathrm{PK},\delta,\texttt{checkpoint\_policy},h_{\mathrm{snap}})$ as $h_T=\hashfn(D_{\mathrm{trust}}\|\canonfn(T))$ ({\footnotesize\texttt{compute\_trust\_pin}}). Before verification, the caller checks $T$ via {\footnotesize\texttt{verify\_trust\_pin}} and authenticates $\tau_{\mathrm{claim}}$ ({\footnotesize\texttt{claim\_context}}) separately; the verifier checks $h_{\mathrm{snap}}$ against $S$.\par
 \endgroup
@@ -297,7 +297,7 @@ Algorithm~\ref{alg:offline-audit} summarizes the three-axis verification flow.
 \begin{algorithmic}[1]
 \Procedure{VerifyExecution}{$c, o, P_{\mathrm{pub}}, S, \mathcal{O};\, \tau, \mathrm{PK}, \delta, h_{\mathrm{snap}}$}
     \If{$\Call{AuthSnapshot}{S, h_{\mathrm{snap}}, \delta}$}
-        \State $\mathcal{S}_{\mathrm{req}} \gets \Call{DiscoverScopes}{S, s_0, \mathrm{PK}}$
+        \State $\mathcal{S}_{\mathrm{req}} \gets \Call{DiscoverScopes}{S, P_{\mathrm{pub}}, s_0, K_s, \mathrm{PK}}$
         \State $q \gets \Call{VerifyDAGsAndPrefixes}{P_{\mathrm{pub}}, \mathcal{S}_{\mathrm{req}}, S, K_s, \mathrm{PK}}$
         \State $\vH \gets \Call{EvalHistory}{q}$ \Comment{Eq.~(\ref{eq:v-h})}
     \Else
